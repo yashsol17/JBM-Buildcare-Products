@@ -1,16 +1,43 @@
+# =========================
 # Dependencies
+# =========================
 node_modules/
 
+# =========================
 # Next.js
+# =========================
 .next/
 out/
 
-# Build files
+# =========================
+# Build Output
+# =========================
 dist/
+build/
 
-# Environment variables
+# =========================
+# Environment Variables
+# =========================
 .env
-.env.local
+.env.*
+!.env.example
 
+# =========================
 # Logs
+# =========================
 *.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+
+# =========================
+# IDE
+# =========================
+.vscode/
+.idea/
+
+# =========================
+# OS Files
+# =========================
+.DS_Store
+Thumbs.db
