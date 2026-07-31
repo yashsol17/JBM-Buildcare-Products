@@ -1,6 +1,18 @@
+packages:
+  - frontend
+  - backend
+
 allowBuilds:
-  '@prisma/client': false
+  '@prisma/client': true
   '@prisma/engines': true
   bcrypt: true
   esbuild: true
   prisma: true
+  sharp: false
+  unrs-resolver: false
+
+onlyBuiltDependencies:
+  - prisma
+  - "@prisma/engines"
+  - bcrypt
+  - esbuild
