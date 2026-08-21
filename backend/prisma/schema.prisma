@@ -13,52 +13,96 @@ enum Role {
   USER
 }
 
+/// Granular capabilities. ADMIN implicitly has all of these regardless of what
+/// is stored on the row; USER never has any. For MANAGER accounts the
+/// `User.permissions` array is the source of truth, so an Admin can grant or
+/// revoke each capability per individual manager.
+enum Permission {
+  MANAGE_PRODUCTS
+  MANAGE_INVENTORY
+  MANAGE_ORDERS
+  MANAGE_USERS
+  VIEW_REPORTS
+  MANAGE_CRM
+}
+
 model User {
-  id              String   @id @default(uuid())
+  id String @id @default(uuid())
 
-  firstName       String
-  lastName        String
+  firstName String
+  lastName  String
 
-  email           String   @unique
-  phone           String?  @unique
+  email String  @unique
+  phone String? @unique
 
-  avatarUrl       String?
+  avatarUrl      String?
+  /// Cloudinary public ID for a self-uploaded avatar, so re-uploading or
+  /// removing a photo can clean up the old asset. Null for Google-sourced
+  /// avatars, which live on Google's CDN, not ours.
+  avatarPublicId String?
 
-  passwordHash    String?
+  passwordHash String?
 
-  googleId        String?  @unique
+  googleId String? @unique
 
-  role            Role     @default(USER)
+  role Role @default(USER)
 
-  emailVerified   Boolean  @default(false)
+  /// Only meaningful for MANAGER accounts (see the Permission enum docs).
+  permissions Permission[] @default([])
 
-  isActive        Boolean  @default(true)
+  emailVerified Boolean @default(false)
 
-  lastLoginAt     DateTime?
+  /// Null means not yet accepted — gates access to the shop until set, since
+  /// this was added after accounts already existed (including Google
+  /// sign-ins, which never go through the registration form).
+  termsAcceptedAt DateTime?
 
-  deletedAt       DateTime?
+  isActive Boolean @default(true)
 
-  emailVerifications EmailVerification[]
-  passwordResets     PasswordReset[]
-  sessions           Session[]
+  lastLoginAt DateTime?
 
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  deletedAt DateTime?
+
+  emailVerifications    EmailVerification[]
+  passwordResets        PasswordReset[]
+  sessions              Session[]
+  products              Product[]
+  addresses             Address[]
+  cart                  Cart?
+  orders                Order[]
+  quoteRequests         QuoteRequest[]
+  stockMovements        StockMovement[]
+  productBatches        ProductBatch[]
+  reviews               Review[]
+  crmActivityActedOn    CrmActivityLog[]    @relation("CrmActivityActor")
+  crmActivityAsCustomer CrmActivityLog[]    @relation("CrmActivityCustomer")
+  leadsAssigned         Lead[]              @relation("LeadAssignee")
+  leadsCreated          Lead[]              @relation("LeadCreatedBy")
+  leadsConvertedTo      Lead[]              @relation("LeadConvertedUser")
+  tasksAssigned         Task[]              @relation("TaskAssignee")
+  tasksCreated          Task[]              @relation("TaskCreatedBy")
+  tasksAsCustomer       Task[]              @relation("TaskCustomer")
+  notifications         Notification[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([role])
   @@index([emailVerified])
   @@index([isActive])
-
   @@map("users")
 }
-model EmailVerification {
-  id          String   @id @default(uuid())
-  token       String   @unique
-  expiresAt   DateTime
-  createdAt   DateTime @default(now())
 
-  userId      String
-  user        User @relation(fields: [userId], references: [id], onDelete: Cascade)
+model EmailVerification {
+  id         String    @id @default(uuid())
+  codeHash   String
+  attempts   Int       @default(0)
+  consumedAt DateTime?
+  expiresAt  DateTime
+  createdAt  DateTime  @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@index([expiresAt])
@@ -66,13 +110,13 @@ model EmailVerification {
 }
 
 model PasswordReset {
-  id          String   @id @default(uuid())
-  token       String   @unique
-  expiresAt   DateTime
-  createdAt   DateTime @default(now())
+  id        String   @id @default(uuid())
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
 
-  userId      String
-  user        User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@index([expiresAt])
@@ -80,15 +124,596 @@ model PasswordReset {
 }
 
 model Session {
-  id            String   @id @default(uuid())
-  refreshToken  String   @unique
-  expiresAt     DateTime
-  createdAt     DateTime @default(now())
+  id           String   @id @default(uuid())
+  refreshToken String   @unique
+  expiresAt    DateTime
+  createdAt    DateTime @default(now())
 
-  userId        String
-  user          User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@index([expiresAt])
   @@map("sessions")
+}
+
+enum ProductStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
+enum UnitType {
+  KG
+  GRAM
+  LITRE
+  ML
+  PIECE
+}
+
+model Category {
+  id          String  @id @default(uuid())
+  name        String
+  slug        String  @unique
+  description String?
+  isActive    Boolean @default(true)
+
+  products Product[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("categories")
+}
+
+model Product {
+  id            String        @id @default(uuid())
+  name          String
+  slug          String        @unique
+  description   String?
+  datasheetUrl  String?
+  status        ProductStatus @default(DRAFT)
+
+  /// Cloudinary public id for an uploaded technical data sheet, kept so
+  /// replacing or clearing the datasheet can delete the old file instead of
+  /// orphaning it. Null when the URL was typed in by hand rather than uploaded.
+  datasheetPublicId String?
+
+  /// HSN/SAC code for this product, printed on the invoice and used to group
+  /// the invoice's tax summary. Null until staff fill it in.
+  hsnCode String?
+
+  categoryId String
+  category   Category @relation(fields: [categoryId], references: [id])
+
+  variants ProductVariant[]
+  images   ProductImage[]
+
+  createdById String
+  createdBy   User   @relation(fields: [createdById], references: [id])
+
+  deletedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([categoryId])
+  @@index([status])
+  @@map("products")
+}
+
+model ProductVariant {
+  id String @id @default(uuid())
+
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  unit     UnitType
+  value    Float
+  sku      String   @unique
+  price    Decimal  @db.Decimal(10, 2)
+  stock    Int      @default(0)
+  isActive Boolean  @default(true)
+
+  /// Per-variant "low stock" trigger set by an Admin. Null means fall back to
+  /// DEFAULT_LOW_STOCK_THRESHOLD — a 1kg bag and a 40kg drum reasonably have
+  /// very different ideas of "running low", so this is set per size, not per product.
+  lowStockThreshold Int?
+
+  cartItems      CartItem[]
+  orderItems     OrderItem[]
+  stockMovements StockMovement[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([productId])
+  @@map("product_variants")
+}
+
+enum StockChangeReason {
+  MANUAL_EDIT
+  CSV_IMPORT
+  VARIANT_CREATED
+  ORDER_PLACED
+  ORDER_CANCELLED
+}
+
+/// Append-only audit trail of every stock change. Product/variant identity and
+/// the actor's name are snapshotted so history stays readable even after a
+/// product is renamed or a staff account is removed.
+model StockMovement {
+  id String @id @default(uuid())
+
+  variantId String?
+  variant   ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+
+  productName  String
+  variantLabel String
+  sku          String
+
+  previousStock Int
+  newStock      Int
+  change        Int
+
+  reason StockChangeReason
+  note   String?
+
+  /// Batch/lot metadata captured when new stock arrives (MANUAL_EDIT only,
+  /// entered via the "Record a batch" flow) — null for corrections, CSV
+  /// imports, and order-driven changes, which don't represent a new batch.
+  batchNumber       String?
+  manufacturingDate DateTime?
+  expiryDate        DateTime?
+  managerName       String?
+
+  /// Null for customer-driven changes (an order placed by a shopper).
+  userId   String?
+  user     User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+  userName String
+
+  createdAt DateTime @default(now())
+
+  @@index([variantId])
+  @@index([createdAt])
+  @@map("stock_movements")
+}
+
+/// A printable batch/lot QR label — generated by staff (admin/manager) for
+/// a physical batch, scannable by anyone (no auth) to verify its details.
+model ProductBatch {
+  id String @id @default(uuid())
+
+  batchNumber       String
+  manufacturingDate DateTime
+  expiryDate        DateTime
+
+  createdById   String?
+  createdBy     User?   @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdByName String
+
+  createdAt DateTime @default(now())
+
+  @@map("product_batches")
+}
+
+enum CrmActivityAction {
+  CART_REMINDER_SENT
+  REVIEW_REQUEST_SENT
+}
+
+/// Audit trail of customer-facing actions a Sales Manager takes (Admin's
+/// "monitoring system" over the CRM module) — mirrors StockMovement's
+/// snapshot-everything approach so history stays readable even after a
+/// customer or staff account changes.
+model CrmActivityLog {
+  id String @id @default(uuid())
+
+  action CrmActivityAction
+
+  userId   String?
+  user     User?   @relation("CrmActivityActor", fields: [userId], references: [id], onDelete: SetNull)
+  userName String
+
+  customerId    String?
+  customer      User?   @relation("CrmActivityCustomer", fields: [customerId], references: [id], onDelete: SetNull)
+  customerName  String
+  customerEmail String
+
+  targetId String
+  note     String?
+
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@map("crm_activity_log")
+}
+
+enum LeadSource {
+  WHATSAPP
+  PHONE_CALL
+  WALK_IN
+  REFERRAL
+  CONTACT_FORM
+  WEBSITE
+  OTHER
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  QUALIFIED
+  CONVERTED
+  LOST
+}
+
+/// A pre-purchase inquiry — someone who isn't a registered customer yet.
+/// Distinct from QuoteRequest (which is always from an already-logged-in
+/// customer requesting bulk pricing) and from Customer records in the CRM
+/// module (which are always real Users with order history).
+model Lead {
+  id String @id @default(uuid())
+
+  name        String
+  phone       String?
+  email       String?
+  companyName String?
+  source      LeadSource @default(OTHER)
+  notes       String?
+
+  status     LeadStatus @default(NEW)
+  /// Set when status is moved to LOST — why it didn't convert.
+  lostReason String?
+
+  assignedToId String?
+  assignedTo   User?   @relation("LeadAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+
+  /// Null until CONVERTED — links to the real customer account this lead
+  /// became, once a Sales Manager confirms the match (by phone/email or
+  /// manual search). Converting does NOT create a new account on the lead's
+  /// behalf — it only links to one that already exists.
+  convertedUserId String?
+  convertedUser   User?     @relation("LeadConvertedUser", fields: [convertedUserId], references: [id], onDelete: SetNull)
+  convertedAt     DateTime?
+
+  /// Null when auto-created from a Contact Us form submission.
+  createdById String?
+  createdBy   User?   @relation("LeadCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  tasks Task[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+  @@index([assignedToId])
+  @@index([createdAt])
+  @@map("leads")
+}
+
+enum TaskStatus {
+  PENDING
+  DONE
+}
+
+/// A follow-up to-do for a Sales Manager — optionally tied to a Lead or an
+/// existing customer, or just standalone ("call the printer about catalog quotes").
+model Task {
+  id String @id @default(uuid())
+
+  title       String
+  description String?
+  dueDate     DateTime
+
+  status      TaskStatus @default(PENDING)
+  completedAt DateTime?
+
+  /// If set, completing this task creates the next occurrence automatically
+  /// (dueDate = completedAt + recurrenceDays) instead of just closing it out.
+  recurrenceDays Int?
+
+  assignedToId String
+  assignedTo   User   @relation("TaskAssignee", fields: [assignedToId], references: [id], onDelete: Cascade)
+
+  createdById String?
+  createdBy   User?   @relation("TaskCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  leadId String?
+  lead   Lead?   @relation(fields: [leadId], references: [id], onDelete: SetNull)
+
+  customerId String?
+  customer   User?   @relation("TaskCustomer", fields: [customerId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([assignedToId])
+  @@index([status])
+  @@index([dueDate])
+  @@map("tasks")
+}
+
+model ProductImage {
+  id String @id @default(uuid())
+
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  url       String
+  publicId  String
+  position  Int     @default(0)
+  isPrimary Boolean @default(false)
+
+  createdAt DateTime @default(now())
+
+  @@index([productId])
+  @@map("product_images")
+}
+
+model Address {
+  id String @id @default(uuid())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  label      String?
+  fullName   String
+  phone      String
+  line1      String
+  line2      String?
+  city       String
+  state      String
+  postalCode String
+  country    String  @default("India")
+  isDefault  Boolean @default(false)
+
+  orders Order[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@map("addresses")
+}
+
+model Cart {
+  id String @id @default(uuid())
+
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  items CartItem[]
+
+  /// Set when a Sales Manager sends an abandoned-cart reminder, so we don't
+  /// re-send until the cooldown in crm.constants.ts has passed.
+  reminderSentAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("carts")
+}
+
+model CartItem {
+  id String @id @default(uuid())
+
+  cartId String
+  cart   Cart   @relation(fields: [cartId], references: [id], onDelete: Cascade)
+
+  variantId String
+  variant   ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+
+  quantity Int
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([cartId, variantId])
+  @@map("cart_items")
+}
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  CONFIRMED
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  ONLINE
+  OFFLINE
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+}
+
+model Order {
+  id          String @id @default(uuid())
+  orderNumber String @unique
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  status OrderStatus @default(PENDING_PAYMENT)
+  items  OrderItem[]
+  total  Decimal     @db.Decimal(10, 2)
+  notes  String?
+
+  paymentMethod PaymentMethod @default(OFFLINE)
+  payments      Payment[]
+
+  shippingName       String
+  shippingPhone      String
+  shippingLine1      String
+  shippingLine2      String?
+  shippingCity       String
+  shippingState      String
+  shippingPostalCode String
+  shippingCountry    String
+
+  addressId String?
+  address   Address? @relation(fields: [addressId], references: [id], onDelete: SetNull)
+
+  /// Set once, the moment status transitions to DELIVERED — distinct from
+  /// `updatedAt`, which also moves on unrelated edits (e.g. a note change).
+  /// Anchors the post-purchase review-request timing.
+  deliveredAt         DateTime?
+  reviewRequestSentAt DateTime?
+  review              Review?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([status])
+  @@map("orders")
+}
+
+/// One review per order — customer feedback captured either right after
+/// checkout (the thank-you page) or later via the review-request email.
+model Review {
+  id String @id @default(uuid())
+
+  orderId String @unique
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  rating  Int
+  comment String?
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([createdAt])
+  @@map("reviews")
+}
+
+model OrderItem {
+  id String @id @default(uuid())
+
+  orderId String
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  variantId String?
+  variant   ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+
+  productName  String
+  variantLabel String
+  sku          String
+  unitPrice    Decimal @db.Decimal(10, 2)
+  quantity     Int
+  lineTotal    Decimal @db.Decimal(10, 2)
+
+  /// Snapshotted from the product at checkout, like the other fields here —
+  /// so a later catalogue correction can't retroactively change what a past
+  /// invoice reported to the tax authority.
+  hsnCode String?
+
+  /// Set by staff after checkout, once the physical batch shipped is known —
+  /// not knowable at order-creation time, since stock isn't tracked per batch.
+  /// Printed into the invoice's QR code so it's traceable back to that
+  /// batch's lab test report.
+  batchNumber String?
+
+  @@index([orderId])
+  @@map("order_items")
+}
+
+model Payment {
+  id String @id @default(uuid())
+
+  orderId String
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  provider          String  @default("razorpay")
+  providerOrderId   String  @unique
+  providerPaymentId String?
+
+  status        PaymentStatus @default(PENDING)
+  amount        Decimal       @db.Decimal(10, 2)
+  failureReason String?
+  refundedAt    DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([orderId])
+  @@map("payments")
+}
+
+enum QuoteStatus {
+  PENDING
+  CONTACTED
+  CLOSED
+}
+
+model QuoteRequest {
+  id String @id @default(uuid())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  contactName  String
+  contactPhone String
+  contactEmail String
+  companyName  String?
+  notes        String?
+
+  status QuoteStatus        @default(PENDING)
+  items  QuoteRequestItem[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([status])
+  @@map("quote_requests")
+}
+
+model QuoteRequestItem {
+  id String @id @default(uuid())
+
+  quoteRequestId String
+  quoteRequest   QuoteRequest @relation(fields: [quoteRequestId], references: [id], onDelete: Cascade)
+
+  productName  String
+  variantLabel String
+  sku          String
+  quantity     Int
+
+  @@index([quoteRequestId])
+  @@map("quote_request_items")
+}
+
+enum NotificationType {
+  ORDER_STATUS
+  LEAD_ASSIGNED
+  TASK_ASSIGNED
+}
+
+model Notification {
+  id String @id @default(uuid())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  type    NotificationType
+  title   String
+  message String
+  /// Relative in-app path to open when clicked, e.g. "/orders/:id".
+  link    String?
+
+  read Boolean @default(false)
+
+  createdAt DateTime @default(now())
+
+  @@index([userId, read])
+  @@index([createdAt])
+  @@map("notifications")
 }

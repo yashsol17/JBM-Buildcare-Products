@@ -1,0 +1,283 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  Building2,
+  ClipboardList,
+  LayoutDashboard,
+  Mail,
+  Menu,
+  Package,
+  ShoppingCart,
+  User as UserIcon,
+  X,
+} from "lucide-react";
+
+import { useAuth } from "@/features/auth/context/AuthContext";
+import { useCart } from "@/features/cart/context/CartContext";
+import CartMiniPanel from "@/features/cart/components/CartMiniPanel";
+import NotificationBell from "@/features/notifications/components/NotificationBell";
+import BrandLogo from "@/components/ui/brand-logo";
+import Tooltip from "@/components/ui/tooltip";
+import { cn } from "@/lib/utils";
+
+// The transparent border on the inactive state matters: it reserves the same
+// 1px the active outline occupies, so marking a tab active can't nudge the
+// row of links sideways.
+const NAV_LINK_BASE =
+  "flex items-center gap-1 rounded-xl border px-3 py-3 text-base font-medium md:px-3 md:py-2 md:text-sm";
+
+const NAV_LINK_ACTIVE = "border-[#214B8F]/40 bg-[#214B8F]/[0.06] text-[#214B8F]";
+
+const NAV_LINK_IDLE =
+  "border-transparent text-slate-700 hover:bg-slate-100 hover:text-[#214B8F]";
+
+export default function StorefrontHeader() {
+  const { user } = useAuth();
+  const { itemCount } = useCart();
+  const pathname = usePathname();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [cartOpen, setCartOpen] = useState(false);
+
+  // Sub-pages count as their section, so a product detail page still shows
+  // "Products" as the current tab.
+  const isActive = (href: string) =>
+    pathname === href || pathname.startsWith(`${href}/`);
+
+  const navLinkClass = (href: string) =>
+    cn(NAV_LINK_BASE, isActive(href) ? NAV_LINK_ACTIVE : NAV_LINK_IDLE);
+
+  useEffect(() => {
+    if (!cartOpen) return;
+
+    // Matched via a data attribute so the trigger button and the panel it
+    // opens are treated as one unit — otherwise a click on a link inside the
+    // panel reads as "outside" and closes it before the click lands.
+    const handlePointerDown = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (!target?.closest("[data-cart-root]")) {
+        setCartOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handlePointerDown);
+    return () => document.removeEventListener("mousedown", handlePointerDown);
+  }, [cartOpen]);
+
+  const dashboardHref =
+    user?.role === "ADMIN" ? "/admin" : user?.role === "MANAGER" ? "/manager" : null;
+
+  const cartButton = (
+    <Tooltip content="Cart">
+      <button
+        type="button"
+        onClick={() => setCartOpen((v) => !v)}
+        aria-label="Toggle cart preview"
+        className="relative rounded-xl p-2.5 text-slate-600 hover:bg-slate-100 hover:text-[#214B8F]"
+      >
+        <ShoppingCart className="h-6 w-6" />
+        {itemCount > 0 && (
+          <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#214B8F] px-1 text-[11px] font-semibold text-white">
+            {itemCount}
+          </span>
+        )}
+      </button>
+    </Tooltip>
+  );
+
+  const navLinks = (
+    <>
+      <Link
+        href="/products"
+        onClick={() => setMenuOpen(false)}
+        aria-current={isActive("/products") ? "page" : undefined}
+        className={navLinkClass("/products")}
+      >
+        <Package className="h-5 w-5 md:h-4 md:w-4" /> Products
+      </Link>
+
+      <Link
+        href="/about"
+        onClick={() => setMenuOpen(false)}
+        aria-current={isActive("/about") ? "page" : undefined}
+        className={navLinkClass("/about")}
+      >
+        <Building2 className="h-5 w-5 md:h-4 md:w-4" /> About Us
+      </Link>
+
+      <Link
+        href="/contact"
+        onClick={() => setMenuOpen(false)}
+        aria-current={isActive("/contact") ? "page" : undefined}
+        className={navLinkClass("/contact")}
+      >
+        <Mail className="h-5 w-5 md:h-4 md:w-4" /> Contact Us
+      </Link>
+
+      {user && (
+        <Link
+          href="/orders"
+          onClick={() => setMenuOpen(false)}
+          aria-current={isActive("/orders") ? "page" : undefined}
+          className={navLinkClass("/orders")}
+        >
+          <ClipboardList className="h-5 w-5 md:h-4 md:w-4" /> Orders
+        </Link>
+      )}
+
+      {dashboardHref && (
+        <Link
+          href={dashboardHref}
+          onClick={() => setMenuOpen(false)}
+          aria-current={isActive(dashboardHref) ? "page" : undefined}
+          className={navLinkClass(dashboardHref)}
+        >
+          <LayoutDashboard className="h-5 w-5 md:h-4 md:w-4" /> Dashboard
+        </Link>
+      )}
+    </>
+  );
+
+  return (
+    <header className="sticky top-0 z-20 bg-white/95 shadow-[0_12px_24px_-16px_rgba(15,23,42,0.18)] backdrop-blur">
+      {/* Faint construction blueprint watermark, fading into the header
+          background toward the bottom rather than ending in a hard edge.
+          overflow-hidden is scoped to this wrapper alone — putting it on
+          <header> instead clipped the cart dropdown, which intentionally
+          renders below the header's own bottom edge. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-y-0 right-0 hidden w-56 overflow-hidden xl:block"
+      >
+        <Image
+          src="/images/backgrounds/construction-blueprint.png"
+          alt=""
+          fill
+          className="object-cover object-top opacity-[0.08]"
+          style={{
+            maskImage: "linear-gradient(to bottom, black 45%, transparent 100%)",
+            WebkitMaskImage:
+              "linear-gradient(to bottom, black 45%, transparent 100%)",
+          }}
+        />
+      </div>
+
+      <div className="relative z-10 mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 md:py-5">
+        <Link href="/" className="shrink-0">
+          {/* Wordmark is long — drop to the mark alone on the smallest screens
+              so the cart and menu button keep their full tap targets.
+              Visibility lives on wrapper spans: putting `hidden` directly on
+              BrandLogo collides with its own `inline-flex`, and equal-specificity
+              display utilities resolve by stylesheet order, not class order. */}
+          <span className="hidden sm:block">
+            <BrandLogo size="md" tagline="Where Future Meets Innovation" priority />
+          </span>
+          <span className="block sm:hidden">
+            <BrandLogo size="md" markOnly priority />
+          </span>
+        </Link>
+
+        <div className="flex items-center gap-1">
+          {/* Primary navigation — the pages people browse to. */}
+          <nav className="hidden items-center gap-1 md:flex">{navLinks}</nav>
+
+          {/* Account tools, grouped to the right of a divider where they're
+              conventionally looked for, and ordered least- to most-personal:
+              notifications, cart, then the account itself. Shared across
+              breakpoints rather than duplicated per-breakpoint — the bell
+              polls on its own, so a second mounted copy would double the
+              request rate. */}
+          <div className="flex items-center gap-1 md:ml-3 md:border-l md:border-slate-200 md:pl-3">
+            {user && <NotificationBell />}
+
+            <div data-cart-root className="relative">
+              {cartButton}
+              {cartOpen && (
+                <div className="absolute right-0 top-full z-30 mt-2">
+                  <CartMiniPanel onNavigate={() => setCartOpen(false)} />
+                </div>
+              )}
+            </div>
+
+            {user ? (
+              <Link
+                href="/profile"
+                aria-current={isActive("/profile") ? "page" : undefined}
+                className={cn(
+                  "relative hidden items-center gap-1 rounded-xl border px-3 py-2 text-sm font-medium md:flex",
+                  isActive("/profile")
+                    ? NAV_LINK_ACTIVE
+                    : "border-transparent text-slate-600 hover:bg-slate-100 hover:text-[#214B8F]"
+                )}
+              >
+                <UserIcon className="h-5 w-5" /> {user.firstName}
+                {(!user.phone || !user.termsAcceptedAt) && (
+                  <span
+                    aria-hidden
+                    className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-orange-500"
+                  />
+                )}
+              </Link>
+            ) : (
+              <Link
+                href="/login"
+                className="hidden rounded-xl bg-[#214B8F] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#173A70] md:block"
+              >
+                Sign In
+              </Link>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setMenuOpen((v) => !v)}
+              aria-label="Toggle navigation menu"
+              className="rounded-xl p-2.5 text-slate-600 hover:bg-slate-100 hover:text-[#214B8F] md:hidden"
+            >
+              {menuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile dropdown panel */}
+      {menuOpen && (
+        <nav className="border-t border-slate-200 bg-white px-4 py-2 md:hidden">
+          <div className="flex flex-col gap-1">
+            {navLinks}
+            {user ? (
+              <Link
+                href="/profile"
+                onClick={() => setMenuOpen(false)}
+                aria-current={isActive("/profile") ? "page" : undefined}
+                className={cn(
+                  "relative flex items-center gap-1 rounded-xl border px-3 py-3 text-base font-medium",
+                  isActive("/profile")
+                    ? NAV_LINK_ACTIVE
+                    : "border-transparent text-slate-600 hover:bg-slate-100 hover:text-[#214B8F]"
+                )}
+              >
+                <UserIcon className="h-5 w-5" /> Signed in as {user.firstName}
+                {(!user.phone || !user.termsAcceptedAt) && (
+                  <span className="ml-auto rounded-full bg-orange-100 px-2 py-0.5 text-xs font-medium text-orange-700">
+                    Complete profile
+                  </span>
+                )}
+              </Link>
+            ) : (
+              <Link
+                href="/login"
+                onClick={() => setMenuOpen(false)}
+                className="rounded-xl bg-[#214B8F] px-3 py-3 text-center text-base font-semibold text-white hover:bg-[#173A70]"
+              >
+                Sign In
+              </Link>
+            )}
+          </div>
+        </nav>
+      )}
+    </header>
+  );
+}

@@ -17,6 +17,30 @@ const envSchema = z.object({
   JWT_REFRESH_EXPIRES_IN: z.string().min(1),
 
   FRONTEND_URL: z.string().url(),
+
+  COOKIE_DOMAIN: z.string().optional().default(""),
+
+  GOOGLE_CLIENT_ID: z.string().min(1),
+
+  RESEND_API_KEY: z.string().min(1),
+  EMAIL_FROM: z.string().min(1),
+  CONTACT_EMAIL: z.string().email(),
+
+  OTP_EXPIRY_MINUTES: z.coerce.number().int().positive().default(10),
+  OTP_RESEND_COOLDOWN_SECONDS: z.coerce.number().int().positive().default(60),
+  PASSWORD_RESET_EXPIRY_MINUTES: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(60),
+
+  CLOUDINARY_CLOUD_NAME: z.string().min(1),
+  CLOUDINARY_API_KEY: z.string().min(1),
+  CLOUDINARY_API_SECRET: z.string().min(1),
+
+  RAZORPAY_KEY_ID: z.string().min(1),
+  RAZORPAY_KEY_SECRET: z.string().min(1),
+  RAZORPAY_WEBHOOK_SECRET: z.string().min(1),
 });
 
 const parsedEnv = envSchema.safeParse(process.env);
@@ -49,5 +73,40 @@ export const config = {
 
   frontend: {
     url: env.FRONTEND_URL,
+  },
+
+  cookie: {
+    domain: env.COOKIE_DOMAIN,
+  },
+
+  google: {
+    clientId: env.GOOGLE_CLIENT_ID,
+  },
+
+  email: {
+    resendApiKey: env.RESEND_API_KEY,
+    from: env.EMAIL_FROM,
+    contact: env.CONTACT_EMAIL,
+  },
+
+  otp: {
+    expiryMinutes: env.OTP_EXPIRY_MINUTES,
+    resendCooldownSeconds: env.OTP_RESEND_COOLDOWN_SECONDS,
+  },
+
+  passwordReset: {
+    expiryMinutes: env.PASSWORD_RESET_EXPIRY_MINUTES,
+  },
+
+  cloudinary: {
+    cloudName: env.CLOUDINARY_CLOUD_NAME,
+    apiKey: env.CLOUDINARY_API_KEY,
+    apiSecret: env.CLOUDINARY_API_SECRET,
+  },
+
+  razorpay: {
+    keyId: env.RAZORPAY_KEY_ID,
+    keySecret: env.RAZORPAY_KEY_SECRET,
+    webhookSecret: env.RAZORPAY_WEBHOOK_SECRET,
   },
 } as const;
