@@ -17,6 +17,13 @@ export const COMPANY = {
 
   gstin: "27EHDPM8440L1ZV",
 
+  /**
+   * Named on the Privacy Policy and Terms. Both the IT Act SPDI Rules 2011 and
+   * the Consumer Protection (E-Commerce) Rules 2020 require a real, named
+   * person here with contact details — not a role or a shared inbox.
+   */
+  grievanceOfficer: "Chirag Mittal",
+
   /** The GST-registered address, as printed on tax invoices and the TDS sheets. */
   addressLine1: "Sr No. 20, Kiwale Gaon, Dehuroad",
   addressLine2: "Pune - 412101, Maharashtra, India",

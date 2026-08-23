@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { useT } from "@/features/i18n/context/LanguageContext";
 import { AddressInput } from "../api/addresses.api";
 import { Address } from "../types/address.types";
 
@@ -23,11 +24,12 @@ interface AddressFormProps {
 export default function AddressForm({
   onSubmit,
   onCancel,
-  submitLabel = "Save Address",
+  submitLabel,
   showSaveOption = false,
   showDefaultOption = false,
   address,
 }: AddressFormProps) {
+  const t = useT();
   const [fullName, setFullName] = useState(address?.fullName ?? "");
   const [phone, setPhone] = useState(address?.phone ?? "");
   const [line1, setLine1] = useState(address?.line1 ?? "");
@@ -64,7 +66,7 @@ export default function AddressForm({
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1">
-          <Label htmlFor="fullName">Full Name</Label>
+          <Label htmlFor="fullName">{t("profile.fullName")}</Label>
           <Input
             id="fullName"
             value={fullName}
@@ -74,7 +76,7 @@ export default function AddressForm({
           />
         </div>
         <div className="space-y-1">
-          <Label htmlFor="phone">Phone</Label>
+          <Label htmlFor="phone">{t("contact.phone")}</Label>
           <Input
             id="phone"
             type="tel"
@@ -82,7 +84,7 @@ export default function AddressForm({
             maxLength={10}
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
-            placeholder="10-digit mobile number"
+            placeholder={t("auth.phonePlaceholder")}
             required
             className="h-10 rounded-xl"
           />
@@ -90,7 +92,7 @@ export default function AddressForm({
       </div>
 
       <div className="space-y-1">
-        <Label htmlFor="line1">Address Line 1</Label>
+        <Label htmlFor="line1">{t("profile.addressLine1")}</Label>
         <Input
           id="line1"
           value={line1}
@@ -101,7 +103,7 @@ export default function AddressForm({
       </div>
 
       <div className="space-y-1">
-        <Label htmlFor="line2">Address Line 2 (optional)</Label>
+        <Label htmlFor="line2">{t("profile.addressLine2")}</Label>
         <Input
           id="line2"
           value={line2}
@@ -112,7 +114,7 @@ export default function AddressForm({
 
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="space-y-1">
-          <Label htmlFor="city">City</Label>
+          <Label htmlFor="city">{t("profile.city")}</Label>
           <Input
             id="city"
             value={city}
@@ -122,7 +124,7 @@ export default function AddressForm({
           />
         </div>
         <div className="space-y-1">
-          <Label htmlFor="state">State</Label>
+          <Label htmlFor="state">{t("profile.state")}</Label>
           <Input
             id="state"
             value={state}
@@ -132,14 +134,14 @@ export default function AddressForm({
           />
         </div>
         <div className="space-y-1">
-          <Label htmlFor="postalCode">Postal Code</Label>
+          <Label htmlFor="postalCode">{t("profile.pincode")}</Label>
           <Input
             id="postalCode"
             inputMode="numeric"
             maxLength={6}
             value={postalCode}
             onChange={(e) => setPostalCode(e.target.value)}
-            placeholder="6-digit PIN code"
+            placeholder={t("profile.pincodePlaceholder")}
             required
             className="h-10 rounded-xl"
           />
@@ -147,22 +149,22 @@ export default function AddressForm({
       </div>
 
       {showSaveOption && (
-        <label className="flex items-center gap-2 text-sm text-slate-600">
+        <label className="flex items-center gap-2 text-sm text-ink-600">
           <Checkbox
             checked={saveAddress}
             onCheckedChange={(checked) => setSaveAddress(Boolean(checked))}
           />
-          Save this address for next time
+          {t("profile.saveForNextTime")}
         </label>
       )}
 
       {showDefaultOption && (
-        <label className="flex items-center gap-2 text-sm text-slate-600">
+        <label className="flex items-center gap-2 text-sm text-ink-600">
           <Checkbox
             checked={isDefault}
             onCheckedChange={(checked) => setIsDefault(Boolean(checked))}
           />
-          Set as default address
+          {t("profile.setDefaultAddress")}
         </label>
       )}
 
@@ -170,9 +172,9 @@ export default function AddressForm({
         <Button
           type="submit"
           disabled={submitting}
-          className="rounded-xl bg-[#214B8F] hover:bg-[#173A70]"
+          className="rounded-xl bg-brand-solid hover:bg-brand-solid-hover"
         >
-          {submitting ? "Saving..." : submitLabel}
+          {submitting ? t("common.saving") : (submitLabel ?? t("profile.saveAddress"))}
         </Button>
         {onCancel && (
           <Button type="button" variant="outline" onClick={onCancel} className="rounded-xl">

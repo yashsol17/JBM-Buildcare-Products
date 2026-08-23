@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ApiError } from "@/lib/api";
+import { useT } from "@/features/i18n/context/LanguageContext";
 import { isValidName, isValidPhone, NAME_ERROR, PHONE_ERROR } from "@/lib/validation";
 import { useAuth } from "@/features/auth/context/AuthContext";
 import { SafeUser } from "@/features/auth/types/auth.types";
@@ -22,6 +23,7 @@ const initials = (user: SafeUser) =>
   `${user.firstName[0] ?? ""}${user.lastName[0] ?? ""}`.toUpperCase();
 
 export default function ProfileForm({ user }: { user: SafeUser }) {
+  const t = useT();
   const { setUser } = useAuth();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -52,11 +54,11 @@ export default function ProfileForm({ user }: { user: SafeUser }) {
     setAvatarError(null);
 
     if (!file.type.startsWith("image/")) {
-      setAvatarError("Please choose an image file");
+      setAvatarError(t("profile.avatarNotImage"));
       return;
     }
     if (file.size > MAX_AVATAR_SIZE_BYTES) {
-      setAvatarError("Image must be under 5MB");
+      setAvatarError(t("profile.avatarTooBig"));
       return;
     }
 
@@ -89,7 +91,7 @@ export default function ProfileForm({ user }: { user: SafeUser }) {
       return;
     }
     if (needsTerms && !acceptedTerms) {
-      setError("You must accept the Terms & Conditions and Privacy Policy");
+      setError(t("auth.mustAcceptTerms"));
       return;
     }
 
@@ -111,7 +113,7 @@ export default function ProfileForm({ user }: { user: SafeUser }) {
   };
 
   return (
-    <Card className="rounded-2xl border border-slate-200 p-6">
+    <Card className="rounded-2xl border border-ink-200 p-6">
       <div className="flex items-center gap-4">
         <div className="group relative h-16 w-16 shrink-0">
           {user.avatarUrl ? (
@@ -123,7 +125,7 @@ export default function ProfileForm({ user }: { user: SafeUser }) {
               className="rounded-full object-cover"
             />
           ) : (
-            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#eff4fb] text-xl font-bold text-[#214B8F]">
+            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-brand-subtle text-xl font-bold text-brand">
               {initials(user)}
             </div>
           )}
@@ -131,8 +133,8 @@ export default function ProfileForm({ user }: { user: SafeUser }) {
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={uploadingAvatar}
-            aria-label="Change profile photo"
-            className="absolute inset-0 flex items-center justify-center rounded-full bg-slate-900/0 text-transparent transition-colors group-hover:bg-slate-900/40 group-hover:text-white disabled:bg-slate-900/40 disabled:text-white"
+            aria-label={t("profile.changePhoto")}
+            className="absolute inset-0 flex items-center justify-center rounded-full bg-black/0 text-transparent transition-colors group-hover:bg-black/40 group-hover:text-white disabled:bg-black/40 disabled:text-white"
           >
             <Camera className="h-5 w-5" />
           </button>
@@ -145,11 +147,11 @@ export default function ProfileForm({ user }: { user: SafeUser }) {
           />
         </div>
         <div>
-          <h2 className="text-lg font-semibold text-slate-800">
+          <h2 className="text-lg font-semibold text-ink-800">
             {user.firstName} {user.lastName}
           </h2>
-          <p className="text-sm text-slate-500">{user.email}</p>
-          {uploadingAvatar && <p className="text-xs text-slate-400">Uploading...</p>}
+          <p className="text-sm text-ink-500">{user.email}</p>
+          {uploadingAvatar && <p className="text-xs text-ink-400">{t("profile.uploading")}</p>}
           {avatarError && <p className="text-xs text-destructive">{avatarError}</p>}
         </div>
       </div>
@@ -168,9 +170,9 @@ export default function ProfileForm({ user }: { user: SafeUser }) {
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
-            <Label htmlFor="firstName">First Name</Label>
+            <Label htmlFor="firstName">{t("auth.firstName")}</Label>
             <div className="relative">
-              <UserIcon className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
+              <UserIcon className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-400" />
               <Input
                 id="firstName"
                 value={firstName}
@@ -181,7 +183,7 @@ export default function ProfileForm({ user }: { user: SafeUser }) {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="lastName">Last Name</Label>
+            <Label htmlFor="lastName">{t("auth.lastName")}</Label>
             <Input
               id="lastName"
               value={lastName}
@@ -192,25 +194,25 @@ export default function ProfileForm({ user }: { user: SafeUser }) {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="email">Email Address</Label>
+          <Label htmlFor="email">{t("auth.email")}</Label>
           <div className="relative">
-            <Mail className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
+            <Mail className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-400" />
             <Input
               id="email"
               value={user.email}
               disabled
-              className="h-12 rounded-xl pl-12 text-slate-400"
+              className="h-12 rounded-xl pl-12 text-ink-400"
             />
           </div>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-ink-400">
             Your email is tied to your account and can&apos;t be changed here.
           </p>
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="phone">Mobile Number</Label>
+          <Label htmlFor="phone">{t("auth.phone")}</Label>
           <div className="relative">
-            <Phone className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
+            <Phone className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-400" />
             <Input
               id="phone"
               type="tel"
@@ -218,27 +220,27 @@ export default function ProfileForm({ user }: { user: SafeUser }) {
               maxLength={10}
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              placeholder="10-digit mobile number"
+              placeholder={t("auth.phonePlaceholder")}
               className="h-12 rounded-xl pl-12"
             />
           </div>
         </div>
 
         {needsTerms && (
-          <label className="flex items-start gap-2.5 text-sm text-slate-600">
+          <label className="flex items-start gap-2.5 text-sm text-ink-600">
             <Checkbox
               checked={acceptedTerms}
               onCheckedChange={(checked) => setAcceptedTerms(Boolean(checked))}
               className="mt-0.5"
             />
             <span>
-              I agree to the{" "}
+              {t("auth.iAgreeTo")}{" "}
               <button
                 type="button"
                 onClick={() => setPolicyModalOpen(true)}
-                className="font-semibold text-[#214B8F] underline underline-offset-2"
+                className="font-semibold text-brand underline underline-offset-2"
               >
-                Terms &amp; Conditions and Privacy Policy
+                {t("auth.termsAndPrivacy")}
               </button>
             </span>
           </label>
@@ -247,9 +249,9 @@ export default function ProfileForm({ user }: { user: SafeUser }) {
         <Button
           type="submit"
           disabled={saving || !dirty}
-          className="h-12 rounded-xl bg-[#214B8F] px-8 text-base hover:bg-[#173A70]"
+          className="h-12 rounded-xl bg-brand-solid px-8 text-base hover:bg-brand-solid-hover"
         >
-          {saving ? "Saving..." : "Save Changes"}
+          {saving ? t("common.saving") : t("common.save")}
         </Button>
       </form>
 

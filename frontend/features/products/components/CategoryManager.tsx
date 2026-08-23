@@ -70,7 +70,7 @@ export default function CategoryManager() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-[#214B8F]">Categories</h1>
+      <h1 className="text-2xl font-bold text-brand">Categories</h1>
 
       {error && (
         <p className="rounded-lg bg-destructive/10 px-4 py-2 text-sm text-destructive">
@@ -78,10 +78,10 @@ export default function CategoryManager() {
         </p>
       )}
 
-      <Card className="rounded-2xl border border-slate-200 p-6">
+      <Card className="rounded-2xl border border-ink-200 p-6">
         <form onSubmit={handleCreate} className="flex flex-wrap items-end gap-3">
           <div className="flex-1 space-y-1">
-            <label className="text-sm font-medium text-slate-700">Name</label>
+            <label className="text-sm font-medium text-ink-700">Name</label>
             <Input
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -90,7 +90,7 @@ export default function CategoryManager() {
             />
           </div>
           <div className="flex-1 space-y-1">
-            <label className="text-sm font-medium text-slate-700">
+            <label className="text-sm font-medium text-ink-700">
               Description (optional)
             </label>
             <Input
@@ -102,7 +102,7 @@ export default function CategoryManager() {
           <Button
             type="submit"
             disabled={submitting}
-            className="h-10 rounded-xl bg-[#214B8F] hover:bg-[#173A70]"
+            className="h-10 rounded-xl bg-brand-solid hover:bg-brand-solid-hover"
           >
             <Plus className="mr-1 h-4 w-4" /> Add
           </Button>
@@ -113,16 +113,16 @@ export default function CategoryManager() {
         {categories.map((category) => (
           <Card
             key={category.id}
-            className="flex items-center justify-between rounded-xl border border-slate-200 p-4"
+            className="flex items-center justify-between rounded-xl border border-ink-200 p-4"
           >
             <div>
-              <p className="font-medium text-slate-800">{category.name}</p>
+              <p className="font-medium text-ink-800">{category.name}</p>
               {category.description && (
-                <p className="text-sm text-slate-500">{category.description}</p>
+                <p className="text-sm text-ink-500">{category.description}</p>
               )}
             </div>
             <div className="flex items-center gap-4">
-              <label className="flex items-center gap-2 text-sm text-slate-500">
+              <label className="flex items-center gap-2 text-sm text-ink-500">
                 <Checkbox
                   checked={category.isActive}
                   onCheckedChange={() => handleToggleActive(category)}
@@ -131,7 +131,7 @@ export default function CategoryManager() {
               </label>
               <button
                 onClick={() => handleDelete(category)}
-                className="text-slate-400 hover:text-destructive"
+                className="text-ink-400 hover:text-destructive"
               >
                 <Trash2 className="h-4 w-4" />
               </button>

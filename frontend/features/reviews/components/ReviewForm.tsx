@@ -6,6 +6,7 @@ import { Star, Check } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/api";
+import { useT } from "@/features/i18n/context/LanguageContext";
 import { getReviewForOrder, submitReview } from "../api/reviews.api";
 import { Review } from "../types/review.types";
 
@@ -15,6 +16,7 @@ interface ReviewFormProps {
 }
 
 export default function ReviewForm({ orderId, orderNumber }: ReviewFormProps) {
+  const t = useT();
   const [existing, setExisting] = useState<Review | null | undefined>(undefined);
   const [rating, setRating] = useState(0);
   const [hoverRating, setHoverRating] = useState(0);
@@ -32,7 +34,7 @@ export default function ReviewForm({ orderId, orderNumber }: ReviewFormProps) {
     setError(null);
 
     if (rating === 0) {
-      setError("Pick a star rating first");
+      setError(t("review.pickRating"));
       return;
     }
 
@@ -52,7 +54,7 @@ export default function ReviewForm({ orderId, orderNumber }: ReviewFormProps) {
   };
 
   if (existing === undefined) {
-    return <p className="text-sm text-slate-400">Loading...</p>;
+    return <p className="text-sm text-ink-400">Loading...</p>;
   }
 
   if (existing) {
@@ -66,7 +68,7 @@ export default function ReviewForm({ orderId, orderNumber }: ReviewFormProps) {
             <Star
               key={i}
               className={`h-5 w-5 ${
-                i < existing.rating ? "fill-amber-400 text-amber-400" : "text-slate-200"
+                i < existing.rating ? "fill-amber-400 text-amber-400" : "text-ink-200"
               }`}
             />
           ))}
@@ -79,10 +81,10 @@ export default function ReviewForm({ orderId, orderNumber }: ReviewFormProps) {
   }
 
   return (
-    <div className="rounded-2xl border border-slate-200 p-5">
-      <p className="font-medium text-slate-800">How was your experience?</p>
-      <p className="mt-1 text-sm text-slate-500">
-        A quick rating for order {orderNumber} helps us improve.
+    <div className="rounded-2xl border border-ink-200 p-5">
+      <p className="font-medium text-ink-800">{t("review.heading")}</p>
+      <p className="mt-1 text-sm text-ink-500">
+        {t("review.subheading", { orderNumber })}
       </p>
 
       <div
@@ -96,14 +98,14 @@ export default function ReviewForm({ orderId, orderNumber }: ReviewFormProps) {
             <button
               key={value}
               type="button"
-              aria-label={`Rate ${value} star${value === 1 ? "" : "s"}`}
+              aria-label={t("review.rateStars", { count: value })}
               onClick={() => setRating(value)}
               onMouseEnter={() => setHoverRating(value)}
               className="p-0.5"
             >
               <Star
                 className={`h-8 w-8 transition-colors ${
-                  filled ? "fill-amber-400 text-amber-400" : "text-slate-200"
+                  filled ? "fill-amber-400 text-amber-400" : "text-ink-200"
                 }`}
               />
             </button>
@@ -114,7 +116,7 @@ export default function ReviewForm({ orderId, orderNumber }: ReviewFormProps) {
       <Textarea
         value={comment}
         onChange={(e) => setComment(e.target.value)}
-        placeholder="Tell us more (optional)"
+        placeholder={t("review.commentPlaceholder")}
         className="mt-4"
         rows={3}
       />
@@ -129,9 +131,9 @@ export default function ReviewForm({ orderId, orderNumber }: ReviewFormProps) {
         type="button"
         onClick={handleSubmit}
         disabled={submitting}
-        className="mt-4 rounded-xl bg-[#214B8F] hover:bg-[#173A70]"
+        className="mt-4 rounded-xl bg-brand-solid hover:bg-brand-solid-hover"
       >
-        {submitting ? "Submitting..." : "Submit Feedback"}
+        {submitting ? t("review.submitting") : t("review.submit")}
       </Button>
     </div>
   );

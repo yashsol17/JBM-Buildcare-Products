@@ -111,7 +111,10 @@ export const getFrequentBuyers = async (query: FrequentBuyersQuery) => {
   });
 
   const users = await prisma.user.findMany({
-    where: { id: { in: grouped.map((g) => g.userId) } },
+    // Same rule as search: a closed account's name and email stop being
+    // shown. Their past orders still count toward the totals — the revenue
+    // was real — they just aren't identified by name any more.
+    where: { id: { in: grouped.map((g) => g.userId) }, deletedAt: null },
     select: { id: true, firstName: true, lastName: true, email: true },
   });
   const userMap = new Map(users.map((u) => [u.id, u]));

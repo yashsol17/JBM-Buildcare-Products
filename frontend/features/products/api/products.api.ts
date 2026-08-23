@@ -1,5 +1,6 @@
 import { api, API_BASE_URL } from "@/lib/api";
 import { cachedFetch, invalidateCache } from "@/lib/simpleCache";
+import type { CartItemVariant } from "@/features/cart/types/cart.types";
 import {
   CategoryListResponse,
   InventoryListResponse,
@@ -44,6 +45,8 @@ interface VariantInput {
 export interface CreateProductInput {
   name: string;
   description?: string;
+  descriptionHi?: string;
+  descriptionMr?: string;
   datasheetUrl?: string;
   hsnCode?: string;
   categoryId: string;
@@ -210,3 +213,12 @@ export const importInventoryCsv = (file: File) => {
     formData
   );
 };
+
+/**
+ * Public lookup used to hydrate a guest's locally-stored cart with live price
+ * and stock, so nothing pricing-related is ever read from the browser.
+ */
+export const getVariantsByIds = (ids: string[]) =>
+  api.get<{ success: boolean; data: { variants: CartItemVariant[] } }>(
+    `/products/variants?ids=${encodeURIComponent(ids.join(","))}`
+  );

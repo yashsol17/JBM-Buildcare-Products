@@ -5,11 +5,13 @@ import { Users } from "lucide-react";
 
 import { Card } from "@/components/ui/card";
 import { ApiError } from "@/lib/api";
+import { useT } from "@/features/i18n/context/LanguageContext";
 import { getFrequentBuyers } from "../api/reports.api";
 import { FrequentBuyer } from "../types/report.types";
 import { formatPrice } from "@/features/products/utils/format";
 
 export default function FrequentBuyersReport() {
+  const t = useT();
   const [buyers, setBuyers] = useState<FrequentBuyer[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -24,9 +26,9 @@ export default function FrequentBuyersReport() {
   }, []);
 
   return (
-    <Card className="rounded-2xl border border-slate-200 p-6">
-      <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-700">
-        <Users className="h-5 w-5 text-[#214B8F]" /> Frequent Buyers
+    <Card className="rounded-2xl border border-ink-200 p-6">
+      <h2 className="flex items-center gap-2 text-lg font-semibold text-ink-700">
+        <Users className="h-5 w-5 text-brand" /> {t("report.frequentBuyers")}
       </h2>
 
       {error && (
@@ -37,13 +39,13 @@ export default function FrequentBuyersReport() {
 
       <div className="mt-4">
         {loading ? (
-          <p className="text-sm text-slate-400">Loading...</p>
+          <p className="text-sm text-ink-400">Loading...</p>
         ) : buyers.length === 0 ? (
-          <p className="text-sm text-slate-400">No repeat customers yet.</p>
+          <p className="text-sm text-ink-400">{t("report.noRepeatCustomers")}</p>
         ) : (
-          <div className="overflow-hidden rounded-xl border border-slate-100">
+          <div className="overflow-hidden rounded-xl border border-ink-100">
             <table className="w-full text-sm">
-              <thead className="bg-slate-50 text-left text-slate-500">
+              <thead className="bg-ink-50 text-left text-ink-500">
                 <tr>
                   <th className="px-4 py-2">#</th>
                   <th className="px-4 py-2">Customer</th>
@@ -53,18 +55,18 @@ export default function FrequentBuyersReport() {
               </thead>
               <tbody>
                 {buyers.map((b, i) => (
-                  <tr key={b.userId} className="border-t border-slate-100">
-                    <td className="px-4 py-2 text-slate-400">{i + 1}</td>
+                  <tr key={b.userId} className="border-t border-ink-100">
+                    <td className="px-4 py-2 text-ink-400">{i + 1}</td>
                     <td className="px-4 py-2">
-                      <p className="font-medium text-slate-800">
+                      <p className="font-medium text-ink-800">
                         {b.firstName} {b.lastName}
                       </p>
-                      <p className="text-xs text-slate-500">{b.email}</p>
+                      <p className="text-xs text-ink-500">{b.email}</p>
                     </td>
-                    <td className="px-4 py-2 text-right text-slate-600">
+                    <td className="px-4 py-2 text-right text-ink-600">
                       {b.orderCount}
                     </td>
-                    <td className="px-4 py-2 text-right font-medium text-slate-800">
+                    <td className="px-4 py-2 text-right font-medium text-ink-800">
                       {formatPrice(b.totalSpent)}
                     </td>
                   </tr>

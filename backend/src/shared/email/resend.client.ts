@@ -12,13 +12,27 @@ interface SendEmailInput {
   replyTo?: string;
 }
 
+/**
+ * Strips CR/LF from anything that lands in a mail *header*.
+ *
+ * Several subjects are built from user input ("Contact form: {subject}",
+ * quote requests). A newline in a header value is what makes header injection
+ * work — it lets the submitted text start a new header such as Bcc, silently
+ * copying staff mail to an attacker. Resend takes JSON and sets the headers
+ * itself, so it is not exploitable through this transport today; this keeps it
+ * that way if the transport is ever swapped for raw SMTP, and a newline in a
+ * subject line is never legitimate anyway.
+ */
+const headerSafe = (value: string): string =>
+  value.replace(/[\r\n]+/g, " ").trim();
+
 export const sendEmail = async ({ to, subject, html, replyTo }: SendEmailInput) => {
   const { error } = await resend.emails.send({
     from: config.email.from,
-    to,
-    subject,
+    to: headerSafe(to),
+    subject: headerSafe(subject),
     html,
-    ...(replyTo ? { replyTo } : {}),
+    ...(replyTo ? { replyTo: headerSafe(replyTo) } : {}),
   });
 
   if (error) {

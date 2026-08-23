@@ -11,12 +11,12 @@ const LAST_UPDATED = "16 August 2026";
 export default function PrivacyPage() {
   return (
     <main className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="text-2xl font-bold text-[#214B8F]">Privacy Policy</h1>
-      <p className="mt-1 text-sm text-slate-400">
+      <h1 className="text-2xl font-bold text-brand">Privacy Policy</h1>
+      <p className="mt-1 text-sm text-ink-400">
         Last updated: {LAST_UPDATED}
       </p>
 
-      <div className="mt-6 space-y-6 text-sm leading-relaxed text-slate-600">
+      <div className="mt-6 space-y-6 text-sm leading-relaxed text-ink-600">
         <p>
           This Privacy Policy explains how {COMPANY.name} (&quot;we&quot;,
           &quot;us&quot;, &quot;our&quot;) collects, uses, shares, and protects
@@ -31,7 +31,7 @@ export default function PrivacyPage() {
         </p>
 
         <section>
-          <h2 className="text-base font-semibold text-slate-800">
+          <h2 className="text-base font-semibold text-ink-800">
             1. Who We Are
           </h2>
           <p className="mt-2">
@@ -43,13 +43,13 @@ export default function PrivacyPage() {
             <li>GSTIN: {COMPANY.gstin}</li>
             <li>
               Email:{" "}
-              <a href={COMPANY.emailHref} className="text-[#214B8F] hover:underline">
+              <a href={COMPANY.emailHref} className="text-brand hover:underline">
                 {COMPANY.emailDisplay}
               </a>
             </li>
             <li>
               Phone:{" "}
-              <a href={COMPANY.phoneHref} className="text-[#214B8F] hover:underline">
+              <a href={COMPANY.phoneHref} className="text-brand hover:underline">
                 {COMPANY.phoneDisplay}
               </a>
             </li>
@@ -57,10 +57,10 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="text-base font-semibold text-slate-800">
+          <h2 className="text-base font-semibold text-ink-800">
             2. Personal Data We Collect
           </h2>
-          <p className="mt-2 font-medium text-slate-700">
+          <p className="mt-2 font-medium text-ink-700">
             Data you give us directly
           </p>
           <ul className="mt-2 list-disc space-y-1 pl-5">
@@ -97,7 +97,7 @@ export default function PrivacyPage() {
             </li>
           </ul>
 
-          <p className="mt-3 font-medium text-slate-700">
+          <p className="mt-3 font-medium text-ink-700">
             Data collected automatically
           </p>
           <ul className="mt-2 list-disc space-y-1 pl-5">
@@ -115,7 +115,7 @@ export default function PrivacyPage() {
             </li>
           </ul>
 
-          <p className="mt-3 font-medium text-slate-700">
+          <p className="mt-3 font-medium text-ink-700">
             Data we do not collect
           </p>
           <p className="mt-2">
@@ -130,19 +130,19 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="text-base font-semibold text-slate-800">
+          <h2 className="text-base font-semibold text-ink-800">
             3. Why We Use Your Data, and Our Legal Basis
           </h2>
           <div className="mt-2 overflow-x-auto">
             <table className="w-full min-w-[520px] border-collapse text-left">
               <thead>
-                <tr className="border-b border-slate-200 text-slate-700">
+                <tr className="border-b border-ink-200 text-ink-700">
                   <th className="py-2 pr-4 font-medium">Purpose</th>
                   <th className="py-2 font-medium">Basis</th>
                 </tr>
               </thead>
               <tbody className="align-top">
-                <tr className="border-b border-slate-100">
+                <tr className="border-b border-ink-100">
                   <td className="py-2 pr-4">
                     Creating and managing your account; processing, delivering
                     and invoicing your orders
@@ -152,7 +152,7 @@ export default function PrivacyPage() {
                     sign-up
                   </td>
                 </tr>
-                <tr className="border-b border-slate-100">
+                <tr className="border-b border-ink-100">
                   <td className="py-2 pr-4">
                     Sending order confirmations, delivery updates, payment
                     receipts, verification codes and password resets
@@ -162,7 +162,7 @@ export default function PrivacyPage() {
                     account security
                   </td>
                 </tr>
-                <tr className="border-b border-slate-100">
+                <tr className="border-b border-ink-100">
                   <td className="py-2 pr-4">
                     Responding to contact-form enquiries, bulk quote requests and
                     support requests
@@ -171,7 +171,7 @@ export default function PrivacyPage() {
                     Steps taken at your request prior to entering a contract
                   </td>
                 </tr>
-                <tr className="border-b border-slate-100">
+                <tr className="border-b border-ink-100">
                   <td className="py-2 pr-4">
                     Abandoned-cart reminders and review requests
                   </td>
@@ -179,7 +179,7 @@ export default function PrivacyPage() {
                     Your consent, which you may withdraw at any time
                   </td>
                 </tr>
-                <tr className="border-b border-slate-100">
+                <tr className="border-b border-ink-100">
                   <td className="py-2 pr-4">
                     Detecting, preventing and investigating fraud, abuse and
                     security incidents
@@ -189,7 +189,7 @@ export default function PrivacyPage() {
                     users
                   </td>
                 </tr>
-                <tr className="border-b border-slate-100">
+                <tr className="border-b border-ink-100">
                   <td className="py-2 pr-4">
                     Retaining tax invoices and transaction records
                   </td>
@@ -216,7 +216,7 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="text-base font-semibold text-slate-800">
+          <h2 className="text-base font-semibold text-ink-800">
             4. Consent, and How to Withdraw It
           </h2>
           <p className="mt-2">
@@ -237,7 +237,7 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="text-base font-semibold text-slate-800">
+          <h2 className="text-base font-semibold text-ink-800">
             5. Who We Share Your Data With
           </h2>
           <p className="mt-2">
@@ -284,7 +284,7 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="text-base font-semibold text-slate-800">
+          <h2 className="text-base font-semibold text-ink-800">
             6. Transfers Outside India
           </h2>
           <p className="mt-2">
@@ -298,7 +298,7 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="text-base font-semibold text-slate-800">
+          <h2 className="text-base font-semibold text-ink-800">
             7. Cookies
           </h2>
           <p className="mt-2">
@@ -317,7 +317,7 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="text-base font-semibold text-slate-800">
+          <h2 className="text-base font-semibold text-ink-800">
             8. How We Protect Your Data
           </h2>
           <p className="mt-2">
@@ -338,7 +338,7 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="text-base font-semibold text-slate-800">
+          <h2 className="text-base font-semibold text-ink-800">
             9. How Long We Keep It
           </h2>
           <ul className="mt-2 list-disc space-y-1 pl-5">
@@ -368,7 +368,7 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="text-base font-semibold text-slate-800">
+          <h2 className="text-base font-semibold text-ink-800">
             10. Your Rights
           </h2>
           <p className="mt-2">
@@ -405,7 +405,7 @@ export default function PrivacyPage() {
             correction right.
           </p>
 
-          <p className="mt-3 font-medium text-slate-700">
+          <p className="mt-3 font-medium text-ink-700">
             Visitors from outside India
           </p>
           <p className="mt-2">
@@ -420,7 +420,7 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="text-base font-semibold text-slate-800">
+          <h2 className="text-base font-semibold text-ink-800">
             11. Children
           </h2>
           <p className="mt-2">
@@ -434,7 +434,7 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="text-base font-semibold text-slate-800">
+          <h2 className="text-base font-semibold text-ink-800">
             12. Grievance Officer and Contact
           </h2>
           <p className="mt-2">
@@ -443,28 +443,28 @@ export default function PrivacyPage() {
             officer may be contacted about this policy, your personal data, or
             any grievance about our service:
           </p>
-          <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
+          <div className="mt-3 rounded-xl border border-ink-200 bg-ink-50 p-4">
             <p>
-              <span className="font-medium text-slate-700">Grievance Officer:</span>{" "}
-              <span className="rounded bg-amber-100 px-1 font-medium text-amber-800">
-                [Name to be inserted]
+              <span className="font-medium text-ink-700">Grievance Officer:</span>{" "}
+              <span className="font-medium text-ink-700">
+                {COMPANY.grievanceOfficer}
               </span>
             </p>
             <p className="mt-1">
-              <span className="font-medium text-slate-700">{COMPANY.name}</span>
+              <span className="font-medium text-ink-700">{COMPANY.name}</span>
             </p>
             <p>
               {COMPANY.addressLine1}, {COMPANY.addressLine2}
             </p>
             <p className="mt-1">
               Email:{" "}
-              <a href={COMPANY.emailHref} className="text-[#214B8F] hover:underline">
+              <a href={COMPANY.emailHref} className="text-brand hover:underline">
                 {COMPANY.emailDisplay}
               </a>
             </p>
             <p>
               Phone:{" "}
-              <a href={COMPANY.phoneHref} className="text-[#214B8F] hover:underline">
+              <a href={COMPANY.phoneHref} className="text-brand hover:underline">
                 {COMPANY.phoneDisplay}
               </a>
             </p>
@@ -479,7 +479,7 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="text-base font-semibold text-slate-800">
+          <h2 className="text-base font-semibold text-ink-800">
             13. Changes to This Policy
           </h2>
           <p className="mt-2">
@@ -492,11 +492,11 @@ export default function PrivacyPage() {
           </p>
           <p className="mt-2">
             This policy should be read together with our{" "}
-            <Link href="/terms" className="text-[#214B8F] hover:underline">
+            <Link href="/terms" className="text-brand hover:underline">
               Terms &amp; Conditions
             </Link>{" "}
             and our{" "}
-            <Link href="/refund-policy" className="text-[#214B8F] hover:underline">
+            <Link href="/refund-policy" className="text-brand hover:underline">
               Refund &amp; Cancellation Policy
             </Link>
             .

@@ -5,6 +5,8 @@ import "./globals.css";
 
 import { AuthProvider } from "@/features/auth/context/AuthContext";
 import { CartProvider } from "@/features/cart/context/CartContext";
+import { ThemeProvider } from "@/features/theme/context/ThemeContext";
+import { LanguageProvider } from "@/features/i18n/context/LanguageContext";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -30,6 +32,16 @@ export const metadata: Metadata = {
   },
 };
 
+/**
+ * Runs before the first paint, so a returning dark-mode user never sees a
+ * white flash while React hydrates. Kept as a raw string rather than a
+ * component because it has to execute synchronously in <head>.
+ *
+ * Light is the default: only an explicitly stored "dark" turns the class on.
+ * The key must match THEME_STORAGE_KEY in ThemeContext.
+ */
+const themeScript = `try{if(localStorage.getItem("jbm.theme")==="dark"){document.documentElement.classList.add("dark");document.documentElement.style.colorScheme="dark"}}catch(e){}try{var l=localStorage.getItem("jbm.lang");if(l==="hi"||l==="mr"){document.documentElement.lang=l}}catch(e){}`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -39,13 +51,21 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="min-h-full flex flex-col">
-        <TooltipPrimitive.Provider delay={300} closeDelay={0}>
-          <AuthProvider>
-            <CartProvider>{children}</CartProvider>
-          </AuthProvider>
-        </TooltipPrimitive.Provider>
+        <ThemeProvider>
+          <LanguageProvider>
+            <TooltipPrimitive.Provider delay={300} closeDelay={0}>
+              <AuthProvider>
+                <CartProvider>{children}</CartProvider>
+              </AuthProvider>
+            </TooltipPrimitive.Provider>
+          </LanguageProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

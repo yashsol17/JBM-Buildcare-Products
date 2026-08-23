@@ -54,27 +54,27 @@ export default function ConvertLeadModal({ leadId, onClose, onConverted }: Conve
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="convert-lead-title"
-        className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"
+        className="w-full max-w-md rounded-2xl bg-surface p-6 shadow-xl"
       >
         <div className="flex items-start justify-between">
-          <h2 id="convert-lead-title" className="text-lg font-semibold text-slate-800">
+          <h2 id="convert-lead-title" className="text-lg font-semibold text-ink-800">
             Convert to Customer
           </h2>
-          <button type="button" onClick={onClose} aria-label="Close" className="text-slate-400 hover:text-slate-600">
+          <button type="button" onClick={onClose} aria-label="Close" className="text-ink-400 hover:text-ink-600">
             <X className="h-5 w-5" />
           </button>
         </div>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-ink-500">
           Link this lead to the customer account they registered or ordered with.
         </p>
 
         <div className="relative mt-4">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
           <Input
             value={search}
             onChange={(e) => {
@@ -94,23 +94,23 @@ export default function ConvertLeadModal({ leadId, onClose, onConverted }: Conve
         )}
 
         <div className="mt-2 max-h-56 overflow-y-auto">
-          {loading && <p className="px-1 py-2 text-sm text-slate-400">Searching...</p>}
+          {loading && <p className="px-1 py-2 text-sm text-ink-400">Searching...</p>}
           {!loading && search.trim().length >= 2 && results.length === 0 && (
-            <p className="px-1 py-2 text-sm text-slate-400">No matching customer accounts found.</p>
+            <p className="px-1 py-2 text-sm text-ink-400">No matching customer accounts found.</p>
           )}
           {results.map((c) => (
             <button
               key={c.id}
               type="button"
               onClick={() => setSelected(c)}
-              className={`flex w-full flex-col items-start rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-50 ${
-                selected?.id === c.id ? "bg-slate-100 ring-1 ring-[#214B8F]" : ""
+              className={`flex w-full flex-col items-start rounded-lg px-3 py-2 text-left text-sm hover:bg-ink-50 ${
+                selected?.id === c.id ? "bg-ink-100 ring-1 ring-brand" : ""
               }`}
             >
-              <span className="font-medium text-slate-800">
+              <span className="font-medium text-ink-800">
                 {c.firstName} {c.lastName}
               </span>
-              <span className="text-xs text-slate-500">
+              <span className="text-xs text-ink-500">
                 {[c.email, c.phone].filter(Boolean).join(" · ")}
               </span>
             </button>
@@ -122,7 +122,7 @@ export default function ConvertLeadModal({ leadId, onClose, onConverted }: Conve
             type="button"
             disabled={!selected || submitting}
             onClick={handleConfirm}
-            className="rounded-xl bg-[#214B8F] hover:bg-[#173A70]"
+            className="rounded-xl bg-brand-solid hover:bg-brand-solid-hover"
           >
             {submitting ? "Converting..." : "Confirm Conversion"}
           </Button>

@@ -149,6 +149,10 @@ enum UnitType {
   LITRE
   ML
   PIECE
+  /// Bulk aggregate and blocks are quoted by volume, not weight.
+  CUBIC_METRE
+  /// Sold by the bag where the bag, not its weight, is the unit of sale.
+  BAG
 }
 
 model Category {
@@ -173,6 +177,25 @@ model Product {
   description   String?
   datasheetUrl  String?
   status        ProductStatus @default(DRAFT)
+
+  /// Translated product descriptions. Null means "not translated yet", and
+  /// the storefront falls back to the English `description` rather than
+  /// showing a blank — a customer reading Hindi would still rather see the
+  /// English spec than nothing at all.
+  ///
+  /// Only the description is translated: product names (Tile Adhesive TYPE-4,
+  /// HackPlast Guard) are printed on the bag in English and are what customers
+  /// ask for by name, so translating them would make the site harder to match
+  /// against the physical product.
+  descriptionHi String?
+  descriptionMr String?
+
+  /// True when the item cannot be bought straight from the site — either the
+  /// rate isn't set yet, or it is a range that has to be confirmed for the
+  /// specific order. The storefront swaps Add to Cart for Request a Quote,
+  /// and checkout refuses these variants server-side regardless of what the
+  /// client sends.
+  enquiryOnly Boolean @default(false)
 
   /// Cloudinary public id for an uploaded technical data sheet, kept so
   /// replacing or clearing the datasheet can delete the old file instead of
@@ -213,6 +236,17 @@ model ProductVariant {
   price    Decimal  @db.Decimal(10, 2)
   stock    Int      @default(0)
   isActive Boolean  @default(true)
+
+  /// Aggregate grading, e.g. "20 mm". This is not a pack size — the sand is
+  /// sold per cubic metre at the same rate whatever the grade — so it can't
+  /// be folded into unit/value. Null for everything that isn't graded.
+  grade String?
+
+  /// Upper bound when the item is quoted as a range (Red Bricks at
+  /// Rs.10-15 per piece). Null means `price` is the firm rate. A range is
+  /// never directly purchasable: the exact rate depends on grade and volume,
+  /// so those products are flagged enquiryOnly and go through a quote.
+  priceMax Decimal? @db.Decimal(10, 2)
 
   /// Per-variant "low stock" trigger set by an Admin. Null means fall back to
   /// DEFAULT_LOW_STOCK_THRESHOLD — a 1kg bag and a 40kg drum reasonably have

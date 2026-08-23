@@ -14,16 +14,21 @@ import BackButton from "@/components/ui/back-button";
 import QuantityStepper from "@/components/ui/quantity-stepper";
 import Tooltip from "@/components/ui/tooltip";
 import { useAuth } from "@/features/auth/context/AuthContext";
+import SignInPrompt from "@/features/auth/components/SignInPrompt";
 import { useCart } from "@/features/cart/context/CartContext";
 import { formatPrice, formatVariantLabel } from "@/features/products/utils/format";
 import { createQuoteRequest } from "@/features/quotes/api/quotes.api";
 import CartSkeleton from "@/features/cart/components/CartSkeleton";
 import CartCrossSell from "@/features/cart/components/CartCrossSell";
 import { ApiError } from "@/lib/api";
+import { useLanguage } from "@/features/i18n/context/LanguageContext";
 
 export default function CartPage() {
+  const { t, language } = useLanguage();
   const { user, loading: authLoading } = useAuth();
-  const { cart, loading, updateItem, removeItem } = useCart();
+  const { cart, loading, updateItem, removeItem, isGuestCart } = useCart();
+  // Which account-only action a guest just tried, so the prompt can name it.
+  const [gatedAction, setGatedAction] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busyItemId, setBusyItemId] = useState<string | null>(null);
 
@@ -61,7 +66,7 @@ export default function CartPage() {
         notes: quoteNotes || undefined,
       });
       setQuoteSuccess(
-        "Your quote request has been sent — we'll get back to you soon."
+        t("cart.quoteSent")
       );
       setShowQuoteForm(false);
       setQuoteNotes("");
@@ -102,22 +107,8 @@ export default function CartPage() {
   if (authLoading || loading) {
     return (
       <main className="mx-auto max-w-4xl px-4 py-10">
-        <h1 className="text-2xl font-bold text-[#214B8F]">Your Cart</h1>
+        <h1 className="text-2xl font-bold text-brand">{t("cart.title")}</h1>
         <CartSkeleton />
-      </main>
-    );
-  }
-
-  if (!user) {
-    return (
-      <main className="mx-auto max-w-4xl px-4 py-16 text-center">
-        <h1 className="text-2xl font-bold text-[#214B8F]">Your Cart</h1>
-        <p className="mt-3 text-slate-500">
-          <Link href="/login?next=/cart" className="font-semibold text-[#214B8F]">
-            Sign in
-          </Link>{" "}
-          to view your cart.
-        </p>
       </main>
     );
   }
@@ -133,8 +124,8 @@ export default function CartPage() {
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-10">
-      <BackButton href="/products" label="Continue Shopping" className="mb-4" />
-      <h1 className="text-2xl font-bold text-[#214B8F]">Your Cart</h1>
+      <BackButton href="/products" label={t("cart.continueShopping")} className="mb-4" />
+      <h1 className="text-2xl font-bold text-brand">{t("cart.title")}</h1>
 
       {error && (
         <p className="mt-4 rounded-lg bg-destructive/10 px-4 py-2 text-sm text-destructive">
@@ -150,15 +141,15 @@ export default function CartPage() {
 
       {items.length === 0 ? (
         <div className="mt-10 flex flex-col items-center text-center">
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-slate-100">
-            <ShoppingCart className="h-7 w-7 text-slate-300" />
+          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-ink-100">
+            <ShoppingCart className="h-7 w-7 text-ink-300" />
           </div>
-          <p className="mt-4 text-slate-400">Your cart is empty.</p>
+          <p className="mt-4 text-ink-400">{t("cart.empty")}</p>
           <Link
             href="/products"
-            className="mt-2 font-semibold text-[#214B8F] hover:underline"
+            className="mt-2 font-semibold text-brand hover:underline"
           >
-            Browse products
+            {t("orders.browseProducts")}
           </Link>
         </div>
       ) : (
@@ -172,9 +163,9 @@ export default function CartPage() {
               return (
                 <Card
                   key={item.id}
-                  className="flex items-center gap-4 rounded-2xl border border-slate-200 p-4"
+                  className="flex items-center gap-4 rounded-2xl border border-ink-200 p-4"
                 >
-                  <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-slate-50">
+                  <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-ink-50">
                     {image ? (
                       <Image
                         src={image.url}
@@ -184,7 +175,7 @@ export default function CartPage() {
                         className="object-cover"
                       />
                     ) : (
-                      <div className="flex h-full w-full items-center justify-center text-slate-300">
+                      <div className="flex h-full w-full items-center justify-center text-ink-300">
                         <Package className="h-6 w-6" />
                       </div>
                     )}
@@ -193,12 +184,12 @@ export default function CartPage() {
                   <div className="flex-1">
                     <Link
                       href={`/products/${item.variant.product.slug}`}
-                      className="font-medium text-slate-800 hover:text-[#214B8F]"
+                      className="font-medium text-ink-800 hover:text-brand"
                     >
                       {item.variant.product.name}
                     </Link>
-                    <p className="text-sm text-slate-500">
-                      {formatVariantLabel(item.variant.unit, item.variant.value)}
+                    <p className="text-sm text-ink-500">
+                      {formatVariantLabel(item.variant.unit, item.variant.value, language)}
                     </p>
                     {outOfStock && (
                       <p className="text-xs font-medium text-destructive">
@@ -215,17 +206,17 @@ export default function CartPage() {
                     onChange={(next) => handleQuantityChange(item.id, next)}
                   />
 
-                  <p className="w-20 text-right font-semibold text-slate-800">
+                  <p className="w-20 text-right font-semibold text-ink-800">
                     {formatPrice(parseFloat(item.variant.price) * item.quantity)}
                   </p>
 
-                  <Tooltip content="Remove from cart">
+                  <Tooltip content={t("cart.removeItem")}>
                     <button
                       type="button"
                       disabled={busyItemId === item.id}
                       onClick={() => handleRemove(item.id)}
-                      aria-label="Remove from cart"
-                      className="text-slate-400 hover:text-destructive disabled:opacity-50"
+                      aria-label={t("cart.removeItem")}
+                      className="text-ink-400 hover:text-destructive disabled:opacity-50"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -235,40 +226,54 @@ export default function CartPage() {
             })}
           </div>
 
-          <Card className="h-fit rounded-2xl border border-slate-200 p-6">
-            <h2 className="text-lg font-semibold text-slate-700">Summary</h2>
-            <div className="mt-4 flex justify-between text-slate-600">
-              <span>Total</span>
-              <span className="font-bold text-slate-800">{formatPrice(total)}</span>
+          <Card className="h-fit rounded-2xl border border-ink-200 p-6">
+            <h2 className="text-lg font-semibold text-ink-700">{t("cart.summary")}</h2>
+            <div className="mt-4 flex justify-between text-ink-600">
+              <span>{t("common.total")}</span>
+              <span className="font-bold text-ink-800">{formatPrice(total)}</span>
             </div>
 
             {hasOutOfStockItem && (
               <p className="mt-3 text-sm text-destructive">
-                Update or remove out-of-stock items before checking out.
+                {t("cart.outOfStockWarning")}
               </p>
             )}
 
-            <Link href="/checkout">
+            {isGuestCart ? (
               <Button
                 disabled={hasOutOfStockItem}
-                className="mt-4 h-12 w-full rounded-xl bg-[#214B8F] hover:bg-[#173A70]"
+                onClick={() => setGatedAction(t("auth.actionPlaceOrder"))}
+                className="mt-4 h-12 w-full rounded-xl bg-brand-solid hover:bg-brand-solid-hover"
               >
-                Proceed to Checkout
+                {t("cart.checkout")}
               </Button>
-            </Link>
+            ) : (
+              <Link href="/checkout">
+                <Button
+                  disabled={hasOutOfStockItem}
+                  className="mt-4 h-12 w-full rounded-xl bg-brand-solid hover:bg-brand-solid-hover"
+                >
+                  {t("cart.checkout")}
+                </Button>
+              </Link>
+            )}
 
             {!showQuoteForm ? (
               <Button
                 variant="outline"
-                onClick={() => setShowQuoteForm(true)}
+                onClick={() =>
+                  isGuestCart
+                    ? setGatedAction(t("auth.actionBulkQuote"))
+                    : setShowQuoteForm(true)
+                }
                 className="mt-2 h-11 w-full rounded-xl"
               >
-                <FileText className="mr-1 h-4 w-4" /> Request a Bulk Quote
+                <FileText className="mr-1 h-4 w-4" /> {t("cart.bulkQuote")}
               </Button>
             ) : (
-              <form onSubmit={handleQuoteSubmit} className="mt-4 space-y-3 border-t border-slate-100 pt-4">
-                <p className="text-sm font-medium text-slate-700">
-                  Request pricing for these items
+              <form onSubmit={handleQuoteSubmit} className="mt-4 space-y-3 border-t border-ink-100 pt-4">
+                <p className="text-sm font-medium text-ink-700">
+                  {t("cart.quoteHeading")}
                 </p>
 
                 {quoteError && (
@@ -278,7 +283,7 @@ export default function CartPage() {
                 )}
 
                 <div className="space-y-1">
-                  <Label htmlFor="contactName">Your Name</Label>
+                  <Label htmlFor="contactName">{t("contact.yourName")}</Label>
                   <Input
                     id="contactName"
                     value={contactName}
@@ -288,7 +293,7 @@ export default function CartPage() {
                   />
                 </div>
                 <div className="space-y-1">
-                  <Label htmlFor="contactPhone">Phone</Label>
+                  <Label htmlFor="contactPhone">{t("contact.phone")}</Label>
                   <Input
                     id="contactPhone"
                     type="tel"
@@ -296,13 +301,13 @@ export default function CartPage() {
                     maxLength={10}
                     value={contactPhone}
                     onChange={(e) => setContactPhone(e.target.value)}
-                    placeholder="10-digit mobile number"
+                    placeholder={t("auth.phonePlaceholder")}
                     required
                     className="h-9 rounded-lg"
                   />
                 </div>
                 <div className="space-y-1">
-                  <Label htmlFor="contactEmail">Email</Label>
+                  <Label htmlFor="contactEmail">{t("contact.email")}</Label>
                   <Input
                     id="contactEmail"
                     type="email"
@@ -313,7 +318,7 @@ export default function CartPage() {
                   />
                 </div>
                 <div className="space-y-1">
-                  <Label htmlFor="companyName">Company (optional)</Label>
+                  <Label htmlFor="companyName">{t("cart.company")}</Label>
                   <Input
                     id="companyName"
                     value={companyName}
@@ -322,7 +327,7 @@ export default function CartPage() {
                   />
                 </div>
                 <div className="space-y-1">
-                  <Label htmlFor="quoteNotes">Notes (optional)</Label>
+                  <Label htmlFor="quoteNotes">{t("cart.notes")}</Label>
                   <Textarea
                     id="quoteNotes"
                     value={quoteNotes}
@@ -336,9 +341,9 @@ export default function CartPage() {
                   <Button
                     type="submit"
                     disabled={submittingQuote}
-                    className="rounded-lg bg-[#214B8F] hover:bg-[#173A70]"
+                    className="rounded-lg bg-brand-solid hover:bg-brand-solid-hover"
                   >
-                    {submittingQuote ? "Sending..." : "Send Request"}
+                    {submittingQuote ? t("contact.sending") : t("cart.sendRequest")}
                   </Button>
                   <Button
                     type="button"
@@ -347,7 +352,7 @@ export default function CartPage() {
                     onClick={() => setShowQuoteForm(false)}
                     className="rounded-lg"
                   >
-                    Cancel
+                    {t("common.cancel")}
                   </Button>
                 </div>
               </form>
@@ -357,6 +362,13 @@ export default function CartPage() {
       )}
 
       {items.length > 0 && <CartCrossSell items={items} />}
+
+      <SignInPrompt
+        open={gatedAction !== null}
+        onClose={() => setGatedAction(null)}
+        action={gatedAction ?? ""}
+        next="/checkout"
+      />
     </main>
   );
 }

@@ -1,5 +1,12 @@
 export type ProductStatus = "DRAFT" | "ACTIVE" | "ARCHIVED";
-export type UnitType = "KG" | "GRAM" | "LITRE" | "ML" | "PIECE";
+export type UnitType =
+  | "KG"
+  | "GRAM"
+  | "LITRE"
+  | "ML"
+  | "PIECE"
+  | "CUBIC_METRE"
+  | "BAG";
 
 export interface Category {
   id: string;
@@ -15,6 +22,10 @@ export interface ProductVariant {
   value: number;
   sku: string;
   price: string;
+  /** Upper bound when the item is quoted as a range; null for a firm price. */
+  priceMax: string | null;
+  /** Aggregate grading such as "20 mm"; null for ungraded products. */
+  grade: string | null;
   stock: number;
   isActive: boolean;
   /** Admin-set low-stock trigger; null means use the global default. */
@@ -34,6 +45,11 @@ export interface Product {
   name: string;
   slug: string;
   description: string | null;
+  /** Translated descriptions; null when not translated yet. */
+  descriptionHi: string | null;
+  descriptionMr: string | null;
+  /** Sold on request — no direct purchase, quote instead. */
+  enquiryOnly: boolean;
   datasheetUrl: string | null;
   hsnCode: string | null;
   status: ProductStatus;

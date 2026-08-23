@@ -61,7 +61,7 @@ export default function ImageManager({
 
       <div className="flex flex-wrap gap-3">
         {images.map((image) => (
-          <div key={image.id} className="group relative h-24 w-24 overflow-hidden rounded-xl border border-slate-200">
+          <div key={image.id} className="group relative h-24 w-24 overflow-hidden rounded-xl border border-ink-200">
             <Image src={image.url} alt="" fill sizes="96px" className="object-cover" />
             <button
               onClick={() => handleDelete(image.id)}
@@ -70,7 +70,7 @@ export default function ImageManager({
               <Trash2 className="h-5 w-5" />
             </button>
             {image.isPrimary && (
-              <span className="absolute bottom-0 left-0 right-0 bg-[#214B8F] py-0.5 text-center text-[10px] text-white">
+              <span className="absolute bottom-0 left-0 right-0 bg-brand-solid py-0.5 text-center text-[10px] text-white">
                 Primary
               </span>
             )}
@@ -81,7 +81,7 @@ export default function ImageManager({
           type="button"
           onClick={() => fileInputRef.current?.click()}
           disabled={uploading}
-          className="flex h-24 w-24 flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-slate-300 text-slate-400 hover:bg-slate-50"
+          className="flex h-24 w-24 flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-ink-300 text-ink-400 hover:bg-ink-50"
         >
           <Upload className="h-5 w-5" />
           <span className="text-xs">{uploading ? "Uploading..." : "Add image"}</span>

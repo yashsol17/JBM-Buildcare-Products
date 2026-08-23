@@ -11,6 +11,7 @@ import {
   createVariantSchema,
   updateVariantSchema,
   listProductsQuerySchema,
+  variantsByIdsQuerySchema,
   stockHistoryQuerySchema,
   INVENTORY_ONLY_VARIANT_FIELDS,
 } from "./products.validation.js";
@@ -171,6 +172,15 @@ export const deleteImage = asyncHandler(
     const result = await productsService.removeImage(id, imageId);
 
     return res.status(200).json(result);
+  }
+);
+
+export const getVariantsByIds = asyncHandler(
+  async (req: Request, res: Response) => {
+    const { ids } = variantsByIdsQuerySchema.parse(req.query);
+    const variants = await productsService.getVariantsByIds(ids);
+
+    return res.status(200).json({ success: true, data: { variants } });
   }
 );
 

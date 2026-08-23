@@ -12,6 +12,7 @@ import { Card } from "@/components/ui/card";
 import BrandLogo from "@/components/ui/brand-logo";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useT } from "@/features/i18n/context/LanguageContext";
 import { Button } from "@/components/ui/button";
 import { api, ApiError } from "@/lib/api";
 import {
@@ -21,6 +22,7 @@ import {
 import { MessageResponse } from "../types/auth.types";
 
 export default function ResetPasswordCard() {
+  const t = useT();
   const router = useRouter();
   const searchParams = useSearchParams();
   const token = searchParams.get("token") ?? "";
@@ -40,11 +42,11 @@ export default function ResetPasswordCard() {
 
   if (!token) {
     return (
-      <Card className="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-10 shadow-xl">
-        <h1 className="text-2xl font-bold text-[#214B8F]">Invalid link</h1>
-        <p className="mt-3 text-slate-500">
+      <Card className="w-full max-w-lg rounded-3xl border border-ink-200 bg-surface p-10 shadow-xl">
+        <h1 className="text-2xl font-bold text-brand">Invalid link</h1>
+        <p className="mt-3 text-ink-500">
           This reset link is missing or invalid. Please request a new one from{" "}
-          <a href="/forgot-password" className="font-semibold text-[#214B8F]">
+          <a href="/forgot-password" className="font-semibold text-brand">
             forgot password
           </a>
           .
@@ -66,7 +68,7 @@ export default function ResetPasswordCard() {
       router.push("/login");
     } catch (err) {
       setFormError(
-        err instanceof ApiError ? err.message : "Something went wrong"
+        err instanceof ApiError ? err.message : t("common.somethingWrong")
       );
     } finally {
       setSubmitting(false);
@@ -74,16 +76,16 @@ export default function ResetPasswordCard() {
   };
 
   return (
-    <Card className="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-10 shadow-xl">
+    <Card className="w-full max-w-lg rounded-3xl border border-ink-200 bg-surface p-10 shadow-xl">
       <Link href="/" className="mb-6 inline-flex lg:hidden">
         <BrandLogo size="sm" priority />
       </Link>
 
-      <h1 className="text-3xl font-bold tracking-tight text-[#214B8F]">
-        Reset Password
+      <h1 className="text-3xl font-bold tracking-tight text-brand">
+        {t("auth.resetPasswordTitle")}
       </h1>
-      <p className="mt-3 text-lg text-slate-500">
-        Choose a new password for your account.
+      <p className="mt-3 text-lg text-ink-500">
+        {t("auth.resetPasswordSub")}
       </p>
 
       <form className="mt-8 space-y-6" onSubmit={handleSubmit(onSubmit)}>
@@ -94,20 +96,20 @@ export default function ResetPasswordCard() {
         )}
 
         <div className="space-y-2">
-          <Label htmlFor="password">New Password</Label>
+          <Label htmlFor="password">{t("auth.newPassword")}</Label>
           <div className="relative">
-            <Lock className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
+            <Lock className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-400" />
             <Input
               id="password"
               type={showPassword ? "text" : "password"}
-              placeholder="At least 8 characters"
+              placeholder={t("auth.passwordMin")}
               className="h-12 rounded-xl pl-12 pr-12"
               {...register("password")}
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400"
+              className="absolute right-4 top-1/2 -translate-y-1/2 text-ink-400"
             >
               {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
             </button>
@@ -120,13 +122,13 @@ export default function ResetPasswordCard() {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="confirmPassword">Confirm New Password</Label>
+          <Label htmlFor="confirmPassword">{t("auth.confirmPassword")}</Label>
           <div className="relative">
-            <Lock className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
+            <Lock className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-400" />
             <Input
               id="confirmPassword"
               type={showPassword ? "text" : "password"}
-              placeholder="Re-enter your new password"
+              placeholder={t("auth.confirmPasswordPlaceholder")}
               className="h-12 rounded-xl pl-12"
               {...register("confirmPassword")}
             />
@@ -141,10 +143,10 @@ export default function ResetPasswordCard() {
         <Button
           type="submit"
           disabled={submitting}
-          className="h-12 w-full rounded-xl bg-[#214B8F] text-base hover:bg-[#173A70]"
+          className="h-12 w-full rounded-xl bg-brand-solid text-base hover:bg-brand-solid-hover"
         >
           <KeyRound className="mr-2 h-5 w-5" />
-          {submitting ? "Resetting..." : "Reset Password"}
+          {submitting ? t("auth.resetting") : t("auth.resetPasswordTitle")}
         </Button>
       </form>
     </Card>

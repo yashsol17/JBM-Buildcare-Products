@@ -6,9 +6,11 @@ import { LogOut } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
+import { useT } from "@/features/i18n/context/LanguageContext";
 import { useAuth } from "../context/AuthContext";
 
 export default function LogoutButton() {
+  const t = useT();
   const router = useRouter();
   const { setUser } = useAuth();
   const [loading, setLoading] = useState(false);
@@ -31,7 +33,7 @@ export default function LogoutButton() {
       className="rounded-xl"
     >
       <LogOut className="mr-2 h-4 w-4" />
-      {loading ? "Signing out..." : "Sign out"}
+      {loading ? t("staff.signingOut") : t("staff.signOut")}
     </Button>
   );
 }

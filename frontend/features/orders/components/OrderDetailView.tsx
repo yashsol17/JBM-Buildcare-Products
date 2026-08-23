@@ -14,7 +14,6 @@ import { useCart } from "@/features/cart/context/CartContext";
 import { buyAgain, cancelOrder, getInvoiceUrl, getOrder } from "../api/orders.api";
 import { Order } from "../types/order.types";
 import {
-  ORDER_STATUS_LABELS,
   ORDER_STATUS_STYLES,
   PAYMENT_STATUS_LABELS,
   PAYMENT_STATUS_STYLES,
@@ -23,10 +22,12 @@ import { getItemAvailability } from "../utils/itemAvailability";
 import { formatPrice } from "@/features/products/utils/format";
 import { payForOrder } from "@/features/payments/utils/payForOrder";
 import { ApiError } from "@/lib/api";
+import { useT } from "@/features/i18n/context/LanguageContext";
 
 const SELF_CANCELLABLE = ["PENDING_PAYMENT", "CONFIRMED"];
 
 export default function OrderDetailView() {
+  const t = useT();
   const params = useParams<{ id: string }>();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -91,11 +92,11 @@ export default function OrderDetailView() {
 
       if (added.length === 0) {
         setBuyAgainMessage({
-          text: "None of these items are available anymore.",
+          text: t("orders.buyAgainNone"),
           tone: "warning",
         });
       } else if (skipped.length > 0) {
-        const summary = `Added ${added.length} item(s) to your cart.`;
+        const summary = t("orders.buyAgainAdded", { count: added.length });
         setBuyAgainMessage({
           text: `${summary} ${skipped.length} item(s) couldn't be added: ${skipped
             .map((s) => `${s.productName} (${s.reason})`)
@@ -141,7 +142,7 @@ export default function OrderDetailView() {
 
   if (authLoading || (user && loading)) {
     return (
-      <main className="mx-auto max-w-3xl px-4 py-16 text-center text-slate-400">
+      <main className="mx-auto max-w-3xl px-4 py-16 text-center text-ink-400">
         Loading...
       </main>
     );
@@ -150,8 +151,8 @@ export default function OrderDetailView() {
   if (!user) {
     return (
       <main className="mx-auto max-w-3xl px-4 py-16 text-center">
-        <p className="text-slate-500">
-          <Link href="/login" className="font-semibold text-[#214B8F]">
+        <p className="text-ink-500">
+          <Link href="/login" className="font-semibold text-brand">
             Sign in
           </Link>{" "}
           to view this order.
@@ -163,8 +164,8 @@ export default function OrderDetailView() {
   if (error && !order) {
     return (
       <main className="mx-auto max-w-3xl px-4 py-16 text-center">
-        <h1 className="text-2xl font-bold text-[#214B8F]">Order not found</h1>
-        <p className="mt-2 text-slate-500">{error}</p>
+        <h1 className="text-2xl font-bold text-brand">{t("thankYou.notFound")}</h1>
+        <p className="mt-2 text-ink-500">{error}</p>
       </main>
     );
   }
@@ -173,39 +174,39 @@ export default function OrderDetailView() {
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-10">
-      <BackButton href="/orders" label="Back to Orders" className="mb-4" />
+      <BackButton href="/orders" label={t("orders.backToOrders")} className="mb-4" />
 
       {justPlaced && (
         <Card className="mb-6 flex items-center gap-3 rounded-2xl border border-green-200 bg-green-50 p-4">
           <CheckCircle2 className="h-6 w-6 shrink-0 text-green-600" />
           <div>
-            <p className="font-medium text-green-800">Order placed successfully</p>
+            <p className="font-medium text-green-800">{t("orders.placedOk")}</p>
             <p className="text-sm text-green-700">
               {order.status === "CONFIRMED"
-                ? "Payment received — your order is confirmed."
-                : "We'll be in touch to confirm payment for this order."}
+                ? t("orders.paymentReceived")
+                : t("orders.paymentFollowUp")}
             </p>
           </div>
           <button
             onClick={() => setJustPlaced(false)}
             className="ml-auto text-sm text-green-700 hover:underline"
           >
-            Dismiss
+            {t("orders.dismiss")}
           </button>
         </Card>
       )}
 
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-[#214B8F]">{order.orderNumber}</h1>
-          <p className="text-sm text-slate-500">
+          <h1 className="text-2xl font-bold text-brand">{order.orderNumber}</h1>
+          <p className="text-sm text-ink-500">
             Placed {new Date(order.createdAt).toLocaleString()}
           </p>
         </div>
         <span
           className={`rounded-full px-3 py-1 text-sm font-medium ${ORDER_STATUS_STYLES[order.status]}`}
         >
-          {ORDER_STATUS_LABELS[order.status]}
+          {t(`status.${order.status}`)}
         </span>
       </div>
 
@@ -215,16 +216,16 @@ export default function OrderDetailView() {
         </p>
       )}
 
-      <Card className="mt-6 rounded-2xl border border-slate-200 p-6">
-        <h2 className="mb-4 font-semibold text-slate-700">Items</h2>
+      <Card className="mt-6 rounded-2xl border border-ink-200 p-6">
+        <h2 className="mb-4 font-semibold text-ink-700">{t("orders.items")}</h2>
         <div className="space-y-3">
           {order.items.map((item) => {
             const availability = getItemAvailability(item);
             return (
               <div key={item.id} className="flex justify-between text-sm">
                 <div>
-                  <p className="font-medium text-slate-800">{item.productName}</p>
-                  <p className="text-slate-500">
+                  <p className="font-medium text-ink-800">{item.productName}</p>
+                  <p className="text-ink-500">
                     {item.variantLabel} · {item.sku} · x{item.quantity}
                   </p>
                   {availability && (
@@ -235,28 +236,31 @@ export default function OrderDetailView() {
                     </span>
                   )}
                 </div>
-                <p className="font-medium text-slate-800">
+                <p className="font-medium text-ink-800">
                   {formatPrice(item.lineTotal)}
                 </p>
               </div>
             );
           })}
         </div>
-        <div className="mt-4 flex justify-between border-t border-slate-100 pt-4 font-bold text-slate-800">
-          <span>Total</span>
+        <div className="mt-4 flex justify-between border-t border-ink-100 pt-4 font-bold text-ink-800">
+          <span>{t("common.total")}</span>
           <span>{formatPrice(order.total)}</span>
         </div>
       </Card>
 
-      <Card className="mt-6 rounded-2xl border border-slate-200 p-6">
-        <h2 className="mb-2 font-semibold text-slate-700">Payment</h2>
-        <p className="text-sm text-slate-600">
-          Method: {order.paymentMethod === "ONLINE" ? "Online" : "Pay Later (Bank Transfer/COD)"}
+      <Card className="mt-6 rounded-2xl border border-ink-200 p-6">
+        <h2 className="mb-2 font-semibold text-ink-700">{t("checkout.payment")}</h2>
+        <p className="text-sm text-ink-600">
+          {t("orders.paymentMethod")}:{" "}
+          {order.paymentMethod === "ONLINE"
+            ? t("orders.methodOnline")
+            : t("orders.methodOffline")}
         </p>
         {order.payments.length > 0 && (
           <div className="mt-2 space-y-1">
             {order.payments.map((payment) => (
-              <div key={payment.id} className="flex items-center gap-2 text-sm text-slate-600">
+              <div key={payment.id} className="flex items-center gap-2 text-sm text-ink-600">
                 <span
                   className={`rounded-full px-2 py-0.5 text-xs font-medium ${PAYMENT_STATUS_STYLES[payment.status]}`}
                 >
@@ -267,10 +271,10 @@ export default function OrderDetailView() {
                   {new Date(payment.createdAt).toLocaleString()}
                 </span>
                 {payment.failureReason && (
-                  <span className="text-slate-400">({payment.failureReason})</span>
+                  <span className="text-ink-400">({payment.failureReason})</span>
                 )}
                 {payment.refundedAt && (
-                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-500">
+                  <span className="rounded-full bg-ink-100 px-2 py-0.5 text-xs font-medium text-ink-500">
                     Refunded {new Date(payment.refundedAt).toLocaleDateString()}
                   </span>
                 )}
@@ -280,17 +284,19 @@ export default function OrderDetailView() {
         )}
       </Card>
 
-      <Card className="mt-6 rounded-2xl border border-slate-200 p-6">
-        <h2 className="mb-2 font-semibold text-slate-700">Shipping To</h2>
-        <p className="text-sm text-slate-600">{order.shippingName}</p>
-        <p className="text-sm text-slate-600">
+      <Card className="mt-6 rounded-2xl border border-ink-200 p-6">
+        <h2 className="mb-2 font-semibold text-ink-700">{t("orders.shippingTo")}</h2>
+        <p className="text-sm text-ink-600">{order.shippingName}</p>
+        <p className="text-sm text-ink-600">
           {order.shippingLine1}
           {order.shippingLine2 ? `, ${order.shippingLine2}` : ""}, {order.shippingCity},{" "}
           {order.shippingState} {order.shippingPostalCode}
         </p>
-        <p className="text-sm text-slate-600">{order.shippingPhone}</p>
+        <p className="text-sm text-ink-600">{order.shippingPhone}</p>
         {order.notes && (
-          <p className="mt-2 text-sm text-slate-500">Note: {order.notes}</p>
+          <p className="mt-2 text-sm text-ink-500">
+            {t("orders.note")}: {order.notes}
+          </p>
         )}
       </Card>
 
@@ -317,24 +323,24 @@ export default function OrderDetailView() {
           className="rounded-xl"
         >
           <RotateCcw className="mr-1 h-4 w-4" />
-          {buyingAgain ? "Adding to cart..." : "Buy Again"}
+          {buyingAgain ? t("orders.buyingAgain") : t("orders.buyAgain")}
         </Button>
 
         {order.status === "PENDING_PAYMENT" && (
           <Button
             disabled={paying}
             onClick={handlePayNow}
-            className="rounded-xl bg-[#214B8F] hover:bg-[#173A70]"
+            className="rounded-xl bg-brand-solid hover:bg-brand-solid-hover"
           >
             <CreditCard className="mr-1 h-4 w-4" />
-            {paying ? "Opening..." : "Pay Now"}
+            {paying ? t("orders.opening") : t("orders.payNow")}
           </Button>
         )}
 
         {(isStaff || order.status === "DELIVERED") && (
           <a href={getInvoiceUrl(order.id)}>
             <Button variant="outline" className="rounded-xl">
-              <Download className="mr-1 h-4 w-4" /> Download Invoice
+              <Download className="mr-1 h-4 w-4" /> {t("orders.downloadInvoice")}
             </Button>
           </a>
         )}
@@ -346,23 +352,23 @@ export default function OrderDetailView() {
             onClick={() => setConfirmCancelOpen(true)}
             className="rounded-xl border-destructive text-destructive hover:bg-destructive/10"
           >
-            {cancelling ? "Cancelling..." : "Cancel Order"}
+            {cancelling ? t("orders.cancelling") : t("orders.cancelOrder")}
           </Button>
         )}
       </div>
 
       {!isStaff && order.status !== "DELIVERED" && (
-        <p className="mt-3 text-xs text-slate-400">
+        <p className="mt-3 text-xs text-ink-400">
           The invoice will be available to download once this order is delivered.
         </p>
       )}
 
       <ConfirmDialog
         open={confirmCancelOpen}
-        title="Cancel this order?"
-        description="This can't be undone. Any items reserved for this order will be released back into stock."
-        confirmLabel="Cancel Order"
-        cancelLabel="Keep Order"
+        title={t("orders.cancelConfirmTitle")}
+        description={t("orders.cancelConfirmBody")}
+        confirmLabel={t("orders.cancelOrder")}
+        cancelLabel={t("orders.keepOrder")}
         destructive
         busy={cancelling}
         onConfirm={handleCancel}

@@ -25,7 +25,7 @@ export default function Tooltip({ content, children, side = "top" }: TooltipProp
             and modals (z-50) all did. 60 keeps a tooltip above every one of
             them, including tooltips on buttons inside a modal. */}
         <TooltipPrimitive.Positioner className="z-[60]" side={side} sideOffset={6}>
-          <TooltipPrimitive.Popup className="rounded-lg bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-white opacity-0 shadow-lg data-[open]:opacity-100">
+          <TooltipPrimitive.Popup className="rounded-lg bg-tooltip px-2.5 py-1.5 text-xs font-medium text-tooltip-foreground opacity-0 shadow-lg data-[open]:opacity-100">
             {content}
           </TooltipPrimitive.Popup>
         </TooltipPrimitive.Positioner>

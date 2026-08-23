@@ -11,12 +11,12 @@ const LAST_UPDATED = "16 August 2026";
 export default function TermsPage() {
   return (
     <main className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="text-2xl font-bold text-[#214B8F]">Terms &amp; Conditions</h1>
-      <p className="mt-1 text-sm text-slate-400">
+      <h1 className="text-2xl font-bold text-brand">Terms &amp; Conditions</h1>
+      <p className="mt-1 text-sm text-ink-400">
         Last updated: {LAST_UPDATED}
       </p>
 
-      <div className="mt-6 space-y-6 text-sm leading-relaxed text-slate-600">
+      <div className="mt-6 space-y-6 text-sm leading-relaxed text-ink-600">
         <p>
           These Terms &amp; Conditions govern your use of this website and any
           purchase you make through it. They are published in accordance with
@@ -27,7 +27,7 @@ export default function TermsPage() {
         </p>
 
         <section>
-          <h2 className="text-base font-semibold text-slate-800">
+          <h2 className="text-base font-semibold text-ink-800">
             1. Who You Are Buying From
           </h2>
           <p className="mt-2">
@@ -40,13 +40,13 @@ export default function TermsPage() {
             <li>GSTIN: {COMPANY.gstin}</li>
             <li>
               Email:{" "}
-              <a href={COMPANY.emailHref} className="text-[#214B8F] hover:underline">
+              <a href={COMPANY.emailHref} className="text-brand hover:underline">
                 {COMPANY.emailDisplay}
               </a>
             </li>
             <li>
               Phone:{" "}
-              <a href={COMPANY.phoneHref} className="text-[#214B8F] hover:underline">
+              <a href={COMPANY.phoneHref} className="text-brand hover:underline">
                 {COMPANY.phoneDisplay}
               </a>
             </li>
@@ -54,7 +54,7 @@ export default function TermsPage() {
         </section>
 
         <section>
-          <h2 className="text-base font-semibold text-slate-800">
+          <h2 className="text-base font-semibold text-ink-800">
             2. Eligibility and Your Account
           </h2>
           <ul className="mt-2 list-disc space-y-1 pl-5">
@@ -79,7 +79,7 @@ export default function TermsPage() {
         </section>
 
         <section>
-          <h2 className="text-base font-semibold text-slate-800">
+          <h2 className="text-base font-semibold text-ink-800">
             3. Products and Product Information
           </h2>
           <p className="mt-2">
@@ -108,7 +108,7 @@ export default function TermsPage() {
         </section>
 
         <section>
-          <h2 className="text-base font-semibold text-slate-800">
+          <h2 className="text-base font-semibold text-ink-800">
             4. Prices, Taxes and Invoices
           </h2>
           <ul className="mt-2 list-disc space-y-1 pl-5">
@@ -139,7 +139,7 @@ export default function TermsPage() {
         </section>
 
         <section>
-          <h2 className="text-base font-semibold text-slate-800">
+          <h2 className="text-base font-semibold text-ink-800">
             5. How a Contract Is Formed
           </h2>
           <p className="mt-2">
@@ -158,7 +158,7 @@ export default function TermsPage() {
         </section>
 
         <section>
-          <h2 className="text-base font-semibold text-slate-800">
+          <h2 className="text-base font-semibold text-ink-800">
             6. Payment
           </h2>
           <p className="mt-2">
@@ -172,7 +172,7 @@ export default function TermsPage() {
         </section>
 
         <section>
-          <h2 className="text-base font-semibold text-slate-800">
+          <h2 className="text-base font-semibold text-ink-800">
             7. Delivery
           </h2>
           <ul className="mt-2 list-disc space-y-1 pl-5">
@@ -199,12 +199,12 @@ export default function TermsPage() {
         </section>
 
         <section>
-          <h2 className="text-base font-semibold text-slate-800">
+          <h2 className="text-base font-semibold text-ink-800">
             8. Cancellation, Returns and Refunds
           </h2>
           <p className="mt-2">
             Cancellations, returns and refunds are governed by our{" "}
-            <Link href="/refund-policy" className="text-[#214B8F] hover:underline">
+            <Link href="/refund-policy" className="text-brand hover:underline">
               Refund &amp; Cancellation Policy
             </Link>
             , which forms part of these terms. In summary, you may cancel an
@@ -214,7 +214,7 @@ export default function TermsPage() {
         </section>
 
         <section>
-          <h2 className="text-base font-semibold text-slate-800">
+          <h2 className="text-base font-semibold text-ink-800">
             9. Warranty and Its Limits
           </h2>
           <p className="mt-2">
@@ -241,7 +241,7 @@ export default function TermsPage() {
         </section>
 
         <section>
-          <h2 className="text-base font-semibold text-slate-800">
+          <h2 className="text-base font-semibold text-ink-800">
             10. Limitation of Liability
           </h2>
           <p className="mt-2">
@@ -260,7 +260,7 @@ export default function TermsPage() {
         </section>
 
         <section>
-          <h2 className="text-base font-semibold text-slate-800">
+          <h2 className="text-base font-semibold text-ink-800">
             11. Bulk and Project Quotes
           </h2>
           <p className="mt-2">
@@ -272,7 +272,7 @@ export default function TermsPage() {
         </section>
 
         <section>
-          <h2 className="text-base font-semibold text-slate-800">
+          <h2 className="text-base font-semibold text-ink-800">
             12. Acceptable Use
           </h2>
           <p className="mt-2">You agree not to:</p>
@@ -301,7 +301,7 @@ export default function TermsPage() {
         </section>
 
         <section>
-          <h2 className="text-base font-semibold text-slate-800">
+          <h2 className="text-base font-semibold text-ink-800">
             13. Intellectual Property
           </h2>
           <p className="mt-2">
@@ -314,12 +314,12 @@ export default function TermsPage() {
         </section>
 
         <section>
-          <h2 className="text-base font-semibold text-slate-800">
+          <h2 className="text-base font-semibold text-ink-800">
             14. Privacy
           </h2>
           <p className="mt-2">
             Our{" "}
-            <Link href="/privacy" className="text-[#214B8F] hover:underline">
+            <Link href="/privacy" className="text-brand hover:underline">
               Privacy Policy
             </Link>{" "}
             explains what personal data we collect, why, and what rights you have
@@ -328,7 +328,7 @@ export default function TermsPage() {
         </section>
 
         <section>
-          <h2 className="text-base font-semibold text-slate-800">
+          <h2 className="text-base font-semibold text-ink-800">
             15. Events Outside Our Control
           </h2>
           <p className="mt-2">
@@ -343,7 +343,7 @@ export default function TermsPage() {
         </section>
 
         <section>
-          <h2 className="text-base font-semibold text-slate-800">
+          <h2 className="text-base font-semibold text-ink-800">
             16. Grievance Redressal
           </h2>
           <p className="mt-2">
@@ -351,28 +351,28 @@ export default function TermsPage() {
             Consumer Protection (E-Commerce) Rules, 2020, complaints about any
             order, product or content on this website may be addressed to:
           </p>
-          <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
+          <div className="mt-3 rounded-xl border border-ink-200 bg-ink-50 p-4">
             <p>
-              <span className="font-medium text-slate-700">Grievance Officer:</span>{" "}
-              <span className="rounded bg-amber-100 px-1 font-medium text-amber-800">
-                [Name to be inserted]
+              <span className="font-medium text-ink-700">Grievance Officer:</span>{" "}
+              <span className="font-medium text-ink-700">
+                {COMPANY.grievanceOfficer}
               </span>
             </p>
             <p className="mt-1">
-              <span className="font-medium text-slate-700">{COMPANY.name}</span>
+              <span className="font-medium text-ink-700">{COMPANY.name}</span>
             </p>
             <p>
               {COMPANY.addressLine1}, {COMPANY.addressLine2}
             </p>
             <p className="mt-1">
               Email:{" "}
-              <a href={COMPANY.emailHref} className="text-[#214B8F] hover:underline">
+              <a href={COMPANY.emailHref} className="text-brand hover:underline">
                 {COMPANY.emailDisplay}
               </a>
             </p>
             <p>
               Phone:{" "}
-              <a href={COMPANY.phoneHref} className="text-[#214B8F] hover:underline">
+              <a href={COMPANY.phoneHref} className="text-brand hover:underline">
                 {COMPANY.phoneDisplay}
               </a>
             </p>
@@ -384,7 +384,7 @@ export default function TermsPage() {
         </section>
 
         <section>
-          <h2 className="text-base font-semibold text-slate-800">
+          <h2 className="text-base font-semibold text-ink-800">
             17. Governing Law and Jurisdiction
           </h2>
           <p className="mt-2">
@@ -397,7 +397,7 @@ export default function TermsPage() {
         </section>
 
         <section>
-          <h2 className="text-base font-semibold text-slate-800">
+          <h2 className="text-base font-semibold text-ink-800">
             18. Changes to These Terms
           </h2>
           <p className="mt-2">

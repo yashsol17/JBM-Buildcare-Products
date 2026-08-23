@@ -63,13 +63,13 @@ export default function CrmOverviewCards() {
   return (
     <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
       {cards.map((card) => (
-        <Card key={card.label} className="rounded-2xl border border-slate-200 p-5">
+        <Card key={card.label} className="rounded-2xl border border-ink-200 p-5">
           <div className={`inline-flex rounded-xl p-2 ${card.style}`}>
             <card.icon className="h-5 w-5" />
           </div>
-          <p className="mt-3 text-2xl font-bold text-slate-800">{card.value}</p>
-          <p className="text-sm text-slate-500">{card.label}</p>
-          {card.sub && <p className="mt-0.5 text-xs text-slate-400">{card.sub}</p>}
+          <p className="mt-3 text-2xl font-bold text-ink-800">{card.value}</p>
+          <p className="text-sm text-ink-500">{card.label}</p>
+          {card.sub && <p className="mt-0.5 text-xs text-ink-400">{card.sub}</p>}
         </Card>
       ))}
     </div>

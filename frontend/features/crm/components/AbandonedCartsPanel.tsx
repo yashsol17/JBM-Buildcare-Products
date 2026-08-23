@@ -53,11 +53,11 @@ export default function AbandonedCartsPanel() {
   };
 
   return (
-    <Card className="rounded-2xl border border-slate-200 p-6">
-      <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-700">
-        <ShoppingCart className="h-5 w-5 text-[#214B8F]" /> Abandoned Carts
+    <Card className="rounded-2xl border border-ink-200 p-6">
+      <h2 className="flex items-center gap-2 text-lg font-semibold text-ink-700">
+        <ShoppingCart className="h-5 w-5 text-brand" /> Abandoned Carts
       </h2>
-      <p className="mt-1 text-sm text-slate-500">
+      <p className="mt-1 text-sm text-ink-500">
         Carts left untouched for 24+ hours. Send a reminder email to bring the customer
         back.
       </p>
@@ -70,33 +70,33 @@ export default function AbandonedCartsPanel() {
 
       <div className="mt-4">
         {loading ? (
-          <p className="text-sm text-slate-400">Loading...</p>
+          <p className="text-sm text-ink-400">Loading...</p>
         ) : carts.length === 0 ? (
-          <p className="text-sm text-slate-400">No abandoned carts right now.</p>
+          <p className="text-sm text-ink-400">No abandoned carts right now.</p>
         ) : (
           <div className="space-y-3">
             {carts.map((cart) => (
               <div
                 key={cart.id}
-                className="rounded-xl border border-slate-200 p-4 sm:flex sm:items-center sm:justify-between"
+                className="rounded-xl border border-ink-200 p-4 sm:flex sm:items-center sm:justify-between"
               >
                 <div>
-                  <p className="font-medium text-slate-800">
+                  <p className="font-medium text-ink-800">
                     {cart.user.firstName} {cart.user.lastName}
-                    <span className="ml-2 text-xs font-normal text-slate-400">
+                    <span className="ml-2 text-xs font-normal text-ink-400">
                       {cart.user.email}
                     </span>
                   </p>
-                  <p className="mt-1 text-sm text-slate-500">
+                  <p className="mt-1 text-sm text-ink-500">
                     {cart.itemCount} item{cart.itemCount === 1 ? "" : "s"} ·{" "}
                     {formatPrice(cart.estimatedValue)} · left{" "}
                     {new Date(cart.updatedAt).toLocaleDateString()}
                   </p>
-                  <p className="mt-1 text-xs text-slate-400">
+                  <p className="mt-1 text-xs text-ink-400">
                     {cart.items.map((i) => `${i.productName} (${i.variantLabel}) x${i.quantity}`).join(", ")}
                   </p>
                   {cart.reminderSentAt && (
-                    <p className="mt-1 text-xs text-slate-400">
+                    <p className="mt-1 text-xs text-ink-400">
                       Last reminder sent {new Date(cart.reminderSentAt).toLocaleString()}
                     </p>
                   )}
@@ -118,7 +118,7 @@ export default function AbandonedCartsPanel() {
                     size="sm"
                     disabled={!cart.canSendReminder || sendingId === cart.id}
                     onClick={() => handleSend(cart.id)}
-                    className="rounded-lg bg-[#214B8F] hover:bg-[#173A70]"
+                    className="rounded-lg bg-brand-solid hover:bg-brand-solid-hover"
                   >
                     <Mail className="mr-1.5 h-4 w-4" />
                     {sendingId === cart.id

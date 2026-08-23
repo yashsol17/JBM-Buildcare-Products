@@ -5,6 +5,27 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --color-brand: var(--brand);
+  --color-brand-solid: var(--brand-solid);
+  --color-brand-solid-hover: var(--brand-solid-hover);
+  --color-brand-accent: var(--brand-accent);
+  --color-brand-accent-foreground: var(--brand-accent-foreground);
+  --color-brand-subtle: var(--brand-subtle);
+  --color-brand-subtle-strong: var(--brand-subtle-strong);
+  --color-surface: var(--surface);
+  --color-ink-50: var(--ink-50);
+  --color-ink-100: var(--ink-100);
+  --color-ink-200: var(--ink-200);
+  --color-ink-300: var(--ink-300);
+  --color-ink-400: var(--ink-400);
+  --color-ink-500: var(--ink-500);
+  --color-ink-600: var(--ink-600);
+  --color-ink-700: var(--ink-700);
+  --color-ink-800: var(--ink-800);
+  --color-ink-900: var(--ink-900);
+  --color-ink-950: var(--ink-950);
+  --color-tooltip: var(--tooltip);
+  --color-tooltip-foreground: var(--tooltip-foreground);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
@@ -49,6 +70,59 @@
 }
 
 :root {
+  /* Brand palette, sampled from the Dolphin mark itself rather than picked by
+     eye: the logo is ~50% blue (#1F4981, which is where the existing #214B8F
+     came from) and ~36% magenta (#C70F79). The magenta is therefore a genuine
+     second brand colour, not an invented one.
+
+     Reserved deliberately for small "count / unread" indicators — the cart
+     badge and notification badge. It is the one colour on the page that means
+     "there is something here for you", so it stops working the moment it is
+     used for ordinary chrome. Primary actions stay brand blue.
+
+     Contrast measured: 5.57:1 against white, both as text and as a background
+     behind white text — passes WCAG AA. */
+  /* --brand is the *ink* value: headings, links, icons, borders.
+     --brand-solid is the same colour used as a filled button background.
+     They are separate because dark mode has to move them in opposite
+     directions — the ink lightens to stay readable on a dark page, while the
+     button must stay dark enough for its white label. */
+  --brand: #214b8f;
+  --brand-solid: #214b8f;
+  --brand-solid-hover: #173a70;
+  --brand-accent: #c70f79;
+  --brand-accent-foreground: #ffffff;
+  --brand-subtle: #eff4fb;
+  --brand-subtle-strong: #e0e9f7;
+
+  /* Card/panel surface. Kept separate from --color-white so that `text-white`
+     on a brand-blue button stays white in both themes. */
+  --surface: #ffffff;
+  --tooltip: #1d293d;
+  --tooltip-foreground: #ffffff;
+
+  /* The neutral ramp the whole UI is painted in. These are Tailwind's slate
+     values, but declared here under our own names on purpose.
+
+     Overriding Tailwind's `--color-slate-*` directly does work on a fresh
+     load, but it does NOT repaint on a live theme switch: those variables are
+     also declared inside `@layer theme` and inside an `@supports (color: lab())`
+     block, and Chrome fails to invalidate already-rendered elements when a
+     variable declared across those boundaries changes. Variables declared only
+     here, in plain :root/.dark rules, invalidate correctly — so the ramp lives
+     here and the components use `text-ink-700` in place of `text-slate-700`. */
+  --ink-50: #f8fafc;
+  --ink-100: #f1f5f9;
+  --ink-200: #e2e8f0;
+  --ink-300: #cad5e2;
+  --ink-400: #90a1b9;
+  --ink-500: #62748e;
+  --ink-600: #45556c;
+  --ink-700: #314158;
+  --ink-800: #1d293d;
+  --ink-900: #0f172b;
+  --ink-950: #020618;
+
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -83,15 +157,69 @@
   --sidebar-ring: oklch(0.708 0 0);
 }
 
+/* ---------------------------------------------------------------------------
+   Dark theme.
+
+   The app is painted almost entirely in the `ink` ramp (see :root) plus a
+   handful of brand tokens, and Tailwind v4 compiles `text-ink-700` down to
+   `color: var(--ink-700)`. So rather than annotating ~900 class names with
+   `dark:` variants — which would drift the moment anyone adds a screen — the
+   ramp itself is mirrored here: the values used as backgrounds in light mode
+   (50-300) become dark, and the values used as text (500-900) become light.
+   Every existing screen inherits the dark theme for free, and new code written
+   in the same idiom is dark-ready by default.
+
+   Two things deliberately sit outside the ramp, because they must NOT flip:
+   `text-white` (so button labels stay white on brand blue) and `bg-black/50`
+   scrims.
+
+   Contrast checked against --background #0d1420:
+     ink-700 #c8d3e0  11.9:1   body text
+     ink-500 #94a3b8   6.7:1   secondary text
+     ink-400 #7d8da3   4.8:1   muted text / icons          — AA
+     brand   #7ea9e6   7.9:1   links and headings          — AAA
+--------------------------------------------------------------------------- */
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
+  --surface: #131c2a;
+  --tooltip: #cbd5e1;
+  --tooltip-foreground: #0d1420;
+
+  /* Brand blue at #214b8f is 1.9:1 on a dark page — unreadable. Same hue,
+     lifted until it passes AAA. */
+  --brand: #7ea9e6;
+  --brand-solid: #2f5fa8;
+  --brand-solid-hover: #3a6fbd;
+  --brand-accent: #f062a8;
+  --brand-accent-foreground: #2a0616;
+  --brand-subtle: #16233a;
+  --brand-subtle-strong: #1d2e4b;
+
+  --ink-50: #0f1724;
+  --ink-100: #17202f;
+  --ink-200: #212c3e;
+  --ink-300: #2c3a4f;
+  --ink-400: #7d8da3;
+  --ink-500: #94a3b8;
+  --ink-600: #adbaca;
+  --ink-700: #c8d3e0;
+  --ink-800: #e2e8f0;
+  --ink-900: #f1f5f9;
+  --ink-950: #f8fafc;
+
+  --background: #0d1420;
+  --foreground: #e2e8f0;
+  --card: #131c2a;
+  --card-foreground: #e2e8f0;
+  --popover: #131c2a;
+  --popover-foreground: #e2e8f0;
+
+  /* shadcn's stock dark theme inverts primary to near-white with dark text.
+     That's wrong here: `primary` is only ever the filled Button, and every
+     filled Button in this app is brand blue with a white label. Left as
+     shipped, `text-primary-foreground` painted near-black text onto the
+     brand-blue background. */
+  --primary: var(--brand-solid);
+  --primary-foreground: #ffffff;
   --secondary: oklch(0.269 0 0);
   --secondary-foreground: oklch(0.985 0 0);
   --muted: oklch(0.269 0 0);

@@ -27,36 +27,36 @@ export default function BatchScanPage() {
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center px-4 py-16">
       <div className="mb-6 flex items-center gap-2">
-        <ShieldCheck className="h-6 w-6 text-[#214B8F]" />
-        <h1 className="text-xl font-bold text-[#214B8F]">
+        <ShieldCheck className="h-6 w-6 text-brand" />
+        <h1 className="text-xl font-bold text-brand">
           JBM Buildcare Products
         </h1>
       </div>
 
       {loading ? (
-        <p className="text-slate-400">Loading...</p>
+        <p className="text-ink-400">Loading...</p>
       ) : error || !batch ? (
-        <Card className="w-full rounded-2xl border border-slate-200 p-6 text-center">
-          <p className="font-medium text-slate-800">Batch not found</p>
-          <p className="mt-1 text-sm text-slate-500">
+        <Card className="w-full rounded-2xl border border-ink-200 p-6 text-center">
+          <p className="font-medium text-ink-800">Batch not found</p>
+          <p className="mt-1 text-sm text-ink-500">
             {error ?? "This QR code doesn't match any recorded batch."}
           </p>
         </Card>
       ) : (
-        <Card className="w-full rounded-2xl border border-slate-200 p-6">
-          <p className="text-center text-sm text-slate-500">
+        <Card className="w-full rounded-2xl border border-ink-200 p-6">
+          <p className="text-center text-sm text-ink-500">
             Batch Traceability
           </p>
-          <p className="mt-1 text-center text-2xl font-bold text-slate-800">
+          <p className="mt-1 text-center text-2xl font-bold text-ink-800">
             {batch.batchNumber}
           </p>
 
           <div className="mt-6 space-y-4">
             <div className="flex items-center gap-3">
-              <PackageCheck className="h-5 w-5 shrink-0 text-[#214B8F]" />
+              <PackageCheck className="h-5 w-5 shrink-0 text-brand" />
               <div>
-                <p className="text-xs text-slate-500">Manufacturing date</p>
-                <p className="font-medium text-slate-800">
+                <p className="text-xs text-ink-500">Manufacturing date</p>
+                <p className="font-medium text-ink-800">
                   {new Date(batch.manufacturingDate).toLocaleDateString(
                     "en-IN",
                     { day: "2-digit", month: "long", year: "numeric" }
@@ -65,10 +65,10 @@ export default function BatchScanPage() {
               </div>
             </div>
             <div className="flex items-center gap-3">
-              <CalendarClock className="h-5 w-5 shrink-0 text-[#214B8F]" />
+              <CalendarClock className="h-5 w-5 shrink-0 text-brand" />
               <div>
-                <p className="text-xs text-slate-500">Expiry date</p>
-                <p className="font-medium text-slate-800">
+                <p className="text-xs text-ink-500">Expiry date</p>
+                <p className="font-medium text-ink-800">
                   {new Date(batch.expiryDate).toLocaleDateString("en-IN", {
                     day: "2-digit",
                     month: "long",

@@ -20,8 +20,10 @@ import AddressForm, {
   AddressFormData,
 } from "@/features/addresses/components/AddressForm";
 import { ApiError } from "@/lib/api";
+import { useT } from "@/features/i18n/context/LanguageContext";
 
 export default function AddressesPage() {
+  const t = useT();
   const { user, loading: authLoading } = useAuth();
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [loading, setLoading] = useState(true);
@@ -100,8 +102,8 @@ export default function AddressesPage() {
 
   if (authLoading || (user && loading)) {
     return (
-      <main className="mx-auto max-w-3xl px-4 py-16 text-center text-slate-400">
-        Loading...
+      <main className="mx-auto max-w-3xl px-4 py-16 text-center text-ink-400">
+        {t("common.loading")}
       </main>
     );
   }
@@ -109,11 +111,11 @@ export default function AddressesPage() {
   if (!user) {
     return (
       <main className="mx-auto max-w-3xl px-4 py-16 text-center">
-        <p className="text-slate-500">
-          <Link href="/login?next=/addresses" className="font-semibold text-[#214B8F]">
-            Sign in
+        <p className="text-ink-500">
+          <Link href="/login?next=/addresses" className="font-semibold text-brand">
+            {t("nav.signIn")}
           </Link>{" "}
-          to manage your addresses.
+          {t("profile.signInToManage")}
         </p>
       </main>
     );
@@ -122,13 +124,13 @@ export default function AddressesPage() {
   return (
     <main className="mx-auto max-w-3xl px-4 py-10">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-[#214B8F]">My Addresses</h1>
+        <h1 className="text-2xl font-bold text-brand">{t("profile.addresses")}</h1>
         {!adding && (
           <Button
             onClick={() => setAdding(true)}
-            className="rounded-xl bg-[#214B8F] hover:bg-[#173A70]"
+            className="rounded-xl bg-brand-solid hover:bg-brand-solid-hover"
           >
-            <Plus className="mr-1 h-4 w-4" /> Add New Address
+            <Plus className="mr-1 h-4 w-4" /> {t("profile.addAddress")}
           </Button>
         )}
       </div>
@@ -140,10 +142,10 @@ export default function AddressesPage() {
       )}
 
       {adding && (
-        <Card className="mt-6 rounded-2xl border border-slate-200 p-6">
-          <h2 className="mb-4 text-lg font-semibold text-slate-700">New Address</h2>
+        <Card className="mt-6 rounded-2xl border border-ink-200 p-6">
+          <h2 className="mb-4 text-lg font-semibold text-ink-700">{t("profile.newAddress")}</h2>
           <AddressForm
-            submitLabel="Save Address"
+            submitLabel={t("profile.saveAddress")}
             showDefaultOption
             onCancel={() => setAdding(false)}
             onSubmit={handleCreate}
@@ -153,19 +155,19 @@ export default function AddressesPage() {
 
       <div className="mt-6 space-y-4">
         {addresses.length === 0 && !adding ? (
-          <p className="text-center text-slate-400">
-            You haven&apos;t saved any addresses yet.
+          <p className="text-center text-ink-400">
+            {t("profile.noAddresses")}
           </p>
         ) : (
           addresses.map((addr) =>
             editingId === addr.id ? (
-              <Card key={addr.id} className="rounded-2xl border border-slate-200 p-6">
-                <h2 className="mb-4 text-lg font-semibold text-slate-700">
-                  Edit Address
+              <Card key={addr.id} className="rounded-2xl border border-ink-200 p-6">
+                <h2 className="mb-4 text-lg font-semibold text-ink-700">
+                  {t("profile.editAddress")}
                 </h2>
                 <AddressForm
                   address={addr}
-                  submitLabel="Save Changes"
+                  submitLabel={t("common.save")}
                   showDefaultOption
                   onCancel={() => setEditingId(null)}
                   onSubmit={(data) => handleUpdate(addr.id, data)}
@@ -174,23 +176,23 @@ export default function AddressesPage() {
             ) : (
               <Card
                 key={addr.id}
-                className="flex flex-col gap-3 rounded-2xl border border-slate-200 p-5 sm:flex-row sm:items-start sm:justify-between"
+                className="flex flex-col gap-3 rounded-2xl border border-ink-200 p-5 sm:flex-row sm:items-start sm:justify-between"
               >
                 <div>
-                  <p className="flex items-center gap-2 font-medium text-slate-800">
+                  <p className="flex items-center gap-2 font-medium text-ink-800">
                     {addr.fullName}
                     {addr.isDefault && (
-                      <span className="rounded-full bg-[#eff4fb] px-2 py-0.5 text-xs font-medium text-[#214B8F]">
-                        Default
+                      <span className="rounded-full bg-brand-subtle px-2 py-0.5 text-xs font-medium text-brand">
+                        {t("profile.default")}
                       </span>
                     )}
                   </p>
-                  <p className="mt-1 text-sm text-slate-500">
+                  <p className="mt-1 text-sm text-ink-500">
                     {addr.line1}
                     {addr.line2 ? `, ${addr.line2}` : ""}, {addr.city}, {addr.state}{" "}
                     {addr.postalCode}
                   </p>
-                  <p className="text-sm text-slate-500">{addr.phone}</p>
+                  <p className="text-sm text-ink-500">{addr.phone}</p>
                 </div>
 
                 <div className="flex shrink-0 items-center gap-2">
@@ -202,24 +204,24 @@ export default function AddressesPage() {
                       onClick={() => handleSetDefault(addr.id)}
                       className="rounded-xl"
                     >
-                      <Star className="mr-1 h-3.5 w-3.5" /> Set Default
+                      <Star className="mr-1 h-3.5 w-3.5" /> {t("profile.setDefault")}
                     </Button>
                   )}
-                  <Tooltip content="Edit address">
+                  <Tooltip content={t("profile.editAddress")}>
                     <button
                       onClick={() => setEditingId(addr.id)}
-                      className="text-slate-400 hover:text-[#214B8F]"
-                      aria-label="Edit address"
+                      className="text-ink-400 hover:text-brand"
+                      aria-label={t("profile.editAddress")}
                     >
                       <Pencil className="h-4 w-4" />
                     </button>
                   </Tooltip>
-                  <Tooltip content="Delete address">
+                  <Tooltip content={t("profile.deleteAddress")}>
                     <button
                       disabled={busyId === addr.id}
                       onClick={() => setConfirmDeleteId(addr.id)}
-                      className="text-slate-400 hover:text-destructive disabled:opacity-50"
-                      aria-label="Delete address"
+                      className="text-ink-400 hover:text-destructive disabled:opacity-50"
+                      aria-label={t("profile.deleteAddress")}
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -233,9 +235,9 @@ export default function AddressesPage() {
 
       <ConfirmDialog
         open={confirmDeleteId !== null}
-        title="Delete this address?"
-        description="This can't be undone. Any orders already placed with it are unaffected."
-        confirmLabel="Delete"
+        title={t("profile.deleteConfirmTitle")}
+        description={t("profile.deleteConfirmBody")}
+        confirmLabel={t("common.delete")}
         destructive
         busy={busyId === confirmDeleteId}
         onConfirm={() => confirmDeleteId && handleDelete(confirmDeleteId)}

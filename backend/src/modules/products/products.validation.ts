@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const unitTypeSchema = z.enum(["KG", "GRAM", "LITRE", "ML", "PIECE"]);
+export const unitTypeSchema = z.enum(["KG", "GRAM", "LITRE", "ML", "PIECE", "CUBIC_METRE", "BAG"]);
 export const productStatusSchema = z.enum(["DRAFT", "ACTIVE", "ARCHIVED"]);
 
 const variantSchema = z.object({
@@ -9,7 +9,14 @@ const variantSchema = z.object({
   sku: z.string().trim().min(1, "SKU is required").max(64),
   price: z.coerce.number().nonnegative("Price cannot be negative"),
   stock: z.coerce.number().int().nonnegative().default(0),
-});
+  /// Aggregate grading such as "20 mm"; empty string clears it.
+  grade: z.union([z.string().trim().max(30), z.literal("")]).optional(),
+  /// Upper bound of a quoted range. Must sit above `price`, checked below.
+  priceMax: z.coerce.number().nonnegative().nullable().optional(),
+}).refine(
+  (v) => v.priceMax == null || v.priceMax >= v.price,
+  { message: "Maximum price must be at least the minimum price", path: ["priceMax"] }
+);
 
 const datasheetUrlSchema = z.union([z.url("Enter a valid URL").max(500), z.literal("")]);
 
@@ -22,6 +29,10 @@ const hsnCodeSchema = z.union([
 export const createProductSchema = z.object({
   name: z.string().trim().min(2, "Name must be at least 2 characters").max(200),
   description: z.string().trim().max(5000).optional(),
+  /// Optional translations. Empty string clears the field back to null.
+  descriptionHi: z.string().trim().max(5000).optional(),
+  descriptionMr: z.string().trim().max(5000).optional(),
+  enquiryOnly: z.boolean().optional(),
   datasheetUrl: datasheetUrlSchema.optional(),
   hsnCode: hsnCodeSchema.optional(),
   categoryId: z.string().uuid("Invalid category"),
@@ -32,6 +43,10 @@ export const createProductSchema = z.object({
 export const updateProductSchema = z.object({
   name: z.string().trim().min(2).max(200).optional(),
   description: z.string().trim().max(5000).optional(),
+  /// Optional translations. Empty string clears the field back to null.
+  descriptionHi: z.string().trim().max(5000).optional(),
+  descriptionMr: z.string().trim().max(5000).optional(),
+  enquiryOnly: z.boolean().optional(),
   datasheetUrl: datasheetUrlSchema.optional(),
   hsnCode: hsnCodeSchema.optional(),
   categoryId: z.string().uuid().optional(),
@@ -45,6 +60,8 @@ export const updateVariantSchema = z.object({
   value: z.coerce.number().positive().optional(),
   sku: z.string().trim().min(1).max(64).optional(),
   price: z.coerce.number().nonnegative().optional(),
+  grade: z.union([z.string().trim().max(30), z.literal("")]).optional(),
+  priceMax: z.coerce.number().nonnegative().nullable().optional(),
   stock: z.coerce.number().int().nonnegative().optional(),
   isActive: z.coerce.boolean().optional(),
   // null clears the override and falls back to the global default.
@@ -71,6 +88,21 @@ export const INVENTORY_ONLY_VARIANT_FIELDS = [
 export const stockHistoryQuerySchema = z.object({
   variantId: z.string().uuid().optional(),
   limit: z.coerce.number().int().positive().max(200).optional().default(50),
+});
+
+/** Comma-separated variant ids, used to hydrate a guest's local cart. */
+export const variantsByIdsQuerySchema = z.object({
+  ids: z
+    .string()
+    .trim()
+    .min(1, "ids is required")
+    .transform((raw) => raw.split(",").map((id) => id.trim()).filter(Boolean))
+    // Bounded so the endpoint can't be used to dump the whole catalogue.
+    .refine((ids) => ids.length > 0 && ids.length <= 50, "Between 1 and 50 ids")
+    .refine(
+      (ids) => ids.every((id) => z.string().uuid().safeParse(id).success),
+      "Every id must be a valid uuid"
+    ),
 });
 
 export const listProductsQuerySchema = z.object({

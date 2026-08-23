@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
+import { useT } from "@/features/i18n/context/LanguageContext";
 
 interface OTPSectionProps {
   length?: number;
@@ -21,6 +22,7 @@ export default function OTPSection({
   disabled = false,
   errorMessage,
 }: OTPSectionProps) {
+  const t = useT();
   const [digits, setDigits] = useState<string[]>(Array(length).fill(""));
   const [cooldown, setCooldown] = useState(cooldownSeconds);
   const [resending, setResending] = useState(false);
@@ -99,7 +101,7 @@ export default function OTPSection({
   return (
     <div className="space-y-4">
       <div className="space-y-2">
-        <Label>Verification Code</Label>
+        <Label>{t("auth.verificationCode")}</Label>
 
         <div className="flex justify-between gap-2">
           {digits.map((digit, index) => (
@@ -134,13 +136,13 @@ export default function OTPSection({
         type="button"
         onClick={handleResend}
         disabled={cooldown > 0 || resending}
-        className="text-sm font-medium text-[#214B8F] hover:underline disabled:cursor-not-allowed disabled:text-slate-400 disabled:no-underline"
+        className="text-sm font-medium text-brand hover:underline disabled:cursor-not-allowed disabled:text-ink-400 disabled:no-underline"
       >
         {cooldown > 0
           ? `Resend code in ${cooldown}s`
           : resending
-            ? "Resending..."
-            : "Resend code"}
+            ? t("auth.resending")
+            : t("auth.resendCode")}
       </button>
     </div>
   );

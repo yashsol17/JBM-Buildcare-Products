@@ -4,7 +4,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 /** Mirrors ProductCard's layout exactly, so the grid doesn't jump when real cards arrive. */
 export default function ProductCardSkeleton() {
   return (
-    <Card className="h-full overflow-hidden rounded-2xl border border-slate-200 p-0">
+    <Card className="h-full overflow-hidden rounded-2xl border border-ink-200 p-0">
       <div className="aspect-square w-full">
         <Skeleton className="h-full w-full rounded-none" />
       </div>

@@ -15,7 +15,7 @@ export const ORDER_STATUS_STYLES: Record<OrderStatus, string> = {
   PROCESSING: "bg-purple-100 text-purple-700",
   SHIPPED: "bg-indigo-100 text-indigo-700",
   DELIVERED: "bg-green-100 text-green-700",
-  CANCELLED: "bg-slate-100 text-slate-500",
+  CANCELLED: "bg-ink-100 text-ink-500",
 };
 
 export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {

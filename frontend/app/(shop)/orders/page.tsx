@@ -25,9 +25,11 @@ import {
   QUOTE_STATUS_STYLES,
 } from "@/features/quotes/utils/statusBadge";
 import { ApiError } from "@/lib/api";
+import { useT } from "@/features/i18n/context/LanguageContext";
 import OrderListSkeleton from "@/features/orders/components/OrderListSkeleton";
 
 export default function OrdersPage() {
+  const t = useT();
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
   const { refetch: refetchCart } = useCart();
@@ -113,7 +115,7 @@ export default function OrdersPage() {
   if (authLoading || (user && initialLoading)) {
     return (
       <main className="mx-auto max-w-4xl px-4 py-10">
-        <h1 className="text-2xl font-bold text-[#214B8F]">Your Orders</h1>
+        <h1 className="text-2xl font-bold text-brand">{t("orders.title")}</h1>
         <OrderListSkeleton />
       </main>
     );
@@ -122,11 +124,11 @@ export default function OrdersPage() {
   if (!user) {
     return (
       <main className="mx-auto max-w-4xl px-4 py-16 text-center">
-        <p className="text-slate-500">
-          <Link href="/login?next=/orders" className="font-semibold text-[#214B8F]">
-            Sign in
+        <p className="text-ink-500">
+          <Link href="/login?next=/orders" className="font-semibold text-brand">
+            {t("nav.signIn")}
           </Link>{" "}
-          to see your orders.
+          {t("orders.signInToSee")}
         </p>
       </main>
     );
@@ -137,27 +139,27 @@ export default function OrdersPage() {
 
   const ordersSection = (
     <div>
-      <h1 className="text-2xl font-bold text-[#214B8F]">Your Orders</h1>
+      <h1 className="text-2xl font-bold text-brand">{t("orders.title")}</h1>
 
       <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by order number..."
+            placeholder={t("orders.searchByNumber")}
             className="h-10 rounded-xl pl-9"
           />
         </div>
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value as OrderStatus | "ALL")}
-          className="h-10 rounded-xl border border-slate-200 px-3 text-sm text-slate-700"
+          className="h-10 rounded-xl border border-ink-200 px-3 text-sm text-ink-700"
         >
-          <option value="ALL">All statuses</option>
+          <option value="ALL">{t("status.all")}</option>
           {(Object.keys(ORDER_STATUS_LABELS) as OrderStatus[]).map((status) => (
             <option key={status} value={status}>
-              {ORDER_STATUS_LABELS[status]}
+              {t(`status.${status}`)}
             </option>
           ))}
         </select>
@@ -173,23 +175,23 @@ export default function OrdersPage() {
         <OrderListSkeleton />
       ) : orders.length === 0 ? (
         <div className="mt-10 flex flex-col items-center text-center">
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-slate-100">
+          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-ink-100">
             {hasActiveFilter ? (
-              <Search className="h-7 w-7 text-slate-300" />
+              <Search className="h-7 w-7 text-ink-300" />
             ) : (
-              <Package className="h-7 w-7 text-slate-300" />
+              <Package className="h-7 w-7 text-ink-300" />
             )}
           </div>
           {hasActiveFilter ? (
-            <p className="mt-4 text-slate-400">No orders match your search or filter.</p>
+            <p className="mt-4 text-ink-400">{t("orders.noMatch")}</p>
           ) : (
             <>
-              <p className="mt-4 text-slate-400">You haven&apos;t placed any orders yet.</p>
+              <p className="mt-4 text-ink-400">{t("orders.noneYet")}</p>
               <Link
                 href="/products"
-                className="mt-2 font-semibold text-[#214B8F] hover:underline"
+                className="mt-2 font-semibold text-brand hover:underline"
               >
-                Browse products
+                {t("orders.browseProducts")}
               </Link>
             </>
           )}
@@ -199,11 +201,11 @@ export default function OrdersPage() {
           {orders.map((order) => (
             <Card
               key={order.id}
-              className="flex flex-col gap-3 rounded-2xl border border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between"
+              className="flex flex-col gap-3 rounded-2xl border border-ink-200 p-4 sm:flex-row sm:items-center sm:justify-between"
             >
               <Link href={`/orders/${order.id}`} className="flex-1 hover:opacity-80">
-                <p className="font-medium text-slate-800">{order.orderNumber}</p>
-                <p className="text-sm text-slate-500">
+                <p className="font-medium text-ink-800">{order.orderNumber}</p>
+                <p className="text-sm text-ink-500">
                   {new Date(order.createdAt).toLocaleDateString()} ·{" "}
                   {order.items.length} item(s)
                 </p>
@@ -212,9 +214,9 @@ export default function OrdersPage() {
                 <span
                   className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${ORDER_STATUS_STYLES[order.status]}`}
                 >
-                  {ORDER_STATUS_LABELS[order.status]}
+                  {t(`status.${order.status}`)}
                 </span>
-                <p className="font-semibold text-slate-800">
+                <p className="font-semibold text-ink-800">
                   {formatPrice(order.total)}
                 </p>
                 <Button
@@ -226,7 +228,7 @@ export default function OrdersPage() {
                   className="rounded-xl"
                 >
                   <RotateCcw className="mr-1 h-3.5 w-3.5" />
-                  {buyingAgainId === order.id ? "Adding..." : "Buy Again"}
+                  {buyingAgainId === order.id ? t("orders.buyingAgain") : t("orders.buyAgain")}
                 </Button>
                 {order.status === "PENDING_PAYMENT" && (
                   <Button
@@ -234,10 +236,10 @@ export default function OrdersPage() {
                     size="sm"
                     disabled={payingId === order.id}
                     onClick={() => handlePayNow(order.id)}
-                    className="rounded-xl bg-[#214B8F] hover:bg-[#173A70]"
+                    className="rounded-xl bg-brand-solid hover:bg-brand-solid-hover"
                   >
                     <CreditCard className="mr-1 h-3.5 w-3.5" />
-                    {payingId === order.id ? "Opening..." : "Pay Now"}
+                    {payingId === order.id ? t("orders.opening") : t("orders.payNow")}
                   </Button>
                 )}
               </div>
@@ -257,20 +259,20 @@ export default function OrdersPage() {
           {ordersSection}
 
           <div>
-            <h2 className="text-2xl font-bold text-[#214B8F]">
-              Bulk Quote Requests
+            <h2 className="text-2xl font-bold text-brand">
+              {t("orders.bulkQuotes")}
             </h2>
             <div className="mt-8 space-y-3">
               {quotes.map((quote) => (
                 <Card
                   key={quote.id}
-                  className="flex flex-col gap-3 rounded-2xl border border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between"
+                  className="flex flex-col gap-3 rounded-2xl border border-ink-200 p-4 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div>
-                    <p className="font-medium text-slate-800">
-                      {quote.items.length} item(s) requested
+                    <p className="font-medium text-ink-800">
+                      {t("orders.itemsRequested", { count: quote.items.length })}
                     </p>
-                    <p className="text-sm text-slate-500">
+                    <p className="text-sm text-ink-500">
                       {new Date(quote.createdAt).toLocaleDateString()}
                       {quote.companyName ? ` · ${quote.companyName}` : ""}
                     </p>

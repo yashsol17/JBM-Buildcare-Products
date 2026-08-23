@@ -88,12 +88,12 @@ export default function VariantManager({
         {variants.map((variant) => (
           <div
             key={variant.id}
-            className="grid grid-cols-2 items-center gap-2 rounded-xl border border-slate-200 p-3 sm:grid-cols-6"
+            className="grid grid-cols-2 items-center gap-2 rounded-xl border border-ink-200 p-3 sm:grid-cols-6"
           >
-            <span className="text-sm font-medium text-slate-600">
+            <span className="text-sm font-medium text-ink-600">
               {formatVariantLabel(variant.unit, variant.value)}
             </span>
-            <span className="text-xs text-slate-400">{variant.sku}</span>
+            <span className="text-xs text-ink-400">{variant.sku}</span>
             <Input
               key={`${variant.id}-price-${variant.price}`}
               type="number"
@@ -128,11 +128,11 @@ export default function VariantManager({
                   handleFieldUpdate(variant, { isActive: Boolean(checked) })
                 }
               />
-              <span className="text-xs text-slate-500">Active</span>
+              <span className="text-xs text-ink-500">Active</span>
             </div>
             <button
               onClick={() => handleDelete(variant.id)}
-              className="justify-self-end text-slate-400 hover:text-destructive"
+              className="justify-self-end text-ink-400 hover:text-destructive"
             >
               <Trash2 className="h-4 w-4" />
             </button>
@@ -140,7 +140,7 @@ export default function VariantManager({
         ))}
       </div>
 
-      <div className="grid grid-cols-2 gap-2 rounded-xl border border-dashed border-slate-300 p-3 sm:grid-cols-6">
+      <div className="grid grid-cols-2 gap-2 rounded-xl border border-dashed border-ink-300 p-3 sm:grid-cols-6">
         <select
           value={newRow.unit}
           onChange={(e) => setNewRow((r) => ({ ...r, unit: e.target.value as UnitType }))}

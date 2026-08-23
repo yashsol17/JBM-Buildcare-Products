@@ -5,6 +5,7 @@ import { Trophy } from "lucide-react";
 
 import { Card } from "@/components/ui/card";
 import { ApiError } from "@/lib/api";
+import { useT } from "@/features/i18n/context/LanguageContext";
 import { getTopProducts } from "../api/reports.api";
 import { TopProduct } from "../types/report.types";
 import { formatPrice } from "@/features/products/utils/format";
@@ -17,6 +18,7 @@ const MONTH_NAMES = [
 const now = new Date();
 
 export default function TopProductsReport() {
+  const t = useT();
   const [period, setPeriod] = useState<"month" | "year">("month");
   const [year, setYear] = useState(now.getFullYear());
   const [month, setMonth] = useState(now.getMonth() + 1);
@@ -40,33 +42,33 @@ export default function TopProductsReport() {
   }, [period, year, month]);
 
   return (
-    <Card className="rounded-2xl border border-slate-200 p-6">
+    <Card className="rounded-2xl border border-ink-200 p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-700">
-          <Trophy className="h-5 w-5 text-[#214B8F]" /> Best-Selling Products
+        <h2 className="flex items-center gap-2 text-lg font-semibold text-ink-700">
+          <Trophy className="h-5 w-5 text-brand" /> {t("report.bestSelling")}
         </h2>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex rounded-lg border border-slate-200 p-0.5">
+          <div className="flex rounded-lg border border-ink-200 p-0.5">
             <button
               onClick={() => setPeriod("month")}
               className={`rounded-md px-3 py-1 text-sm font-medium ${
                 period === "month"
-                  ? "bg-[#214B8F] text-white"
-                  : "text-slate-600 hover:bg-slate-50"
+                  ? "bg-brand-solid text-white"
+                  : "text-ink-600 hover:bg-ink-50"
               }`}
             >
-              Month
+              {t("report.month")}
             </button>
             <button
               onClick={() => setPeriod("year")}
               className={`rounded-md px-3 py-1 text-sm font-medium ${
                 period === "year"
-                  ? "bg-[#214B8F] text-white"
-                  : "text-slate-600 hover:bg-slate-50"
+                  ? "bg-brand-solid text-white"
+                  : "text-ink-600 hover:bg-ink-50"
               }`}
             >
-              Year
+              {t("report.year")}
             </button>
           </div>
 
@@ -106,13 +108,13 @@ export default function TopProductsReport() {
 
       <div className="mt-4">
         {loading ? (
-          <p className="text-sm text-slate-400">Loading...</p>
+          <p className="text-sm text-ink-400">Loading...</p>
         ) : products.length === 0 ? (
-          <p className="text-sm text-slate-400">No sales in this period.</p>
+          <p className="text-sm text-ink-400">No sales in this period.</p>
         ) : (
-          <div className="overflow-hidden rounded-xl border border-slate-100">
+          <div className="overflow-hidden rounded-xl border border-ink-100">
             <table className="w-full text-sm">
-              <thead className="bg-slate-50 text-left text-slate-500">
+              <thead className="bg-ink-50 text-left text-ink-500">
                 <tr>
                   <th className="px-4 py-2">#</th>
                   <th className="px-4 py-2">Product</th>
@@ -122,15 +124,15 @@ export default function TopProductsReport() {
               </thead>
               <tbody>
                 {products.map((p, i) => (
-                  <tr key={p.productName} className="border-t border-slate-100">
-                    <td className="px-4 py-2 text-slate-400">{i + 1}</td>
-                    <td className="px-4 py-2 font-medium text-slate-800">
+                  <tr key={p.productName} className="border-t border-ink-100">
+                    <td className="px-4 py-2 text-ink-400">{i + 1}</td>
+                    <td className="px-4 py-2 font-medium text-ink-800">
                       {p.productName}
                     </td>
-                    <td className="px-4 py-2 text-right text-slate-600">
+                    <td className="px-4 py-2 text-right text-ink-600">
                       {p.totalQuantity}
                     </td>
-                    <td className="px-4 py-2 text-right font-medium text-slate-800">
+                    <td className="px-4 py-2 text-right font-medium text-ink-800">
                       {formatPrice(p.totalRevenue)}
                     </td>
                   </tr>

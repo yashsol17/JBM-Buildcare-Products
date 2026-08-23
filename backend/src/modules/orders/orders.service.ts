@@ -172,6 +172,19 @@ export const checkout = async (userId: string, data: CheckoutInput) => {
         );
       }
 
+      // Quote-only lines can never become an order. The storefront already
+      // hides Add to Cart for these, but the rate is either unset or a range
+      // that has to be agreed per order — so letting one through here would
+      // bill the customer a placeholder figure. Checked against the database,
+      // not against anything the client sent.
+      if (variant.product.enquiryOnly) {
+        throw new AppError(
+          `"${variant.product.name}" is sold on request — please ask for a quote`,
+          409,
+          "ENQUIRY_ONLY"
+        );
+      }
+
       // The stock check lives in the WHERE clause rather than in JS: the row
       // read above is not locked, so two simultaneous checkouts would both see
       // enough stock and both decrement, overselling and driving stock

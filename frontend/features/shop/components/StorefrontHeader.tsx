@@ -20,6 +20,9 @@ import { useAuth } from "@/features/auth/context/AuthContext";
 import { useCart } from "@/features/cart/context/CartContext";
 import CartMiniPanel from "@/features/cart/components/CartMiniPanel";
 import NotificationBell from "@/features/notifications/components/NotificationBell";
+import ThemeToggle from "@/features/theme/components/ThemeToggle";
+import LanguageToggle from "@/features/i18n/components/LanguageToggle";
+import { useT } from "@/features/i18n/context/LanguageContext";
 import BrandLogo from "@/components/ui/brand-logo";
 import Tooltip from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
@@ -30,12 +33,17 @@ import { cn } from "@/lib/utils";
 const NAV_LINK_BASE =
   "flex items-center gap-1 rounded-xl border px-3 py-3 text-base font-medium md:px-3 md:py-2 md:text-sm";
 
-const NAV_LINK_ACTIVE = "border-[#214B8F]/40 bg-[#214B8F]/[0.06] text-[#214B8F]";
+// The current tab is the one place an accent earns its keep on every page:
+// exactly one element, and it answers "where am I?". Everything else in the
+// nav stays neutral so this stays the thing your eye finds.
+const NAV_LINK_ACTIVE =
+  "border-brand-accent/40 bg-brand-accent/[0.07] text-brand-accent";
 
 const NAV_LINK_IDLE =
-  "border-transparent text-slate-700 hover:bg-slate-100 hover:text-[#214B8F]";
+  "border-transparent text-ink-700 hover:bg-ink-100 hover:text-brand";
 
 export default function StorefrontHeader() {
+  const t = useT();
   const { user } = useAuth();
   const { itemCount } = useCart();
   const pathname = usePathname();
@@ -71,16 +79,18 @@ export default function StorefrontHeader() {
     user?.role === "ADMIN" ? "/admin" : user?.role === "MANAGER" ? "/manager" : null;
 
   const cartButton = (
-    <Tooltip content="Cart">
+    <Tooltip content={t("nav.cart")}>
       <button
         type="button"
         onClick={() => setCartOpen((v) => !v)}
-        aria-label="Toggle cart preview"
-        className="relative rounded-xl p-2.5 text-slate-600 hover:bg-slate-100 hover:text-[#214B8F]"
+        aria-label={t("nav.toggleCart")}
+        className="relative rounded-xl p-2.5 text-ink-600 hover:bg-ink-100 hover:text-brand"
       >
         <ShoppingCart className="h-6 w-6" />
+        {/* Badge uses the brand accent, not brand blue: in blue chrome a blue
+            badge is invisible, and this is the one number a shopper must notice. */}
         {itemCount > 0 && (
-          <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#214B8F] px-1 text-[11px] font-semibold text-white">
+          <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-accent px-1 text-[11px] font-semibold text-brand-accent-foreground">
             {itemCount}
           </span>
         )}
@@ -96,7 +106,7 @@ export default function StorefrontHeader() {
         aria-current={isActive("/products") ? "page" : undefined}
         className={navLinkClass("/products")}
       >
-        <Package className="h-5 w-5 md:h-4 md:w-4" /> Products
+        <Package className="h-5 w-5 md:h-4 md:w-4" /> {t("nav.products")}
       </Link>
 
       <Link
@@ -105,7 +115,7 @@ export default function StorefrontHeader() {
         aria-current={isActive("/about") ? "page" : undefined}
         className={navLinkClass("/about")}
       >
-        <Building2 className="h-5 w-5 md:h-4 md:w-4" /> About Us
+        <Building2 className="h-5 w-5 md:h-4 md:w-4" /> {t("nav.about")}
       </Link>
 
       <Link
@@ -114,7 +124,7 @@ export default function StorefrontHeader() {
         aria-current={isActive("/contact") ? "page" : undefined}
         className={navLinkClass("/contact")}
       >
-        <Mail className="h-5 w-5 md:h-4 md:w-4" /> Contact Us
+        <Mail className="h-5 w-5 md:h-4 md:w-4" /> {t("nav.contact")}
       </Link>
 
       {user && (
@@ -124,7 +134,7 @@ export default function StorefrontHeader() {
           aria-current={isActive("/orders") ? "page" : undefined}
           className={navLinkClass("/orders")}
         >
-          <ClipboardList className="h-5 w-5 md:h-4 md:w-4" /> Orders
+          <ClipboardList className="h-5 w-5 md:h-4 md:w-4" /> {t("nav.orders")}
         </Link>
       )}
 
@@ -135,14 +145,14 @@ export default function StorefrontHeader() {
           aria-current={isActive(dashboardHref) ? "page" : undefined}
           className={navLinkClass(dashboardHref)}
         >
-          <LayoutDashboard className="h-5 w-5 md:h-4 md:w-4" /> Dashboard
+          <LayoutDashboard className="h-5 w-5 md:h-4 md:w-4" /> {t("nav.dashboard")}
         </Link>
       )}
     </>
   );
 
   return (
-    <header className="sticky top-0 z-20 bg-white/95 shadow-[0_12px_24px_-16px_rgba(15,23,42,0.18)] backdrop-blur">
+    <header className="sticky top-0 z-20 bg-surface/95 shadow-[0_12px_24px_-16px_rgba(15,23,42,0.18)] backdrop-blur">
       {/* Faint construction blueprint watermark, fading into the header
           background toward the bottom rather than ending in a hard edge.
           overflow-hidden is scoped to this wrapper alone — putting it on
@@ -173,7 +183,7 @@ export default function StorefrontHeader() {
               BrandLogo collides with its own `inline-flex`, and equal-specificity
               display utilities resolve by stylesheet order, not class order. */}
           <span className="hidden sm:block">
-            <BrandLogo size="md" tagline="Where Future Meets Innovation" priority />
+            <BrandLogo size="md" tagline={t("nav.tagline")} priority />
           </span>
           <span className="block sm:hidden">
             <BrandLogo size="md" markOnly priority />
@@ -190,7 +200,10 @@ export default function StorefrontHeader() {
               breakpoints rather than duplicated per-breakpoint — the bell
               polls on its own, so a second mounted copy would double the
               request rate. */}
-          <div className="flex items-center gap-1 md:ml-3 md:border-l md:border-slate-200 md:pl-3">
+          <div className="flex items-center gap-1 md:ml-3 md:border-l md:border-ink-200 md:pl-3">
+            <LanguageToggle />
+            <ThemeToggle />
+
             {user && <NotificationBell />}
 
             <div data-cart-root className="relative">
@@ -210,7 +223,7 @@ export default function StorefrontHeader() {
                   "relative hidden items-center gap-1 rounded-xl border px-3 py-2 text-sm font-medium md:flex",
                   isActive("/profile")
                     ? NAV_LINK_ACTIVE
-                    : "border-transparent text-slate-600 hover:bg-slate-100 hover:text-[#214B8F]"
+                    : "border-transparent text-ink-600 hover:bg-ink-100 hover:text-brand"
                 )}
               >
                 <UserIcon className="h-5 w-5" /> {user.firstName}
@@ -224,17 +237,17 @@ export default function StorefrontHeader() {
             ) : (
               <Link
                 href="/login"
-                className="hidden rounded-xl bg-[#214B8F] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#173A70] md:block"
+                className="hidden rounded-xl bg-brand-solid px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-solid-hover md:block"
               >
-                Sign In
+                {t("nav.signIn")}
               </Link>
             )}
 
             <button
               type="button"
               onClick={() => setMenuOpen((v) => !v)}
-              aria-label="Toggle navigation menu"
-              className="rounded-xl p-2.5 text-slate-600 hover:bg-slate-100 hover:text-[#214B8F] md:hidden"
+              aria-label={t("nav.toggleMenu")}
+              className="rounded-xl p-2.5 text-ink-600 hover:bg-ink-100 hover:text-brand md:hidden"
             >
               {menuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
             </button>
@@ -244,7 +257,7 @@ export default function StorefrontHeader() {
 
       {/* Mobile dropdown panel */}
       {menuOpen && (
-        <nav className="border-t border-slate-200 bg-white px-4 py-2 md:hidden">
+        <nav className="border-t border-ink-200 bg-surface px-4 py-2 md:hidden">
           <div className="flex flex-col gap-1">
             {navLinks}
             {user ? (
@@ -256,7 +269,7 @@ export default function StorefrontHeader() {
                   "relative flex items-center gap-1 rounded-xl border px-3 py-3 text-base font-medium",
                   isActive("/profile")
                     ? NAV_LINK_ACTIVE
-                    : "border-transparent text-slate-600 hover:bg-slate-100 hover:text-[#214B8F]"
+                    : "border-transparent text-ink-600 hover:bg-ink-100 hover:text-brand"
                 )}
               >
                 <UserIcon className="h-5 w-5" /> Signed in as {user.firstName}
@@ -270,9 +283,9 @@ export default function StorefrontHeader() {
               <Link
                 href="/login"
                 onClick={() => setMenuOpen(false)}
-                className="rounded-xl bg-[#214B8F] px-3 py-3 text-center text-base font-semibold text-white hover:bg-[#173A70]"
+                className="rounded-xl bg-brand-solid px-3 py-3 text-center text-base font-semibold text-white hover:bg-brand-solid-hover"
               >
-                Sign In
+                {t("nav.signIn")}
               </Link>
             )}
           </div>

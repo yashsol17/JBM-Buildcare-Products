@@ -33,7 +33,7 @@ export default function ConfirmDialog({
   return (
     <div
       onClick={onCancel}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
     >
       <div
         role="alertdialog"
@@ -41,7 +41,7 @@ export default function ConfirmDialog({
         aria-labelledby="confirm-dialog-title"
         aria-describedby="confirm-dialog-description"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl"
+        className="w-full max-w-sm rounded-2xl bg-surface p-6 shadow-xl"
       >
         <div className="flex items-start gap-3">
           {destructive && (
@@ -50,10 +50,10 @@ export default function ConfirmDialog({
             </div>
           )}
           <div>
-            <h2 id="confirm-dialog-title" className="text-lg font-semibold text-slate-800">
+            <h2 id="confirm-dialog-title" className="text-lg font-semibold text-ink-800">
               {title}
             </h2>
-            <p id="confirm-dialog-description" className="mt-1 text-sm text-slate-500">
+            <p id="confirm-dialog-description" className="mt-1 text-sm text-ink-500">
               {description}
             </p>
           </div>
@@ -76,7 +76,7 @@ export default function ConfirmDialog({
             className={
               destructive
                 ? "rounded-xl bg-destructive text-white hover:bg-destructive/90"
-                : "rounded-xl bg-[#214B8F] hover:bg-[#173A70]"
+                : "rounded-xl bg-brand-solid hover:bg-brand-solid-hover"
             }
           >
             {busy ? "Please wait..." : confirmLabel}

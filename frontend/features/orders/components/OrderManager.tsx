@@ -212,7 +212,7 @@ export default function OrderManager() {
             setActiveOrder(null);
             setEditingShipping(false);
           }}
-          className="mb-4 rounded-xl px-3 py-2 text-base font-medium text-[#214B8F] hover:bg-[#eff4fb] active:bg-[#e0e9f7]"
+          className="mb-4 rounded-xl px-3 py-2 text-base font-medium text-brand hover:bg-brand-subtle active:bg-brand-subtle-strong"
         >
           ← Back to orders
         </button>
@@ -224,7 +224,7 @@ export default function OrderManager() {
         )}
 
         <div className="flex items-center justify-between">
-          <h1 className="text-xl font-bold text-[#214B8F]">
+          <h1 className="text-xl font-bold text-brand">
             {activeOrder.orderNumber}
           </h1>
           <div className="flex items-center gap-3">
@@ -241,28 +241,28 @@ export default function OrderManager() {
           </div>
         </div>
 
-        <Card className="mt-4 rounded-2xl border border-slate-200 p-6">
-          <h2 className="mb-2 font-semibold text-slate-700">Customer</h2>
-          <p className="text-sm text-slate-600">
+        <Card className="mt-4 rounded-2xl border border-ink-200 p-6">
+          <h2 className="mb-2 font-semibold text-ink-700">Customer</h2>
+          <p className="text-sm text-ink-600">
             {activeOrder.user.firstName} {activeOrder.user.lastName} ·{" "}
             {activeOrder.user.email}
           </p>
         </Card>
 
-        <Card className="mt-4 rounded-2xl border border-slate-200 p-6">
-          <h2 className="mb-4 font-semibold text-slate-700">Items</h2>
+        <Card className="mt-4 rounded-2xl border border-ink-200 p-6">
+          <h2 className="mb-4 font-semibold text-ink-700">Items</h2>
           <div className="space-y-4">
             {activeOrder.items.map((item) => (
               <div key={item.id} className="flex flex-wrap items-end justify-between gap-3 text-sm">
                 <div>
-                  <p className="font-medium text-slate-800">{item.productName}</p>
-                  <p className="text-slate-500">
+                  <p className="font-medium text-ink-800">{item.productName}</p>
+                  <p className="text-ink-500">
                     {item.variantLabel} · {item.sku} · x{item.quantity}
                   </p>
                 </div>
                 <div className="flex items-end gap-4">
                   <div className="space-y-1">
-                    <Label htmlFor={`batch-${item.id}`} className="text-xs text-slate-400">
+                    <Label htmlFor={`batch-${item.id}`} className="text-xs text-ink-400">
                       Batch No.
                     </Label>
                     <Input
@@ -276,14 +276,14 @@ export default function OrderManager() {
                       className="h-8 w-32 rounded-lg text-sm"
                     />
                   </div>
-                  <p className="font-medium text-slate-800">
+                  <p className="font-medium text-ink-800">
                     {formatPrice(item.lineTotal)}
                   </p>
                 </div>
               </div>
             ))}
           </div>
-          <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-4">
+          <div className="mt-4 flex items-center justify-between border-t border-ink-100 pt-4">
             <div className="flex items-center gap-3">
               <Button
                 size="sm"
@@ -301,16 +301,16 @@ export default function OrderManager() {
                 </span>
               )}
             </div>
-            <div className="text-right font-bold text-slate-800">
-              <span className="mr-2 font-normal text-slate-600">Total</span>
+            <div className="text-right font-bold text-ink-800">
+              <span className="mr-2 font-normal text-ink-600">Total</span>
               {formatPrice(activeOrder.total)}
             </div>
           </div>
         </Card>
 
-        <Card className="mt-4 rounded-2xl border border-slate-200 p-6">
-          <h2 className="mb-2 font-semibold text-slate-700">Payment</h2>
-          <p className="text-sm text-slate-600">
+        <Card className="mt-4 rounded-2xl border border-ink-200 p-6">
+          <h2 className="mb-2 font-semibold text-ink-700">Payment</h2>
+          <p className="text-sm text-ink-600">
             Method:{" "}
             {activeOrder.paymentMethod === "ONLINE"
               ? "Online"
@@ -319,7 +319,7 @@ export default function OrderManager() {
           {activeOrder.payments.length > 0 && (
             <div className="mt-2 space-y-1">
               {activeOrder.payments.map((payment) => (
-                <div key={payment.id} className="flex flex-wrap items-center gap-2 text-sm text-slate-600">
+                <div key={payment.id} className="flex flex-wrap items-center gap-2 text-sm text-ink-600">
                   <span
                     className={`rounded-full px-2 py-0.5 text-xs font-medium ${PAYMENT_STATUS_STYLES[payment.status]}`}
                   >
@@ -330,11 +330,11 @@ export default function OrderManager() {
                     {new Date(payment.createdAt).toLocaleString()}
                   </span>
                   {payment.failureReason && (
-                    <span className="text-slate-400">({payment.failureReason})</span>
+                    <span className="text-ink-400">({payment.failureReason})</span>
                   )}
                   {payment.status === "SUCCESS" &&
                     (payment.refundedAt ? (
-                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-500">
+                      <span className="rounded-full bg-ink-100 px-2 py-0.5 text-xs font-medium text-ink-500">
                         Refunded {new Date(payment.refundedAt).toLocaleDateString()}
                       </span>
                     ) : (
@@ -355,13 +355,13 @@ export default function OrderManager() {
           )}
         </Card>
 
-        <Card className="mt-4 rounded-2xl border border-slate-200 p-6">
+        <Card className="mt-4 rounded-2xl border border-ink-200 p-6">
           <div className="mb-2 flex items-center justify-between">
-            <h2 className="font-semibold text-slate-700">Shipping To</h2>
+            <h2 className="font-semibold text-ink-700">Shipping To</h2>
             {!editingShipping && !FINALIZED.includes(activeOrder.status) && (
               <button
                 onClick={startEditShipping}
-                className="flex items-center gap-1 text-sm font-medium text-[#214B8F] hover:underline"
+                className="flex items-center gap-1 text-sm font-medium text-brand hover:underline"
               >
                 <Pencil className="h-3.5 w-3.5" /> Edit
               </button>
@@ -468,7 +468,7 @@ export default function OrderManager() {
                   size="sm"
                   disabled={savingShipping}
                   onClick={handleShippingSave}
-                  className="rounded-lg bg-[#214B8F] hover:bg-[#173A70]"
+                  className="rounded-lg bg-brand-solid hover:bg-brand-solid-hover"
                 >
                   {savingShipping ? "Saving..." : "Save Changes"}
                 </Button>
@@ -485,24 +485,24 @@ export default function OrderManager() {
             </div>
           ) : (
             <>
-              <p className="text-sm text-slate-600">{activeOrder.shippingName}</p>
-              <p className="text-sm text-slate-600">
+              <p className="text-sm text-ink-600">{activeOrder.shippingName}</p>
+              <p className="text-sm text-ink-600">
                 {activeOrder.shippingLine1}
                 {activeOrder.shippingLine2 ? `, ${activeOrder.shippingLine2}` : ""},{" "}
                 {activeOrder.shippingCity}, {activeOrder.shippingState}{" "}
                 {activeOrder.shippingPostalCode}
               </p>
-              <p className="text-sm text-slate-600">{activeOrder.shippingPhone}</p>
+              <p className="text-sm text-ink-600">{activeOrder.shippingPhone}</p>
               {activeOrder.notes && (
-                <p className="mt-2 text-sm text-slate-500">Note: {activeOrder.notes}</p>
+                <p className="mt-2 text-sm text-ink-500">Note: {activeOrder.notes}</p>
               )}
             </>
           )}
         </Card>
 
         {!FINALIZED.includes(activeOrder.status) && (
-          <Card className="mt-4 rounded-2xl border border-slate-200 p-6">
-            <h2 className="mb-3 font-semibold text-slate-700">Update Status</h2>
+          <Card className="mt-4 rounded-2xl border border-ink-200 p-6">
+            <h2 className="mb-3 font-semibold text-ink-700">Update Status</h2>
             <div className="flex flex-wrap gap-2">
               {ALL_STATUSES.filter((s) => s !== activeOrder.status).map((s) => (
                 <Button
@@ -525,10 +525,10 @@ export default function OrderManager() {
   return (
     <div>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold text-[#214B8F]">Orders</h1>
+        <h1 className="text-2xl font-bold text-brand">Orders</h1>
         <div className="flex flex-wrap items-center gap-3">
           <div className="relative sm:w-56">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
             <Input
               placeholder="Search by order #..."
               value={search}
@@ -558,13 +558,13 @@ export default function OrderManager() {
       )}
 
       {loading ? (
-        <p className="text-slate-400">Loading...</p>
+        <p className="text-ink-400">Loading...</p>
       ) : orders.length === 0 ? (
-        <p className="text-slate-400">No orders yet.</p>
+        <p className="text-ink-400">No orders yet.</p>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-slate-200">
+        <div className="overflow-hidden rounded-2xl border border-ink-200">
           <table className="w-full text-sm">
-            <thead className="bg-slate-50 text-left text-slate-500">
+            <thead className="bg-ink-50 text-left text-ink-500">
               <tr>
                 <th className="px-4 py-3">Order</th>
                 <th className="px-4 py-3">Customer</th>
@@ -579,18 +579,18 @@ export default function OrderManager() {
                 <tr
                   key={order.id}
                   onClick={() => setActiveOrder(order)}
-                  className="cursor-pointer border-t border-slate-100 hover:bg-slate-50"
+                  className="cursor-pointer border-t border-ink-100 hover:bg-ink-50"
                 >
-                  <td className="px-4 py-3 font-medium text-slate-800">
+                  <td className="px-4 py-3 font-medium text-ink-800">
                     {order.orderNumber}
                   </td>
-                  <td className="px-4 py-3 text-slate-500">
+                  <td className="px-4 py-3 text-ink-500">
                     {order.user.firstName} {order.user.lastName}
                   </td>
-                  <td className="px-4 py-3 text-slate-500">
+                  <td className="px-4 py-3 text-ink-500">
                     {new Date(order.createdAt).toLocaleDateString()}
                   </td>
-                  <td className="px-4 py-3 text-slate-500">
+                  <td className="px-4 py-3 text-ink-500">
                     {order.paymentMethod === "ONLINE" ? "Online" : "Pay Later"}
                   </td>
                   <td className="px-4 py-3">
@@ -600,7 +600,7 @@ export default function OrderManager() {
                       {ORDER_STATUS_LABELS[order.status]}
                     </span>
                   </td>
-                  <td className="px-4 py-3 font-medium text-slate-800">
+                  <td className="px-4 py-3 font-medium text-ink-800">
                     {formatPrice(order.total)}
                   </td>
                 </tr>

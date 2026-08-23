@@ -65,27 +65,27 @@ export default function CompleteAccountModal({ onClose }: CompleteAccountModalPr
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="complete-account-title"
-        className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"
+        className="w-full max-w-md rounded-2xl bg-surface p-6 shadow-xl"
       >
         <div className="flex items-start justify-between">
-          <h2 id="complete-account-title" className="text-lg font-semibold text-slate-800">
+          <h2 id="complete-account-title" className="text-lg font-semibold text-ink-800">
             Just a couple more details
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="text-slate-400 hover:text-slate-600"
+            className="text-ink-400 hover:text-ink-600"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-ink-500">
           We need this to keep you posted about your orders and deliveries.
         </p>
 
@@ -100,7 +100,7 @@ export default function CompleteAccountModal({ onClose }: CompleteAccountModalPr
             <div className="space-y-2">
               <Label htmlFor="complete-phone">Mobile Number</Label>
               <div className="relative">
-                <Phone className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
+                <Phone className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-400" />
                 <Input
                   id="complete-phone"
                   type="tel"
@@ -116,7 +116,7 @@ export default function CompleteAccountModal({ onClose }: CompleteAccountModalPr
           )}
 
           {needsTerms && (
-            <label className="flex items-start gap-2.5 text-sm text-slate-600">
+            <label className="flex items-start gap-2.5 text-sm text-ink-600">
               <Checkbox
                 checked={acceptedTerms}
                 onCheckedChange={(checked) => setAcceptedTerms(Boolean(checked))}
@@ -127,7 +127,7 @@ export default function CompleteAccountModal({ onClose }: CompleteAccountModalPr
                 <button
                   type="button"
                   onClick={() => setPolicyModalOpen(true)}
-                  className="font-semibold text-[#214B8F] underline underline-offset-2"
+                  className="font-semibold text-brand underline underline-offset-2"
                 >
                   Terms &amp; Conditions and Privacy Policy
                 </button>
@@ -138,7 +138,7 @@ export default function CompleteAccountModal({ onClose }: CompleteAccountModalPr
           <Button
             type="submit"
             disabled={submitting}
-            className="h-12 w-full rounded-xl bg-[#214B8F] text-base hover:bg-[#173A70]"
+            className="h-12 w-full rounded-xl bg-brand-solid text-base hover:bg-brand-solid-hover"
           >
             {submitting ? "Saving..." : "Continue"}
           </Button>

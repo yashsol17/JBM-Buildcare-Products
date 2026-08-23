@@ -110,11 +110,11 @@ export default function BatchQrGenerator() {
   };
 
   return (
-    <Card className="rounded-2xl border border-slate-200 p-6">
-      <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-700">
-        <QrCode className="h-5 w-5 text-[#214B8F]" /> Batch QR Generator
+    <Card className="rounded-2xl border border-ink-200 p-6">
+      <h2 className="flex items-center gap-2 text-lg font-semibold text-ink-700">
+        <QrCode className="h-5 w-5 text-brand" /> Batch QR Generator
       </h2>
-      <p className="mt-1 text-sm text-slate-500">
+      <p className="mt-1 text-sm text-ink-500">
         JBM Buildcare Products — generate a printable, scannable QR label for a
         batch. Anyone who scans it sees the batch number, manufacturing date,
         and expiry date.
@@ -129,7 +129,7 @@ export default function BatchQrGenerator() {
       {!batch ? (
         <div className="mt-4 max-w-sm space-y-3">
           <div>
-            <label className="text-xs font-medium text-slate-500">
+            <label className="text-xs font-medium text-ink-500">
               Batch number
             </label>
             <Input
@@ -142,7 +142,7 @@ export default function BatchQrGenerator() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-medium text-slate-500">
+              <label className="text-xs font-medium text-ink-500">
                 Manufacturing date
               </label>
               <Input
@@ -153,7 +153,7 @@ export default function BatchQrGenerator() {
               />
             </div>
             <div>
-              <label className="text-xs font-medium text-slate-500">
+              <label className="text-xs font-medium text-ink-500">
                 Expiry date
               </label>
               <Input
@@ -174,7 +174,7 @@ export default function BatchQrGenerator() {
                 type="button"
                 disabled={!canSubmit || submitting}
                 onClick={handleGenerate}
-                className="rounded-xl bg-[#214B8F] hover:bg-[#173A70]"
+                className="rounded-xl bg-brand-solid hover:bg-brand-solid-hover"
               >
                 {submitting ? "Generating..." : "Generate QR"}
               </Button>
@@ -188,12 +188,12 @@ export default function BatchQrGenerator() {
             <img
               src={previewUrl}
               alt={`QR label for batch ${batch.batchNumber}`}
-              className="w-56 rounded-lg border border-slate-200"
+              className="w-56 rounded-lg border border-ink-200"
             />
           )}
           <div className="space-y-3">
-            <div className="text-sm text-slate-600">
-              <p className="font-medium text-slate-800">
+            <div className="text-sm text-ink-600">
+              <p className="font-medium text-ink-800">
                 Batch {batch.batchNumber}
               </p>
               <p>

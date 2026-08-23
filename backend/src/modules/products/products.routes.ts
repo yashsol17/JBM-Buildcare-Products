@@ -23,6 +23,7 @@ import {
   exportInventory,
   importInventory,
   listStockHistory,
+  getVariantsByIds,
   setDatasheet,
   removeDatasheet,
 } from "./products.controller.js";
@@ -35,6 +36,10 @@ const router = Router();
 // briefly reuse a public-view response cached moments earlier on the same
 // device; 30s is a deliberately short window to keep that trade-off cheap.
 router.get("/", optionalAuthenticate, privateShortCache, listProducts);
+
+// Public: lets a guest cart held in localStorage be resolved to real
+// variants. Must also come before "/:slug".
+router.get("/variants", getVariantsByIds);
 
 // Must come before "/:slug" — otherwise Express matches "inventory" as a slug.
 router.get(

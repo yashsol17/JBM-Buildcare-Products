@@ -36,6 +36,10 @@ export const globalSearch = async (query: string, requester: PermissionSubject) 
       ? prisma.user.findMany({
           where: {
             role: "USER",
+            // A closed account must stop surfacing its name and email. The
+            // row is kept for order history, but a soft-deleted customer is
+            // not a person staff should be able to look up any more.
+            deletedAt: null,
             OR: [
               { firstName: { contains: query, mode: "insensitive" } },
               { lastName: { contains: query, mode: "insensitive" } },

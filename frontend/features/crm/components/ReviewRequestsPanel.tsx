@@ -45,11 +45,11 @@ export default function ReviewRequestsPanel() {
   };
 
   return (
-    <Card className="rounded-2xl border border-slate-200 p-6">
-      <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-700">
-        <MessageSquareHeart className="h-5 w-5 text-[#214B8F]" /> Review Requests
+    <Card className="rounded-2xl border border-ink-200 p-6">
+      <h2 className="flex items-center gap-2 text-lg font-semibold text-ink-700">
+        <MessageSquareHeart className="h-5 w-5 text-brand" /> Review Requests
       </h2>
-      <p className="mt-1 text-sm text-slate-500">
+      <p className="mt-1 text-sm text-ink-500">
         Orders delivered 7+ days ago that haven&apos;t received a feedback request yet.
       </p>
 
@@ -61,9 +61,9 @@ export default function ReviewRequestsPanel() {
 
       <div className="mt-4">
         {loading ? (
-          <p className="text-sm text-slate-400">Loading...</p>
+          <p className="text-sm text-ink-400">Loading...</p>
         ) : orders.length === 0 ? (
-          <p className="text-sm text-slate-400">Nothing due right now.</p>
+          <p className="text-sm text-ink-400">Nothing due right now.</p>
         ) : (
           <div className="space-y-3">
             {orders.map((order) => {
@@ -71,16 +71,16 @@ export default function ReviewRequestsPanel() {
               return (
                 <div
                   key={order.orderId}
-                  className="rounded-xl border border-slate-200 p-4 sm:flex sm:items-center sm:justify-between"
+                  className="rounded-xl border border-ink-200 p-4 sm:flex sm:items-center sm:justify-between"
                 >
                   <div>
-                    <p className="font-medium text-slate-800">
+                    <p className="font-medium text-ink-800">
                       {order.orderNumber}
-                      <span className="ml-2 text-xs font-normal text-slate-400">
+                      <span className="ml-2 text-xs font-normal text-ink-400">
                         {order.user.firstName} {order.user.lastName} · {order.user.email}
                       </span>
                     </p>
-                    <p className="mt-1 text-sm text-slate-500">
+                    <p className="mt-1 text-sm text-ink-500">
                       {formatPrice(order.total)} · delivered{" "}
                       {new Date(order.deliveredAt).toLocaleDateString()}
                     </p>
@@ -102,7 +102,7 @@ export default function ReviewRequestsPanel() {
                       size="sm"
                       disabled={isSent || sendingId === order.orderId}
                       onClick={() => handleSend(order.orderId)}
-                      className="rounded-lg bg-[#214B8F] hover:bg-[#173A70]"
+                      className="rounded-lg bg-brand-solid hover:bg-brand-solid-hover"
                     >
                       {sendingId === order.orderId
                         ? "Sending..."

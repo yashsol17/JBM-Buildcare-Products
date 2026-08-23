@@ -154,6 +154,8 @@ export const createProduct = async (
       name: data.name,
       slug,
       description: data.description,
+      descriptionHi: data.descriptionHi || undefined,
+      descriptionMr: data.descriptionMr || undefined,
       datasheetUrl: data.datasheetUrl || undefined,
       hsnCode: data.hsnCode || undefined,
       status: data.status as ProductStatus,
@@ -198,6 +200,10 @@ export const updateProduct = async (id: string, data: UpdateProductInput) => {
     data: {
       ...data,
       datasheetUrl: data.datasheetUrl === "" ? null : data.datasheetUrl,
+      // Blanking the box in the admin form should clear the translation, not
+      // leave the previous text stranded.
+      descriptionHi: data.descriptionHi === "" ? null : data.descriptionHi,
+      descriptionMr: data.descriptionMr === "" ? null : data.descriptionMr,
       hsnCode: data.hsnCode === "" ? null : data.hsnCode,
       status: data.status as ProductStatus | undefined,
       slug,
@@ -386,11 +392,43 @@ export const removeDatasheet = async (productId: string) => {
    IMAGES
 =========================================================== */
 
+/**
+ * Magic-byte signatures for the four raster formats the upload filter allows.
+ * The multer filter checks the Content-Type header, which the client sets and
+ * can therefore lie about — this checks what the bytes actually are, matching
+ * what the datasheet path already does for PDFs.
+ */
+const IMAGE_MAGIC: { name: string; bytes: number[] }[] = [
+  { name: "jpeg", bytes: [0xff, 0xd8, 0xff] },
+  { name: "png", bytes: [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a] },
+  { name: "gif", bytes: [0x47, 0x49, 0x46, 0x38] },
+];
+
+const looksLikeImage = (buffer: Buffer): boolean => {
+  if (IMAGE_MAGIC.some((sig) => sig.bytes.every((b, i) => buffer[i] === b))) {
+    return true;
+  }
+
+  // WEBP is a RIFF container: "RIFF" .... "WEBP"
+  return (
+    buffer.subarray(0, 4).toString("ascii") === "RIFF" &&
+    buffer.subarray(8, 12).toString("ascii") === "WEBP"
+  );
+};
+
 export const addImage = async (
   productId: string,
   file: Express.Multer.File
 ) => {
   await getProductOr404(productId);
+
+  if (!looksLikeImage(file.buffer)) {
+    throw new AppError(
+      "That file is not a valid JPEG, PNG, WEBP or GIF image",
+      400,
+      "INVALID_FILE_TYPE"
+    );
+  }
 
   const { url, publicId } = await uploadToCloudinary(
     file.buffer,
@@ -430,6 +468,27 @@ export const removeImage = async (productId: string, imageId: string) => {
 /* ===========================================================
    INVENTORY
 =========================================================== */
+
+/**
+ * Resolves specific variants for a guest's locally-stored cart. Public, and
+ * deliberately returns the same shape the cart API does so the frontend can
+ * render a guest cart with the identical components — and with live price and
+ * stock rather than whatever was cached in the browser.
+ */
+export const getVariantsByIds = async (ids: string[]) => {
+  return prisma.productVariant.findMany({
+    where: {
+      id: { in: ids },
+      isActive: true,
+      product: { deletedAt: null, status: "ACTIVE" },
+    },
+    include: {
+      product: {
+        include: { images: { where: { isPrimary: true }, take: 1 } },
+      },
+    },
+  });
+};
 
 export const listInventory = async () => {
   return prisma.productVariant.findMany({

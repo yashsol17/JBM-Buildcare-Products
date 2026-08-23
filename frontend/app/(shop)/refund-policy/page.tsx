@@ -5,14 +5,14 @@ export const metadata = {
 export default function RefundPolicyPage() {
   return (
     <main className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="text-2xl font-bold text-[#214B8F]">
+      <h1 className="text-2xl font-bold text-brand">
         Refund &amp; Cancellation Policy
       </h1>
-      <p className="mt-1 text-sm text-slate-400">Last updated: 7 August 2026</p>
+      <p className="mt-1 text-sm text-ink-400">Last updated: 7 August 2026</p>
 
-      <div className="mt-6 space-y-6 text-sm leading-relaxed text-slate-600">
+      <div className="mt-6 space-y-6 text-sm leading-relaxed text-ink-600">
         <section>
-          <h2 className="text-base font-semibold text-slate-800">1. Order Cancellation</h2>
+          <h2 className="text-base font-semibold text-ink-800">1. Order Cancellation</h2>
           <p className="mt-2">
             You may cancel an order yourself, free of charge, from your
             Orders page at any time while it is in{" "}
@@ -27,7 +27,7 @@ export default function RefundPolicyPage() {
         </section>
 
         <section>
-          <h2 className="text-base font-semibold text-slate-800">2. Refunds for Cancelled Orders</h2>
+          <h2 className="text-base font-semibold text-ink-800">2. Refunds for Cancelled Orders</h2>
           <p className="mt-2">
             If you paid online and cancel before dispatch, we will refund the
             full amount to your original payment method (as processed
@@ -41,7 +41,7 @@ export default function RefundPolicyPage() {
         </section>
 
         <section>
-          <h2 className="text-base font-semibold text-slate-800">3. Damaged, Defective, or Incorrect Items</h2>
+          <h2 className="text-base font-semibold text-ink-800">3. Damaged, Defective, or Incorrect Items</h2>
           <p className="mt-2">
             If an item arrives damaged, defective, or different from what you
             ordered, please contact us within 48 hours of delivery with your
@@ -52,7 +52,7 @@ export default function RefundPolicyPage() {
         </section>
 
         <section>
-          <h2 className="text-base font-semibold text-slate-800">4. Non-Returnable Items</h2>
+          <h2 className="text-base font-semibold text-ink-800">4. Non-Returnable Items</h2>
           <p className="mt-2">
             Because our products are industrial and construction chemicals
             (bonding agents, plasters, wall putty, adhesives, and similar
@@ -65,12 +65,12 @@ export default function RefundPolicyPage() {
         </section>
 
         <section>
-          <h2 className="text-base font-semibold text-slate-800">5. How to Request a Cancellation or Refund</h2>
+          <h2 className="text-base font-semibold text-ink-800">5. How to Request a Cancellation or Refund</h2>
           <p className="mt-2">
             For anything not covered by the self-service cancellation option,
             contact us at{" "}
-            <span className="font-medium text-slate-700">[Support Email Address]</span>{" "}
-            or <span className="font-medium text-slate-700">[Support Phone Number]</span>{" "}
+            <span className="font-medium text-ink-700">[Support Email Address]</span>{" "}
+            or <span className="font-medium text-ink-700">[Support Phone Number]</span>{" "}
             with your order number, and we will respond promptly.
           </p>
         </section>

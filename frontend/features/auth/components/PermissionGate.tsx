@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Lock } from "lucide-react";
 
 import { Card } from "@/components/ui/card";
+import { useT } from "@/features/i18n/context/LanguageContext";
 import { useAuth } from "../context/AuthContext";
 import { userCan } from "../hooks/useCan";
 import { Permission } from "../types/auth.types";
@@ -24,10 +25,11 @@ export default function PermissionGate({
   dashboardHref,
   children,
 }: PermissionGateProps) {
+  const t = useT();
   const { user, loading } = useAuth();
 
   if (loading) {
-    return <p className="py-10 text-center text-slate-400">Loading...</p>;
+    return <p className="py-10 text-center text-ink-400">{t("common.loading")}</p>;
   }
 
   if (!userCan(user, permission)) {
@@ -35,16 +37,15 @@ export default function PermissionGate({
       <Card className="flex items-start gap-3 rounded-2xl border border-orange-200 bg-orange-50 p-5">
         <Lock className="mt-0.5 h-5 w-5 shrink-0 text-orange-600" />
         <div>
-          <p className="font-medium text-orange-800">You don&apos;t have access</p>
+          <p className="font-medium text-orange-800">{t("staff.noAccess")}</p>
           <p className="text-sm text-orange-700">
-            An Admin needs to grant you this permission before you can use this
-            section.
+            {t("staff.noAccessHint")}
           </p>
           <Link
             href={dashboardHref}
-            className="mt-2 inline-block text-sm font-semibold text-[#214B8F] hover:underline"
+            className="mt-2 inline-block text-sm font-semibold text-brand hover:underline"
           >
-            Back to Dashboard
+            {t("staff.backToDashboard")}
           </Link>
         </div>
       </Card>

@@ -8,7 +8,7 @@ export default function OrderListSkeleton({ count = 4 }: { count?: number }) {
       {Array.from({ length: count }).map((_, i) => (
         <Card
           key={i}
-          className="flex flex-col gap-3 rounded-2xl border border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between"
+          className="flex flex-col gap-3 rounded-2xl border border-ink-200 p-4 sm:flex-row sm:items-center sm:justify-between"
         >
           <div className="flex-1 space-y-2">
             <Skeleton className="h-4 w-32" />

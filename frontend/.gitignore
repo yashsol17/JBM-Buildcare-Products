@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# The production templates carry no secrets — only placeholders — and are the
+# reference for what has to be set at deploy time. Keep them tracked.
+!.env.production.example

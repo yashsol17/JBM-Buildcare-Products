@@ -23,11 +23,11 @@ export default function RecentReviewsPanel() {
   }, []);
 
   return (
-    <Card className="rounded-2xl border border-slate-200 p-6">
-      <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-700">
-        <MessageSquareHeart className="h-5 w-5 text-[#214B8F]" /> Recent Reviews
+    <Card className="rounded-2xl border border-ink-200 p-6">
+      <h2 className="flex items-center gap-2 text-lg font-semibold text-ink-700">
+        <MessageSquareHeart className="h-5 w-5 text-brand" /> Recent Reviews
       </h2>
-      <p className="mt-1 text-sm text-slate-500">
+      <p className="mt-1 text-sm text-ink-500">
         Customer feedback site-wide, most recent first.
       </p>
 
@@ -39,18 +39,18 @@ export default function RecentReviewsPanel() {
 
       <div className="mt-4">
         {loading ? (
-          <p className="text-sm text-slate-400">Loading...</p>
+          <p className="text-sm text-ink-400">Loading...</p>
         ) : reviews.length === 0 ? (
-          <p className="text-sm text-slate-400">No reviews submitted yet.</p>
+          <p className="text-sm text-ink-400">No reviews submitted yet.</p>
         ) : (
           <div className="space-y-3">
             {reviews.map((r) => (
-              <div key={r.id} className="rounded-xl border border-slate-200 p-4">
+              <div key={r.id} className="rounded-xl border border-ink-200 p-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="font-medium text-slate-800">
+                    <p className="font-medium text-ink-800">
                       {r.user.firstName} {r.user.lastName}
-                      <span className="ml-2 text-xs font-normal text-slate-400">
+                      <span className="ml-2 text-xs font-normal text-ink-400">
                         {r.user.email}
                       </span>
                     </p>
@@ -59,19 +59,19 @@ export default function RecentReviewsPanel() {
                         <Star
                           key={i}
                           className={`h-4 w-4 ${
-                            i < r.rating ? "fill-amber-400 text-amber-400" : "text-slate-200"
+                            i < r.rating ? "fill-amber-400 text-amber-400" : "text-ink-200"
                           }`}
                         />
                       ))}
                     </div>
                   </div>
-                  <div className="text-right text-xs text-slate-400">
+                  <div className="text-right text-xs text-ink-400">
                     <p>{r.order.orderNumber}</p>
                     <p>{new Date(r.createdAt).toLocaleDateString()}</p>
                   </div>
                 </div>
                 {r.comment && (
-                  <p className="mt-2 text-sm text-slate-600">{r.comment}</p>
+                  <p className="mt-2 text-sm text-ink-600">{r.comment}</p>
                 )}
               </div>
             ))}

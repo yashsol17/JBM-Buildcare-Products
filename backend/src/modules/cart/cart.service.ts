@@ -39,10 +39,21 @@ export const getCart = async (userId: string) => {
 export const addItem = async (userId: string, data: AddCartItemInput) => {
   const variant = await prisma.productVariant.findUnique({
     where: { id: data.variantId },
+    include: { product: { select: { name: true, enquiryOnly: true } } },
   });
 
   if (!variant || !variant.isActive) {
     throw new AppError("Product size not found", 404, "VARIANT_NOT_FOUND");
+  }
+
+  // Caught here as well as at checkout so the customer is told immediately,
+  // rather than filling a cart that will be rejected at the last step.
+  if (variant.product.enquiryOnly) {
+    throw new AppError(
+      `"${variant.product.name}" is sold on request — please ask for a quote`,
+      409,
+      "ENQUIRY_ONLY"
+    );
   }
 
   const cart = await getOrCreateCart(userId);

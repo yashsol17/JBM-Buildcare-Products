@@ -22,7 +22,7 @@ const REASON_LABELS: Record<StockChangeReason, string> = {
 const REASON_STYLES: Record<StockChangeReason, string> = {
   MANUAL_EDIT: "bg-blue-100 text-blue-700",
   CSV_IMPORT: "bg-purple-100 text-purple-700",
-  VARIANT_CREATED: "bg-slate-100 text-slate-600",
+  VARIANT_CREATED: "bg-ink-100 text-ink-600",
   ORDER_PLACED: "bg-orange-100 text-orange-700",
   ORDER_CANCELLED: "bg-green-100 text-green-700",
 };
@@ -44,11 +44,11 @@ export default function StockHistory() {
   }, []);
 
   return (
-    <Card className="rounded-2xl border border-slate-200 p-6">
-      <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-700">
-        <History className="h-5 w-5 text-[#214B8F]" /> Stock History
+    <Card className="rounded-2xl border border-ink-200 p-6">
+      <h2 className="flex items-center gap-2 text-lg font-semibold text-ink-700">
+        <History className="h-5 w-5 text-brand" /> Stock History
       </h2>
-      <p className="mt-1 text-sm text-slate-500">
+      <p className="mt-1 text-sm text-ink-500">
         Every stock change, most recent first.
       </p>
 
@@ -60,13 +60,13 @@ export default function StockHistory() {
 
       <div className="mt-4">
         {loading ? (
-          <p className="text-sm text-slate-400">Loading...</p>
+          <p className="text-sm text-ink-400">Loading...</p>
         ) : movements.length === 0 ? (
-          <p className="text-sm text-slate-400">No stock changes recorded yet.</p>
+          <p className="text-sm text-ink-400">No stock changes recorded yet.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] text-sm">
-              <thead className="bg-slate-50 text-left text-slate-500">
+              <thead className="bg-ink-50 text-left text-ink-500">
                 <tr>
                   <th className="px-4 py-2">When</th>
                   <th className="px-4 py-2">Product</th>
@@ -77,20 +77,20 @@ export default function StockHistory() {
               </thead>
               <tbody>
                 {movements.map((m) => (
-                  <tr key={m.id} className="border-t border-slate-100">
-                    <td className="whitespace-nowrap px-4 py-2 text-slate-500">
+                  <tr key={m.id} className="border-t border-ink-100">
+                    <td className="whitespace-nowrap px-4 py-2 text-ink-500">
                       {new Date(m.createdAt).toLocaleString()}
                     </td>
                     <td className="px-4 py-2">
-                      <p className="font-medium text-slate-800">{m.productName}</p>
-                      <p className="text-xs text-slate-500">
+                      <p className="font-medium text-ink-800">{m.productName}</p>
+                      <p className="text-xs text-ink-500">
                         {m.variantLabel} · {m.sku}
                       </p>
                       {(m.batchNumber ||
                         m.manufacturingDate ||
                         m.expiryDate ||
                         m.managerName) && (
-                        <p className="mt-0.5 text-xs text-slate-400">
+                        <p className="mt-0.5 text-xs text-ink-400">
                           {[
                             m.batchNumber && `Batch: ${m.batchNumber}`,
                             m.manufacturingDate &&
@@ -111,7 +111,7 @@ export default function StockHistory() {
                         {m.change > 0 ? "+" : ""}
                         {m.change}
                       </span>
-                      <span className="ml-1 text-xs text-slate-400">
+                      <span className="ml-1 text-xs text-ink-400">
                         ({m.previousStock} → {m.newStock})
                       </span>
                     </td>
@@ -122,10 +122,10 @@ export default function StockHistory() {
                         {REASON_LABELS[m.reason]}
                       </span>
                       {m.note && (
-                        <span className="ml-1 text-xs text-slate-400">{m.note}</span>
+                        <span className="ml-1 text-xs text-ink-400">{m.note}</span>
                       )}
                     </td>
-                    <td className="whitespace-nowrap px-4 py-2 text-slate-600">
+                    <td className="whitespace-nowrap px-4 py-2 text-ink-600">
                       {m.userName}
                     </td>
                   </tr>

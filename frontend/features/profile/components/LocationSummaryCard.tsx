@@ -25,9 +25,9 @@ export default function LocationSummaryCard() {
   }, []);
 
   return (
-    <Card className="rounded-2xl border border-slate-200 p-6">
-      <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-700">
-        <MapPin className="h-5 w-5 text-[#214B8F]" /> Location
+    <Card className="rounded-2xl border border-ink-200 p-6">
+      <h2 className="flex items-center gap-2 text-lg font-semibold text-ink-700">
+        <MapPin className="h-5 w-5 text-brand" /> Location
       </h2>
 
       {error && (
@@ -38,31 +38,31 @@ export default function LocationSummaryCard() {
 
       <div className="mt-4">
         {address === undefined ? (
-          <p className="text-sm text-slate-400">Loading...</p>
+          <p className="text-sm text-ink-400">Loading...</p>
         ) : address === null ? (
           <div>
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-ink-500">
               You haven&apos;t saved a delivery address yet.
             </p>
             <Link
               href="/addresses"
-              className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[#214B8F] hover:underline"
+              className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline"
             >
               <Plus className="h-4 w-4" /> Add an address
             </Link>
           </div>
         ) : (
           <div>
-            <p className="font-medium text-slate-800">{address.fullName}</p>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="font-medium text-ink-800">{address.fullName}</p>
+            <p className="mt-1 text-sm text-ink-500">
               {address.line1}
               {address.line2 ? `, ${address.line2}` : ""}, {address.city},{" "}
               {address.state} {address.postalCode}
             </p>
-            <p className="text-sm text-slate-500">{address.phone}</p>
+            <p className="text-sm text-ink-500">{address.phone}</p>
             <Link
               href="/addresses"
-              className="mt-3 inline-block text-sm font-semibold text-[#214B8F] hover:underline"
+              className="mt-3 inline-block text-sm font-semibold text-brand hover:underline"
             >
               Manage addresses
             </Link>

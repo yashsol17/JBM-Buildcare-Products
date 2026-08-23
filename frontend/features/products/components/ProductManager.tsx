@@ -19,9 +19,9 @@ import ImageManager from "./ImageManager";
 import DatasheetManager from "./DatasheetManager";
 
 const STATUS_STYLES: Record<string, string> = {
-  DRAFT: "bg-slate-100 text-slate-600",
+  DRAFT: "bg-ink-100 text-ink-600",
   ACTIVE: "bg-green-100 text-green-700",
-  ARCHIVED: "bg-slate-100 text-slate-400",
+  ARCHIVED: "bg-ink-100 text-ink-400",
 };
 
 type View = "list" | "create" | "edit";
@@ -67,8 +67,8 @@ export default function ProductManager() {
 
   if (categories.length === 0 && !loading) {
     return (
-      <Card className="rounded-2xl border border-slate-200 p-8 text-center">
-        <p className="text-slate-500">
+      <Card className="rounded-2xl border border-ink-200 p-8 text-center">
+        <p className="text-ink-500">
           No categories exist yet. An Admin needs to create at least one
           category under <span className="font-semibold">/admin/categories</span>{" "}
           before products can be added.
@@ -79,8 +79,8 @@ export default function ProductManager() {
 
   if (view === "create") {
     return (
-      <Card className="rounded-2xl border border-slate-200 p-6">
-        <h2 className="mb-4 text-xl font-bold text-[#214B8F]">New Product</h2>
+      <Card className="rounded-2xl border border-ink-200 p-6">
+        <h2 className="mb-4 text-xl font-bold text-brand">New Product</h2>
         <ProductForm
           mode="create"
           categories={categories}
@@ -98,8 +98,8 @@ export default function ProductManager() {
   if (view === "edit" && activeProduct) {
     return (
       <div className="space-y-6">
-        <Card className="rounded-2xl border border-slate-200 p-6">
-          <h2 className="mb-4 text-xl font-bold text-[#214B8F]">
+        <Card className="rounded-2xl border border-ink-200 p-6">
+          <h2 className="mb-4 text-xl font-bold text-brand">
             Edit Product
           </h2>
           <ProductForm
@@ -117,8 +117,8 @@ export default function ProductManager() {
           />
         </Card>
 
-        <Card className="rounded-2xl border border-slate-200 p-6">
-          <h2 className="mb-4 text-lg font-semibold text-slate-700">
+        <Card className="rounded-2xl border border-ink-200 p-6">
+          <h2 className="mb-4 text-lg font-semibold text-ink-700">
             Variants
           </h2>
           <VariantManager
@@ -130,8 +130,8 @@ export default function ProductManager() {
           />
         </Card>
 
-        <Card className="rounded-2xl border border-slate-200 p-6">
-          <h2 className="mb-4 text-lg font-semibold text-slate-700">
+        <Card className="rounded-2xl border border-ink-200 p-6">
+          <h2 className="mb-4 text-lg font-semibold text-ink-700">
             Technical Data Sheet
           </h2>
           <DatasheetManager
@@ -144,8 +144,8 @@ export default function ProductManager() {
           />
         </Card>
 
-        <Card className="rounded-2xl border border-slate-200 p-6">
-          <h2 className="mb-4 text-lg font-semibold text-slate-700">Images</h2>
+        <Card className="rounded-2xl border border-ink-200 p-6">
+          <h2 className="mb-4 text-lg font-semibold text-ink-700">Images</h2>
           <ImageManager
             productId={activeProduct.id}
             images={activeProduct.images}
@@ -165,10 +165,10 @@ export default function ProductManager() {
   return (
     <div>
       <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-[#214B8F]">Products</h1>
+        <h1 className="text-2xl font-bold text-brand">Products</h1>
         <Button
           onClick={() => setView("create")}
-          className="rounded-xl bg-[#214B8F] hover:bg-[#173A70]"
+          className="rounded-xl bg-brand-solid hover:bg-brand-solid-hover"
         >
           <Plus className="mr-2 h-4 w-4" /> New Product
         </Button>
@@ -181,13 +181,13 @@ export default function ProductManager() {
       )}
 
       {loading ? (
-        <p className="text-slate-400">Loading...</p>
+        <p className="text-ink-400">Loading...</p>
       ) : products.length === 0 ? (
-        <p className="text-slate-400">No products yet.</p>
+        <p className="text-ink-400">No products yet.</p>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-slate-200">
+        <div className="overflow-hidden rounded-2xl border border-ink-200">
           <table className="w-full text-sm">
-            <thead className="bg-slate-50 text-left text-slate-500">
+            <thead className="bg-ink-50 text-left text-ink-500">
               <tr>
                 <th className="px-4 py-3">Name</th>
                 <th className="px-4 py-3">Category</th>
@@ -198,11 +198,11 @@ export default function ProductManager() {
             </thead>
             <tbody>
               {products.map((product) => (
-                <tr key={product.id} className="border-t border-slate-100">
-                  <td className="px-4 py-3 font-medium text-slate-800">
+                <tr key={product.id} className="border-t border-ink-100">
+                  <td className="px-4 py-3 font-medium text-ink-800">
                     {product.name}
                   </td>
-                  <td className="px-4 py-3 text-slate-500">
+                  <td className="px-4 py-3 text-ink-500">
                     {product.category.name}
                   </td>
                   <td className="px-4 py-3">
@@ -212,7 +212,7 @@ export default function ProductManager() {
                       {product.status}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-slate-500">
+                  <td className="px-4 py-3 text-ink-500">
                     {product.variants.length === 0
                       ? "—"
                       : `${product.variants.length} size(s) from ${formatPrice(
@@ -226,13 +226,13 @@ export default function ProductManager() {
                           setActiveProduct(product);
                           setView("edit");
                         }}
-                        className="text-slate-400 hover:text-[#214B8F]"
+                        className="text-ink-400 hover:text-brand"
                       >
                         <Pencil className="h-4 w-4" />
                       </button>
                       <button
                         onClick={() => handleDelete(product)}
-                        className="text-slate-400 hover:text-destructive"
+                        className="text-ink-400 hover:text-destructive"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>

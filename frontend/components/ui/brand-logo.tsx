@@ -55,14 +55,14 @@ export default function BrandLogo({
       {!markOnly && (
         <>
           {withDivider && (
-            <span aria-hidden className="h-8 w-px shrink-0 bg-slate-200" />
+            <span aria-hidden className="h-8 w-px shrink-0 bg-ink-200" />
           )}
           <span className="flex flex-col leading-tight">
-            <span className={`font-bold text-[#214B8F] ${TEXT_CLASSES[size]}`}>
+            <span className={`font-bold text-brand ${TEXT_CLASSES[size]}`}>
               JBM Buildcare Products
             </span>
             {tagline && (
-              <span className="mt-0.5 text-[11px] font-medium uppercase tracking-wider text-slate-500">
+              <span className="mt-0.5 text-[11px] font-medium uppercase tracking-wider text-ink-500">
                 {tagline}
               </span>
             )}

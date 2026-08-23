@@ -9,34 +9,37 @@ import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import BrandLogo from "@/components/ui/brand-logo";
 import { api, ApiError } from "@/lib/api";
+import { useT } from "@/features/i18n/context/LanguageContext";
 import { useAuth } from "../context/AuthContext";
-import { ROLE_REDIRECT } from "../constants/auth.constantss";
+import { resolveNext } from "../utils/nextParam";
 import { MessageResponse, UserResponse } from "../types/auth.types";
 import OTPSection from "./OTPSection";
 
 export default function VerifyEmailCard() {
+  const t = useT();
   const router = useRouter();
   const searchParams = useSearchParams();
   const { setUser } = useAuth();
 
   const email = searchParams.get("email") ?? "";
+  const next = searchParams.get("next");
 
   const [error, setError] = useState<string | undefined>();
   const [verifying, setVerifying] = useState(false);
 
   if (!email) {
     return (
-      <Card className="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-10 shadow-xl">
-        <h1 className="text-2xl font-bold text-[#214B8F]">
-          Missing email address
+      <Card className="w-full max-w-lg rounded-3xl border border-ink-200 bg-surface p-10 shadow-xl">
+        <h1 className="text-2xl font-bold text-brand">
+          {t("auth.missingEmail")}
         </h1>
-        <p className="mt-3 text-slate-500">
+        <p className="mt-3 text-ink-500">
           Please{" "}
-          <a href="/register" className="font-semibold text-[#214B8F]">
+          <a href="/register" className="font-semibold text-brand">
             register
           </a>{" "}
           or{" "}
-          <a href="/login" className="font-semibold text-[#214B8F]">
+          <a href="/login" className="font-semibold text-brand">
             sign in
           </a>{" "}
           again.
@@ -56,9 +59,9 @@ export default function VerifyEmailCard() {
       });
 
       setUser(res.data.user);
-      router.push(ROLE_REDIRECT[res.data.user.role]);
+      router.push(resolveNext(next, res.data.user.role));
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Verification failed");
+      setError(err instanceof ApiError ? err.message : t("auth.verifyFailed"));
     } finally {
       setVerifying(false);
     }
@@ -69,29 +72,29 @@ export default function VerifyEmailCard() {
       await api.post<MessageResponse>("/auth/resend-otp", { email });
     } catch (err) {
       setError(
-        err instanceof ApiError ? err.message : "Could not resend code"
+        err instanceof ApiError ? err.message : t("auth.resendFailed")
       );
     }
   };
 
   return (
-    <Card className="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-10 shadow-xl">
+    <Card className="w-full max-w-lg rounded-3xl border border-ink-200 bg-surface p-10 shadow-xl">
       <Link href="/" className="mb-6 inline-flex lg:hidden">
         <BrandLogo size="sm" priority />
       </Link>
 
       <div className="flex items-center gap-3">
-        <div className="rounded-full bg-[#eff4fb] p-3">
-          <MailCheck className="h-6 w-6 text-[#214B8F]" />
+        <div className="rounded-full bg-brand-subtle p-3">
+          <MailCheck className="h-6 w-6 text-brand" />
         </div>
         <div>
-          <h1 className="text-2xl font-bold text-[#214B8F]">Verify your email</h1>
+          <h1 className="text-2xl font-bold text-brand">{t("auth.verifyEmail")}</h1>
         </div>
       </div>
 
-      <p className="mt-4 text-slate-500">
-        We sent a 6-digit code to <span className="font-semibold">{email}</span>.
-        Enter it below to verify your account.
+      <p className="mt-4 text-ink-500">
+        {t("auth.otpSentTo")} <span className="font-semibold">{email}</span>.{" "}
+        {t("auth.otpEnterBelow")}
       </p>
 
       <div className="mt-8">

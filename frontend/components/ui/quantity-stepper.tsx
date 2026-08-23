@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { Minus, Plus } from "lucide-react";
 
+import { useT } from "@/features/i18n/context/LanguageContext";
+
 interface QuantityStepperProps {
   value: number;
   min?: number;
@@ -18,6 +20,7 @@ export default function QuantityStepper({
   disabled = false,
   onChange,
 }: QuantityStepperProps) {
+  const t = useT();
   const [text, setText] = useState(String(value));
 
   useEffect(() => {
@@ -37,15 +40,15 @@ export default function QuantityStepper({
   };
 
   const buttonClass =
-    "flex h-10 w-10 shrink-0 items-center justify-center text-slate-600 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40";
+    "flex h-10 w-10 shrink-0 items-center justify-center text-ink-600 transition-colors hover:bg-ink-100 disabled:cursor-not-allowed disabled:opacity-40";
 
   return (
-    <div className="inline-flex items-center overflow-hidden rounded-xl border border-slate-200">
+    <div className="inline-flex items-center overflow-hidden rounded-xl border border-ink-200">
       <button
         type="button"
         disabled={disabled || value <= min}
         onClick={() => onChange(clamp(value - 1))}
-        aria-label="Decrease quantity"
+        aria-label={t("common.decreaseQty")}
         className={buttonClass}
       >
         <Minus className="h-4 w-4" />
@@ -56,7 +59,7 @@ export default function QuantityStepper({
         inputMode="numeric"
         value={text}
         disabled={disabled}
-        aria-label="Quantity"
+        aria-label={t("common.quantity")}
         onChange={(e) => setText(e.target.value.replace(/\D/g, ""))}
         onBlur={(e) => commit(e.target.value)}
         onKeyDown={(e) => {
@@ -65,14 +68,14 @@ export default function QuantityStepper({
             e.currentTarget.blur();
           }
         }}
-        className="h-10 w-12 border-x border-slate-200 text-center text-base font-medium text-slate-800 outline-none focus:bg-slate-50 disabled:opacity-50"
+        className="h-10 w-12 border-x border-ink-200 text-center text-base font-medium text-ink-800 outline-none focus:bg-ink-50 disabled:opacity-50"
       />
 
       <button
         type="button"
         disabled={disabled || value >= max}
         onClick={() => onChange(clamp(value + 1))}
-        aria-label="Increase quantity"
+        aria-label={t("common.increaseQty")}
         className={buttonClass}
       >
         <Plus className="h-4 w-4" />

@@ -120,13 +120,13 @@ export default function TasksWorkspace({ isAdmin }: TasksWorkspaceProps) {
   };
 
   return (
-    <Card className="rounded-2xl border border-slate-200 p-6">
+    <Card className="rounded-2xl border border-ink-200 p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-slate-700">
+          <h2 className="text-lg font-semibold text-ink-700">
             {isAdmin ? "All Tasks" : "My Tasks"}
           </h2>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-ink-500">
             {isAdmin
               ? "Follow-ups and to-dos across every Sales Manager."
               : "Your follow-ups and to-dos for today and beyond."}
@@ -135,7 +135,7 @@ export default function TasksWorkspace({ isAdmin }: TasksWorkspaceProps) {
         <Button
           type="button"
           onClick={() => setShowAddForm((v) => !v)}
-          className="rounded-xl bg-[#214B8F] hover:bg-[#173A70]"
+          className="rounded-xl bg-brand-solid hover:bg-brand-solid-hover"
         >
           <Plus className="mr-1.5 h-4 w-4" /> Add Task
         </Button>
@@ -157,18 +157,18 @@ export default function TasksWorkspace({ isAdmin }: TasksWorkspaceProps) {
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
-          className="rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700"
+          className="rounded-lg border border-ink-200 px-3 py-2 text-sm text-ink-700"
         >
           <option value="PENDING">Pending</option>
           <option value="DONE">Done</option>
           <option value="ALL">All</option>
         </select>
-        <label className="flex items-center gap-1.5 text-sm text-slate-600">
+        <label className="flex items-center gap-1.5 text-sm text-ink-600">
           <input
             type="checkbox"
             checked={overdueOnly}
             onChange={(e) => setOverdueOnly(e.target.checked)}
-            className="h-4 w-4 rounded border-slate-300"
+            className="h-4 w-4 rounded border-ink-300"
           />
           Overdue only
         </label>
@@ -182,9 +182,9 @@ export default function TasksWorkspace({ isAdmin }: TasksWorkspaceProps) {
 
       <div className="mt-4 space-y-2">
         {loading ? (
-          <p className="text-sm text-slate-400">Loading...</p>
+          <p className="text-sm text-ink-400">Loading...</p>
         ) : tasks.length === 0 ? (
-          <p className="text-sm text-slate-400">No tasks match this filter.</p>
+          <p className="text-sm text-ink-400">No tasks match this filter.</p>
         ) : (
           tasks.map((task) => {
             const bucket = bucketOf(task);
@@ -200,28 +200,28 @@ export default function TasksWorkspace({ isAdmin }: TasksWorkspaceProps) {
                   className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
                     task.status === "DONE"
                       ? "border-green-500 bg-green-500 text-white"
-                      : "border-slate-300 hover:border-[#214B8F]"
+                      : "border-ink-300 hover:border-brand"
                   }`}
                 >
                   {task.status === "DONE" && <Check className="h-3.5 w-3.5" />}
                 </button>
                 <div className="min-w-0 flex-1">
                   <p
-                    className={`text-sm font-medium text-slate-800 ${
-                      task.status === "DONE" ? "line-through text-slate-400" : ""
+                    className={`text-sm font-medium text-ink-800 ${
+                      task.status === "DONE" ? "line-through text-ink-400" : ""
                     }`}
                   >
                     {task.title}
                     {task.recurrenceDays && (
-                      <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-normal text-slate-500">
+                      <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-ink-100 px-2 py-0.5 text-xs font-normal text-ink-500">
                         <Repeat className="h-3 w-3" /> every {task.recurrenceDays}d
                       </span>
                     )}
                   </p>
                   {task.description && (
-                    <p className="mt-0.5 text-xs text-slate-500">{task.description}</p>
+                    <p className="mt-0.5 text-xs text-ink-500">{task.description}</p>
                   )}
-                  <p className="mt-1 text-xs text-slate-400">
+                  <p className="mt-1 text-xs text-ink-400">
                     Due {new Date(task.dueDate).toLocaleDateString()}
                     {task.lead && ` · Lead: ${task.lead.name}`}
                     {task.customer && ` · Customer: ${task.customer.firstName} ${task.customer.lastName}`}
@@ -232,7 +232,7 @@ export default function TasksWorkspace({ isAdmin }: TasksWorkspaceProps) {
                   type="button"
                   onClick={() => handleDelete(task)}
                   aria-label="Delete task"
-                  className="shrink-0 text-slate-300 hover:text-destructive"
+                  className="shrink-0 text-ink-300 hover:text-destructive"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -295,7 +295,7 @@ function AddTaskForm({
   };
 
   return (
-    <Card className="mt-4 rounded-xl border border-slate-200 bg-slate-50/50 p-5">
+    <Card className="mt-4 rounded-xl border border-ink-200 bg-ink-50/50 p-5">
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
           <p className="rounded-lg bg-destructive/10 px-4 py-2 text-sm text-destructive">
@@ -342,7 +342,7 @@ function AddTaskForm({
               id="task-assignee"
               value={assignedToId}
               onChange={(e) => setAssignedToId(e.target.value)}
-              className="h-10 w-full rounded-xl border border-slate-200 px-3 text-sm"
+              className="h-10 w-full rounded-xl border border-ink-200 px-3 text-sm"
             >
               <option value="">Myself</option>
               {staff.map((s) => (
@@ -354,7 +354,7 @@ function AddTaskForm({
           </div>
         )}
         <div className="flex gap-3">
-          <Button type="submit" disabled={submitting} className="rounded-xl bg-[#214B8F] hover:bg-[#173A70]">
+          <Button type="submit" disabled={submitting} className="rounded-xl bg-brand-solid hover:bg-brand-solid-hover">
             {submitting ? "Adding..." : "Add Task"}
           </Button>
           <Button type="button" variant="outline" onClick={onCancel} className="rounded-xl">

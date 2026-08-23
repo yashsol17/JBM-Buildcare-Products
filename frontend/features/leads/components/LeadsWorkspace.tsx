@@ -49,7 +49,7 @@ const STATUS_STYLES: Record<LeadStatus, string> = {
   CONTACTED: "bg-amber-100 text-amber-700",
   QUALIFIED: "bg-purple-100 text-purple-700",
   CONVERTED: "bg-green-100 text-green-700",
-  LOST: "bg-slate-100 text-slate-500",
+  LOST: "bg-ink-100 text-ink-500",
 };
 
 const STATUS_FILTERS: (LeadStatus | "ALL")[] = [
@@ -165,11 +165,11 @@ export default function LeadsWorkspace() {
   };
 
   return (
-    <Card className="rounded-2xl border border-slate-200 p-6">
+    <Card className="rounded-2xl border border-ink-200 p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-slate-700">Leads</h2>
-          <p className="mt-1 text-sm text-slate-500">
+          <h2 className="text-lg font-semibold text-ink-700">Leads</h2>
+          <p className="mt-1 text-sm text-ink-500">
             {total} lead{total === 1 ? "" : "s"} · pre-purchase inquiries, not yet a customer.
           </p>
         </div>
@@ -194,7 +194,7 @@ export default function LeadsWorkspace() {
           <Button
             type="button"
             onClick={() => setShowAddForm((v) => !v)}
-            className="rounded-xl bg-[#214B8F] hover:bg-[#173A70]"
+            className="rounded-xl bg-brand-solid hover:bg-brand-solid-hover"
           >
             <Plus className="mr-1.5 h-4 w-4" /> Add Lead
           </Button>
@@ -202,7 +202,7 @@ export default function LeadsWorkspace() {
       </div>
 
       {importResult && (
-        <p className="mt-3 rounded-lg bg-slate-50 px-4 py-2 text-sm text-slate-600">
+        <p className="mt-3 rounded-lg bg-ink-50 px-4 py-2 text-sm text-ink-600">
           {importResult}
         </p>
       )}
@@ -235,7 +235,7 @@ export default function LeadsWorkspace() {
 
       <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -246,7 +246,7 @@ export default function LeadsWorkspace() {
         <select
           value={status}
           onChange={(e) => setStatus(e.target.value as LeadStatus | "ALL")}
-          className="rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700"
+          className="rounded-lg border border-ink-200 px-3 py-2 text-sm text-ink-700"
         >
           {STATUS_FILTERS.map((s) => (
             <option key={s} value={s}>
@@ -254,12 +254,12 @@ export default function LeadsWorkspace() {
             </option>
           ))}
         </select>
-        <label className="flex items-center gap-1.5 whitespace-nowrap text-sm text-slate-600">
+        <label className="flex items-center gap-1.5 whitespace-nowrap text-sm text-ink-600">
           <input
             type="checkbox"
             checked={mineOnly}
             onChange={(e) => setMineOnly(e.target.checked)}
-            className="h-4 w-4 rounded border-slate-300"
+            className="h-4 w-4 rounded border-ink-300"
           />
           My leads only
         </label>
@@ -273,13 +273,13 @@ export default function LeadsWorkspace() {
 
       <div className="mt-4">
         {loading ? (
-          <p className="text-sm text-slate-400">Loading...</p>
+          <p className="text-sm text-ink-400">Loading...</p>
         ) : leads.length === 0 ? (
-          <p className="text-sm text-slate-400">No leads match this filter.</p>
+          <p className="text-sm text-ink-400">No leads match this filter.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[820px] text-sm">
-              <thead className="bg-slate-50 text-left text-slate-500">
+              <thead className="bg-ink-50 text-left text-ink-500">
                 <tr>
                   <th className="px-4 py-2">Lead</th>
                   <th className="px-4 py-2">Source</th>
@@ -294,22 +294,22 @@ export default function LeadsWorkspace() {
                   <Fragment key={lead.id}>
                     <tr
                       onClick={() => toggleExpand(lead.id)}
-                      className="cursor-pointer border-t border-slate-100 hover:bg-slate-50"
+                      className="cursor-pointer border-t border-ink-100 hover:bg-ink-50"
                     >
                       <td className="px-4 py-2">
-                        <p className="font-medium text-slate-800">
+                        <p className="font-medium text-ink-800">
                           {lead.name}
                           {lead.companyName && (
-                            <span className="ml-1.5 text-xs font-normal text-slate-400">
+                            <span className="ml-1.5 text-xs font-normal text-ink-400">
                               · {lead.companyName}
                             </span>
                           )}
                         </p>
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-ink-500">
                           {[lead.phone, lead.email].filter(Boolean).join(" · ") || "—"}
                         </p>
                       </td>
-                      <td className="whitespace-nowrap px-4 py-2 text-slate-600">
+                      <td className="whitespace-nowrap px-4 py-2 text-ink-600">
                         {SOURCE_LABELS[lead.source]}
                       </td>
                       <td className="whitespace-nowrap px-4 py-2" onClick={(e) => e.stopPropagation()}>
@@ -326,15 +326,15 @@ export default function LeadsWorkspace() {
                           ))}
                         </select>
                       </td>
-                      <td className="whitespace-nowrap px-4 py-2 text-slate-600">
+                      <td className="whitespace-nowrap px-4 py-2 text-ink-600">
                         {lead.assignedTo
                           ? `${lead.assignedTo.firstName} ${lead.assignedTo.lastName}`
                           : "Unassigned"}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-2 text-slate-500">
+                      <td className="whitespace-nowrap px-4 py-2 text-ink-500">
                         {new Date(lead.createdAt).toLocaleDateString()}
                       </td>
-                      <td className="px-4 py-2 text-slate-400">
+                      <td className="px-4 py-2 text-ink-400">
                         {expandedId === lead.id ? (
                           <ChevronUp className="h-4 w-4" />
                         ) : (
@@ -343,17 +343,17 @@ export default function LeadsWorkspace() {
                       </td>
                     </tr>
                     {expandedId === lead.id && (
-                      <tr className="border-t border-slate-100 bg-slate-50/60">
+                      <tr className="border-t border-ink-100 bg-ink-50/60">
                         <td colSpan={6} className="px-4 py-3">
                           {!details[lead.id] ? (
-                            <p className="text-sm text-slate-400">Loading...</p>
+                            <p className="text-sm text-ink-400">Loading...</p>
                           ) : (
                             <div className="grid gap-4 sm:grid-cols-2">
                               <div>
-                                <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
+                                <p className="text-xs font-medium uppercase tracking-wide text-ink-400">
                                   Notes
                                 </p>
-                                <p className="mt-1 whitespace-pre-wrap text-sm text-slate-600">
+                                <p className="mt-1 whitespace-pre-wrap text-sm text-ink-600">
                                   {details[lead.id].notes || "No notes."}
                                 </p>
                                 {lead.status !== "CONVERTED" && (
@@ -376,11 +376,11 @@ export default function LeadsWorkspace() {
                                 )}
                               </div>
                               <div>
-                                <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
+                                <p className="text-xs font-medium uppercase tracking-wide text-ink-400">
                                   Tasks ({details[lead.id].tasks.length})
                                 </p>
                                 {details[lead.id].tasks.length === 0 ? (
-                                  <p className="mt-1 text-sm text-slate-400">
+                                  <p className="mt-1 text-sm text-ink-400">
                                     No follow-up tasks yet.
                                   </p>
                                 ) : (
@@ -388,12 +388,12 @@ export default function LeadsWorkspace() {
                                     {details[lead.id].tasks.map((t) => (
                                       <li
                                         key={t.id}
-                                        className="flex items-center justify-between text-sm text-slate-600"
+                                        className="flex items-center justify-between text-sm text-ink-600"
                                       >
-                                        <span className={t.status === "DONE" ? "line-through text-slate-400" : ""}>
+                                        <span className={t.status === "DONE" ? "line-through text-ink-400" : ""}>
                                           {t.title}
                                         </span>
-                                        <span className="text-xs text-slate-400">
+                                        <span className="text-xs text-ink-400">
                                           {new Date(t.dueDate).toLocaleDateString()}
                                         </span>
                                       </li>
@@ -480,7 +480,7 @@ function AddLeadForm({
   };
 
   return (
-    <Card className="mt-4 rounded-xl border border-slate-200 bg-slate-50/50 p-5">
+    <Card className="mt-4 rounded-xl border border-ink-200 bg-ink-50/50 p-5">
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
           <p className="rounded-lg bg-destructive/10 px-4 py-2 text-sm text-destructive">
@@ -522,7 +522,7 @@ function AddLeadForm({
             id="lead-source"
             value={source}
             onChange={(e) => setSource(e.target.value as LeadSource)}
-            className="h-10 w-full rounded-xl border border-slate-200 px-3 text-sm"
+            className="h-10 w-full rounded-xl border border-ink-200 px-3 text-sm"
           >
             {(Object.keys(SOURCE_LABELS) as LeadSource[]).map((s) => (
               <option key={s} value={s}>
@@ -536,7 +536,7 @@ function AddLeadForm({
           <Textarea id="lead-notes" value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} />
         </div>
         <div className="flex gap-3">
-          <Button type="submit" disabled={submitting} className="rounded-xl bg-[#214B8F] hover:bg-[#173A70]">
+          <Button type="submit" disabled={submitting} className="rounded-xl bg-brand-solid hover:bg-brand-solid-hover">
             {submitting ? "Adding..." : "Add Lead"}
           </Button>
           <Button type="button" variant="outline" onClick={onCancel} className="rounded-xl">

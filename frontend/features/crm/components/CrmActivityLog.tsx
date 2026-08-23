@@ -33,11 +33,11 @@ export default function CrmActivityLog() {
   }, []);
 
   return (
-    <Card className="rounded-2xl border border-slate-200 p-6">
-      <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-700">
-        <History className="h-5 w-5 text-[#214B8F]" /> CRM Activity Log
+    <Card className="rounded-2xl border border-ink-200 p-6">
+      <h2 className="flex items-center gap-2 text-lg font-semibold text-ink-700">
+        <History className="h-5 w-5 text-brand" /> CRM Activity Log
       </h2>
-      <p className="mt-1 text-sm text-slate-500">
+      <p className="mt-1 text-sm text-ink-500">
         Every customer-facing action a Sales Manager takes, most recent first.
       </p>
 
@@ -49,13 +49,13 @@ export default function CrmActivityLog() {
 
       <div className="mt-4">
         {loading ? (
-          <p className="text-sm text-slate-400">Loading...</p>
+          <p className="text-sm text-ink-400">Loading...</p>
         ) : activity.length === 0 ? (
-          <p className="text-sm text-slate-400">No CRM activity recorded yet.</p>
+          <p className="text-sm text-ink-400">No CRM activity recorded yet.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] text-sm">
-              <thead className="bg-slate-50 text-left text-slate-500">
+              <thead className="bg-ink-50 text-left text-ink-500">
                 <tr>
                   <th className="px-4 py-2">When</th>
                   <th className="px-4 py-2">Action</th>
@@ -65,8 +65,8 @@ export default function CrmActivityLog() {
               </thead>
               <tbody>
                 {activity.map((entry) => (
-                  <tr key={entry.id} className="border-t border-slate-100">
-                    <td className="whitespace-nowrap px-4 py-2 text-slate-500">
+                  <tr key={entry.id} className="border-t border-ink-100">
+                    <td className="whitespace-nowrap px-4 py-2 text-ink-500">
                       {new Date(entry.createdAt).toLocaleString()}
                     </td>
                     <td className="whitespace-nowrap px-4 py-2">
@@ -76,14 +76,14 @@ export default function CrmActivityLog() {
                         {ACTION_LABELS[entry.action]}
                       </span>
                       {entry.note && (
-                        <span className="ml-1 text-xs text-slate-400">{entry.note}</span>
+                        <span className="ml-1 text-xs text-ink-400">{entry.note}</span>
                       )}
                     </td>
                     <td className="px-4 py-2">
-                      <p className="text-slate-700">{entry.customerName}</p>
-                      <p className="text-xs text-slate-400">{entry.customerEmail}</p>
+                      <p className="text-ink-700">{entry.customerName}</p>
+                      <p className="text-xs text-ink-400">{entry.customerEmail}</p>
                     </td>
-                    <td className="whitespace-nowrap px-4 py-2 text-slate-600">
+                    <td className="whitespace-nowrap px-4 py-2 text-ink-600">
                       {entry.userName}
                     </td>
                   </tr>

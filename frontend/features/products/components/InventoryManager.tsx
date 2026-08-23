@@ -121,9 +121,9 @@ export default function InventoryManager() {
   return (
     <div>
       <div className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-2xl font-bold text-[#214B8F]">Inventory</h1>
+        <h1 className="text-2xl font-bold text-brand">Inventory</h1>
         <div className="relative sm:w-64">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
           <Input
             placeholder="Search by product or SKU..."
             value={search}
@@ -162,7 +162,7 @@ export default function InventoryManager() {
             className="hidden"
           />
         </div>
-        <p className="text-xs text-slate-400">
+        <p className="text-xs text-ink-400">
           CSV needs a &quot;sku&quot; column, plus &quot;stock&quot; and/or &quot;price&quot; to update.
         </p>
       </div>
@@ -174,19 +174,19 @@ export default function InventoryManager() {
       )}
 
       {importResult && (
-        <Card className="mb-4 rounded-xl border border-slate-200 p-4 text-sm">
-          <p className="font-medium text-slate-700">
+        <Card className="mb-4 rounded-xl border border-ink-200 p-4 text-sm">
+          <p className="font-medium text-ink-700">
             Import finished: {importResult.updated.length} updated,{" "}
             {importResult.notFound.length} SKU(s) not found,{" "}
             {importResult.invalid.length} invalid row(s).
           </p>
           {importResult.notFound.length > 0 && (
-            <p className="mt-1 text-slate-500">
+            <p className="mt-1 text-ink-500">
               Not found: {importResult.notFound.join(", ")}
             </p>
           )}
           {importResult.invalid.length > 0 && (
-            <ul className="mt-1 list-inside list-disc text-slate-500">
+            <ul className="mt-1 list-inside list-disc text-ink-500">
               {importResult.invalid.map((row, i) => (
                 <li key={i}>
                   {row.sku}: {row.reason}
@@ -198,13 +198,13 @@ export default function InventoryManager() {
       )}
 
       {loading ? (
-        <p className="text-slate-400">Loading...</p>
+        <p className="text-ink-400">Loading...</p>
       ) : filtered.length === 0 ? (
-        <p className="text-slate-400">No variants found.</p>
+        <p className="text-ink-400">No variants found.</p>
       ) : (
-        <Card className="overflow-hidden rounded-2xl border border-slate-200 p-0">
+        <Card className="overflow-hidden rounded-2xl border border-ink-200 p-0">
           <table className="w-full text-sm">
-            <thead className="bg-slate-50 text-left text-slate-500">
+            <thead className="bg-ink-50 text-left text-ink-500">
               <tr>
                 <th className="px-4 py-3">Product</th>
                 <th className="px-4 py-3">Size</th>
@@ -212,7 +212,7 @@ export default function InventoryManager() {
                 <th className="px-4 py-3">Stock</th>
                 <th className="px-4 py-3">
                   Low stock at
-                  <span className="ml-1 font-normal text-slate-400">
+                  <span className="ml-1 font-normal text-ink-400">
                     (blank = {DEFAULT_LOW_STOCK_THRESHOLD})
                   </span>
                 </th>
@@ -222,14 +222,14 @@ export default function InventoryManager() {
             </thead>
             <tbody>
               {filtered.map((variant) => (
-                <tr key={variant.id} className="border-t border-slate-100">
-                  <td className="px-4 py-3 align-middle font-medium text-slate-800">
+                <tr key={variant.id} className="border-t border-ink-100">
+                  <td className="px-4 py-3 align-middle font-medium text-ink-800">
                     {variant.product.name}
                   </td>
-                  <td className="px-4 py-3 align-middle text-slate-500">
+                  <td className="px-4 py-3 align-middle text-ink-500">
                     {formatVariantLabel(variant.unit, variant.value)}
                   </td>
-                  <td className="px-4 py-3 align-middle text-slate-400">
+                  <td className="px-4 py-3 align-middle text-ink-400">
                     {variant.sku}
                   </td>
                   <td className="px-4 py-3 align-middle">

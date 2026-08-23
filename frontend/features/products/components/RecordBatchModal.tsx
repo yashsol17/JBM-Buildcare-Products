@@ -74,19 +74,19 @@ export default function RecordBatchModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="record-batch-title"
-        className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"
+        className="w-full max-w-md rounded-2xl bg-surface p-6 shadow-xl"
       >
         <div className="flex items-start justify-between">
           <div>
-            <h2 id="record-batch-title" className="text-lg font-semibold text-slate-800">
+            <h2 id="record-batch-title" className="text-lg font-semibold text-ink-800">
               Record a new batch
             </h2>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-sm text-ink-500">
               {variant.product.name} · {formatVariantLabel(variant.unit, variant.value)}
             </p>
           </div>
@@ -95,7 +95,7 @@ export default function RecordBatchModal({
               type="button"
               onClick={onClose}
               aria-label="Close"
-              className="text-slate-400 hover:text-slate-600"
+              className="text-ink-400 hover:text-ink-600"
             >
               <X className="h-5 w-5" />
             </button>
@@ -104,7 +104,7 @@ export default function RecordBatchModal({
 
         <div className="mt-4 space-y-3">
           <div>
-            <label className="text-xs font-medium text-slate-500">Quantity added</label>
+            <label className="text-xs font-medium text-ink-500">Quantity added</label>
             <Input
               type="number"
               min={1}
@@ -115,12 +115,12 @@ export default function RecordBatchModal({
               autoFocus
             />
             {newTotal !== null && (
-              <p className="mt-1 text-xs text-slate-400">New stock total: {newTotal}</p>
+              <p className="mt-1 text-xs text-ink-400">New stock total: {newTotal}</p>
             )}
           </div>
 
           <div>
-            <label className="text-xs font-medium text-slate-500">Batch number</label>
+            <label className="text-xs font-medium text-ink-500">Batch number</label>
             <Input
               value={batchNumber}
               onChange={(e) => setBatchNumber(e.target.value)}
@@ -131,7 +131,7 @@ export default function RecordBatchModal({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-medium text-slate-500">
+              <label className="text-xs font-medium text-ink-500">
                 Manufacturing date
               </label>
               <Input
@@ -142,7 +142,7 @@ export default function RecordBatchModal({
               />
             </div>
             <div>
-              <label className="text-xs font-medium text-slate-500">Expiry date</label>
+              <label className="text-xs font-medium text-ink-500">Expiry date</label>
               <Input
                 type="date"
                 value={expiryDate}
@@ -153,7 +153,7 @@ export default function RecordBatchModal({
           </div>
 
           <div>
-            <label className="text-xs font-medium text-slate-500">
+            <label className="text-xs font-medium text-ink-500">
               Manager name <span className="text-destructive">*</span>
             </label>
             <Input
@@ -181,7 +181,7 @@ export default function RecordBatchModal({
                 type="button"
                 disabled={!validQty || !validManagerName || submitting}
                 onClick={handleSubmit}
-                className="rounded-xl bg-[#214B8F] hover:bg-[#173A70]"
+                className="rounded-xl bg-brand-solid hover:bg-brand-solid-hover"
               >
                 {submitting ? "Saving..." : "Save Batch"}
               </Button>

@@ -13,6 +13,8 @@ import {
 } from "lucide-react";
 
 import { useAuth } from "@/features/auth/context/AuthContext";
+import { useT } from "@/features/i18n/context/LanguageContext";
+import VoiceSearchButton from "./VoiceSearchButton";
 import { globalSearch } from "../api/search.api";
 import { GlobalSearchResults } from "../types/search.types";
 
@@ -24,6 +26,7 @@ const EMPTY_RESULTS: GlobalSearchResults = {
 };
 
 export default function GlobalSearch() {
+  const t = useT();
   const router = useRouter();
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
@@ -100,11 +103,11 @@ export default function GlobalSearch() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-1.5 text-sm text-slate-500 hover:bg-slate-50"
+        className="flex items-center gap-1 rounded-xl border border-ink-200 px-3 py-1.5 text-sm text-ink-500 hover:bg-ink-50"
       >
         <Search className="h-4 w-4" />
-        <span className="hidden sm:inline">Search everything...</span>
-        <kbd className="ml-2 hidden rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-medium text-slate-400 sm:inline">
+        <span className="hidden sm:inline">{t("staff.searchEverything")}</span>
+        <kbd className="ml-2 hidden rounded border border-ink-200 bg-ink-50 px-1.5 py-0.5 text-[10px] font-medium text-ink-400 sm:inline">
           Ctrl K
         </kbd>
       </button>
@@ -112,28 +115,29 @@ export default function GlobalSearch() {
       {open && (
         <div
           onClick={handleClose}
-          className="fixed inset-0 z-50 flex items-start justify-center bg-slate-900/50 p-4 pt-[10vh]"
+          className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 p-4 pt-[10vh]"
         >
           <div
             role="dialog"
             aria-modal="true"
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-xl overflow-hidden rounded-2xl bg-white shadow-xl"
+            className="w-full max-w-xl overflow-hidden rounded-2xl bg-surface shadow-xl"
           >
-            <div className="flex items-center gap-2 border-b border-slate-100 px-4 py-3">
-              <Search className="h-4 w-4 shrink-0 text-slate-400" />
+            <div className="flex items-center gap-2 border-b border-ink-100 px-4 py-3">
+              <Search className="h-4 w-4 shrink-0 text-ink-400" />
               <input
                 ref={inputRef}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search products, orders, customers, leads..."
-                className="flex-1 border-0 text-sm text-slate-800 outline-none placeholder:text-slate-400"
+                placeholder={t("search.placeholder")}
+                className="flex-1 border-0 text-sm text-ink-800 outline-none placeholder:text-ink-400"
               />
+              <VoiceSearchButton onTranscript={setQuery} />
               <button
                 type="button"
                 onClick={handleClose}
-                aria-label="Close"
-                className="shrink-0 text-slate-400 hover:text-slate-600"
+                aria-label={t("common.close")}
+                className="shrink-0 text-ink-400 hover:text-ink-600"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -141,21 +145,21 @@ export default function GlobalSearch() {
 
             <div className="max-h-[60vh] overflow-y-auto">
               {!hasQuery ? (
-                <p className="px-4 py-8 text-center text-sm text-slate-400">
-                  Type at least 2 characters to search.
+                <p className="px-4 py-8 text-center text-sm text-ink-400">
+                  {t("search.typeMore")}
                 </p>
               ) : loading ? (
-                <p className="px-4 py-8 text-center text-sm text-slate-400">
-                  Searching...
+                <p className="px-4 py-8 text-center text-sm text-ink-400">
+                  {t("search.searching")}
                 </p>
               ) : !hasAnyResults ? (
-                <p className="px-4 py-8 text-center text-sm text-slate-400">
-                  No matches for &quot;{query}&quot;.
+                <p className="px-4 py-8 text-center text-sm text-ink-400">
+                  {t("search.noMatches")} &quot;{query}&quot;.
                 </p>
               ) : (
-                <div className="divide-y divide-slate-100">
+                <div className="divide-y divide-ink-100">
                   {results.products.length > 0 && (
-                    <ResultGroup icon={Package} label="Products">
+                    <ResultGroup icon={Package} label={t("tile.products")}>
                       {results.products.map((p) => (
                         <ResultRow
                           key={p.id}
@@ -168,7 +172,7 @@ export default function GlobalSearch() {
                   )}
 
                   {results.orders.length > 0 && (
-                    <ResultGroup icon={ShoppingBag} label="Orders">
+                    <ResultGroup icon={ShoppingBag} label={t("tile.orders")}>
                       {results.orders.map((o) => (
                         <ResultRow
                           key={o.id}
@@ -185,7 +189,7 @@ export default function GlobalSearch() {
                   )}
 
                   {results.customers.length > 0 && (
-                    <ResultGroup icon={Users} label="Customers">
+                    <ResultGroup icon={Users} label={t("tile.customers")}>
                       {results.customers.map((c) => (
                         <ResultRow
                           key={c.id}
@@ -198,7 +202,7 @@ export default function GlobalSearch() {
                   )}
 
                   {results.leads.length > 0 && (
-                    <ResultGroup icon={UserPlus} label="Leads">
+                    <ResultGroup icon={UserPlus} label={t("tile.leads")}>
                       {results.leads.map((l) => (
                         <ResultRow
                           key={l.id}
@@ -230,7 +234,7 @@ function ResultGroup({
 }) {
   return (
     <div className="py-2">
-      <p className="flex items-center gap-1 px-4 py-1 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+      <p className="flex items-center gap-1 px-4 py-1 text-[11px] font-semibold uppercase tracking-wide text-ink-400">
         <Icon className="h-3 w-3" /> {label}
       </p>
       {children}
@@ -251,10 +255,10 @@ function ResultRow({
     <button
       type="button"
       onClick={onClick}
-      className="flex w-full flex-col items-start px-4 py-2 text-left hover:bg-slate-50"
+      className="flex w-full flex-col items-start px-4 py-2 text-left hover:bg-ink-50"
     >
-      <span className="text-sm font-medium text-slate-800">{title}</span>
-      <span className="text-xs text-slate-500">{subtitle}</span>
+      <span className="text-sm font-medium text-ink-800">{title}</span>
+      <span className="text-xs text-ink-500">{subtitle}</span>
     </button>
   );
 }

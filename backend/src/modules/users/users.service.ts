@@ -42,7 +42,12 @@ const toStaffUser = (user: User): StaffUser => ({
 
 export const listStaffUsers = async (): Promise<StaffUser[]> => {
   const users = await prisma.user.findMany({
-    where: { role: { in: [Role.ADMIN, Role.MANAGER] } },
+    // Removed staff stay in the table so their audit trail (stock movements,
+    // orders they touched) keeps resolving, but they must not appear in the
+    // Staff page — otherwise an admin sees a colleague who has left and can
+    // toggle "Active" back on, which reads as re-hiring them but actually
+    // does nothing, because deletedAt still blocks the login.
+    where: { role: { in: [Role.ADMIN, Role.MANAGER] }, deletedAt: null },
     orderBy: { createdAt: "desc" },
   });
 
@@ -118,7 +123,11 @@ export const updateStaffUser = async (
 
   const user = await prisma.user.findUnique({ where: { id } });
 
-  if (!user || (user.role !== Role.ADMIN && user.role !== Role.MANAGER)) {
+  if (
+    !user ||
+    user.deletedAt ||
+    (user.role !== Role.ADMIN && user.role !== Role.MANAGER)
+  ) {
     throw new AppError("Staff account not found", 404, "USER_NOT_FOUND");
   }
 

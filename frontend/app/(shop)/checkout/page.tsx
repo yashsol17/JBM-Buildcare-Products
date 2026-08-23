@@ -20,6 +20,7 @@ import AddressForm, {
 } from "@/features/addresses/components/AddressForm";
 import { checkout } from "@/features/orders/api/orders.api";
 import { PaymentMethod } from "@/features/orders/types/order.types";
+import { useLanguage } from "@/features/i18n/context/LanguageContext";
 import { payForOrder } from "@/features/payments/utils/payForOrder";
 import {
   formatPrice,
@@ -28,6 +29,7 @@ import {
 import { ApiError } from "@/lib/api";
 
 export default function CheckoutPage() {
+  const { t, language } = useLanguage();
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
   const { cart, loading: cartLoading, refetch: refetchCart } = useCart();
@@ -104,8 +106,8 @@ export default function CheckoutPage() {
 
   if (authLoading || cartLoading || (user && addressesLoading)) {
     return (
-      <main className="mx-auto max-w-4xl px-4 py-16 text-center text-slate-400">
-        Loading...
+      <main className="mx-auto max-w-4xl px-4 py-16 text-center text-ink-400">
+        {t("common.loading")}
       </main>
     );
   }
@@ -113,11 +115,11 @@ export default function CheckoutPage() {
   if (!user) {
     return (
       <main className="mx-auto max-w-4xl px-4 py-16 text-center">
-        <p className="text-slate-500">
-          <Link href="/login?next=/checkout" className="font-semibold text-[#214B8F]">
-            Sign in
+        <p className="text-ink-500">
+          <Link href="/login?next=/checkout" className="font-semibold text-brand">
+            {t("nav.signIn")}
           </Link>{" "}
-          to checkout.
+          {t("checkout.signInToCheckout")}
         </p>
       </main>
     );
@@ -126,15 +128,15 @@ export default function CheckoutPage() {
   if (items.length === 0) {
     return (
       <main className="mx-auto flex max-w-4xl flex-col items-center px-4 py-16 text-center">
-        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-slate-100">
-          <ShoppingCart className="h-7 w-7 text-slate-300" />
+        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-ink-100">
+          <ShoppingCart className="h-7 w-7 text-ink-300" />
         </div>
-        <p className="mt-4 text-slate-500">Your cart is empty.</p>
+        <p className="mt-4 text-ink-500">{t("checkout.emptyCart")}</p>
         <Link
           href="/products"
-          className="mt-2 font-semibold text-[#214B8F] hover:underline"
+          className="mt-2 font-semibold text-brand hover:underline"
         >
-          Browse products
+          {t("orders.browseProducts")}
         </Link>
       </main>
     );
@@ -142,8 +144,8 @@ export default function CheckoutPage() {
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-10">
-      <BackButton href="/cart" label="Back to Cart" className="mb-4" />
-      <h1 className="text-2xl font-bold text-[#214B8F]">Checkout</h1>
+      <BackButton href="/cart" label={t("checkout.backToCart")} className="mb-4" />
+      <h1 className="text-2xl font-bold text-brand">{t("checkout.title")}</h1>
 
       {error && (
         <p className="mt-4 rounded-lg bg-destructive/10 px-4 py-2 text-sm text-destructive">
@@ -153,9 +155,9 @@ export default function CheckoutPage() {
 
       <div className="mt-8 grid gap-8 md:grid-cols-3">
         <div className="space-y-6 md:col-span-2">
-          <Card className="rounded-2xl border border-slate-200 p-6">
-            <h2 className="mb-4 text-lg font-semibold text-slate-700">
-              Shipping Address
+          <Card className="rounded-2xl border border-ink-200 p-6">
+            <h2 className="mb-4 text-lg font-semibold text-ink-700">
+              {t("checkout.deliveryAddress")}
             </h2>
 
             {!addingNew && addresses.length > 0 && (
@@ -169,26 +171,26 @@ export default function CheckoutPage() {
                     key={addr.id}
                     className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 ${
                       selectedAddressId === addr.id
-                        ? "border-[#214B8F] bg-[#eff4fb]"
-                        : "border-slate-200"
+                        ? "border-brand bg-brand-subtle"
+                        : "border-ink-200"
                     }`}
                   >
                     <Radio value={addr.id} className="mt-1" />
                     <div>
-                      <p className="font-medium text-slate-800">
+                      <p className="font-medium text-ink-800">
                         {addr.fullName}{" "}
                         {addr.isDefault && (
-                          <span className="ml-2 text-xs text-[#214B8F]">
-                            Default
+                          <span className="ml-2 text-xs text-brand">
+                            {t("profile.default")}
                           </span>
                         )}
                       </p>
-                      <p className="text-sm text-slate-500">
+                      <p className="text-sm text-ink-500">
                         {addr.line1}
                         {addr.line2 ? `, ${addr.line2}` : ""}, {addr.city},{" "}
                         {addr.state} {addr.postalCode}
                       </p>
-                      <p className="text-sm text-slate-500">{addr.phone}</p>
+                      <p className="text-sm text-ink-500">{addr.phone}</p>
                     </div>
                   </label>
                 ))}
@@ -198,7 +200,7 @@ export default function CheckoutPage() {
                   onClick={() => setAddingNew(true)}
                   className="rounded-xl"
                 >
-                  + Add a new address
+                  + {t("checkout.addAddress")}
                 </Button>
               </RadioGroup>
             )}
@@ -206,15 +208,15 @@ export default function CheckoutPage() {
             {addingNew && (
               <AddressForm
                 showSaveOption
-                submitLabel="Use This Address"
+                submitLabel={t("checkout.useThisAddress")}
                 onCancel={addresses.length > 0 ? () => setAddingNew(false) : undefined}
                 onSubmit={handlePlaceOrder}
               />
             )}
           </Card>
 
-          <Card className="rounded-2xl border border-slate-200 p-6">
-            <h2 className="mb-4 text-lg font-semibold text-slate-700">Payment</h2>
+          <Card className="rounded-2xl border border-ink-200 p-6">
+            <h2 className="mb-4 text-lg font-semibold text-ink-700">{t("checkout.payment")}</h2>
             <RadioGroup
               value={paymentMethod}
               onValueChange={(value) => setPaymentMethod(value as PaymentMethod)}
@@ -223,60 +225,58 @@ export default function CheckoutPage() {
               <label
                 className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 ${
                   paymentMethod === "ONLINE"
-                    ? "border-[#214B8F] bg-[#eff4fb]"
-                    : "border-slate-200"
+                    ? "border-brand bg-brand-subtle"
+                    : "border-ink-200"
                 }`}
               >
                 <Radio value="ONLINE" className="mt-1" />
                 <div>
-                  <p className="font-medium text-slate-800">Pay Online Now</p>
-                  <p className="text-sm text-slate-500">
-                    UPI, cards, netbanking &mdash; via Razorpay. Order is confirmed
-                    instantly on successful payment.
+                  <p className="font-medium text-ink-800">{t("checkout.payOnline")}</p>
+                  <p className="text-sm text-ink-500">
+                    {t("checkout.payOnlineHint")}
                   </p>
                 </div>
               </label>
               <label
                 className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 ${
                   paymentMethod === "OFFLINE"
-                    ? "border-[#214B8F] bg-[#eff4fb]"
-                    : "border-slate-200"
+                    ? "border-brand bg-brand-subtle"
+                    : "border-ink-200"
                 }`}
               >
                 <Radio value="OFFLINE" className="mt-1" />
                 <div>
-                  <p className="font-medium text-slate-800">Pay Later</p>
-                  <p className="text-sm text-slate-500">
-                    Bank transfer / COD &mdash; we&apos;ll follow up to confirm
-                    payment for this order.
+                  <p className="font-medium text-ink-800">{t("checkout.payLater")}</p>
+                  <p className="text-sm text-ink-500">
+                    {t("checkout.payLaterHint")}
                   </p>
                 </div>
               </label>
             </RadioGroup>
           </Card>
 
-          <Card className="rounded-2xl border border-slate-200 p-6">
-            <h2 className="mb-4 text-lg font-semibold text-slate-700">
-              Order Notes (optional)
+          <Card className="rounded-2xl border border-ink-200 p-6">
+            <h2 className="mb-4 text-lg font-semibold text-ink-700">
+              {t("checkout.notes")}
             </h2>
             <Textarea
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               rows={3}
-              placeholder="Delivery instructions, preferred time, etc."
+              placeholder={t("checkout.notesPlaceholder")}
               className="rounded-xl"
             />
           </Card>
         </div>
 
-        <Card className="h-fit rounded-2xl border border-slate-200 p-6">
-          <h2 className="text-lg font-semibold text-slate-700">Order Summary</h2>
+        <Card className="h-fit rounded-2xl border border-ink-200 p-6">
+          <h2 className="text-lg font-semibold text-ink-700">{t("checkout.orderSummary")}</h2>
           <div className="mt-4 space-y-2 text-sm">
             {items.map((item) => (
-              <div key={item.id} className="flex justify-between text-slate-600">
+              <div key={item.id} className="flex justify-between text-ink-600">
                 <span>
                   {item.variant.product.name} (
-                  {formatVariantLabel(item.variant.unit, item.variant.value)}) x
+                  {formatVariantLabel(item.variant.unit, item.variant.value, language)}) x
                   {item.quantity}
                 </span>
                 <span>
@@ -285,8 +285,8 @@ export default function CheckoutPage() {
               </div>
             ))}
           </div>
-          <div className="mt-4 flex justify-between border-t border-slate-100 pt-4 font-bold text-slate-800">
-            <span>Total</span>
+          <div className="mt-4 flex justify-between border-t border-ink-100 pt-4 font-bold text-ink-800">
+            <span>{t("common.total")}</span>
             <span>{formatPrice(total)}</span>
           </div>
 
@@ -294,13 +294,13 @@ export default function CheckoutPage() {
             <Button
               disabled={!selectedAddressId || placing}
               onClick={() => handlePlaceOrder()}
-              className="mt-4 h-12 w-full rounded-xl bg-[#214B8F] hover:bg-[#173A70]"
+              className="mt-4 h-12 w-full rounded-xl bg-brand-solid hover:bg-brand-solid-hover"
             >
               {placing
-                ? "Placing Order..."
+                ? t("checkout.placing")
                 : paymentMethod === "ONLINE"
-                  ? "Place Order & Pay"
-                  : "Place Order"}
+                  ? t("checkout.placeOrderPay")
+                  : t("checkout.placeOrder")}
             </Button>
           )}
         </Card>

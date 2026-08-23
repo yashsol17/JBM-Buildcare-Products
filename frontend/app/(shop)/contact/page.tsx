@@ -16,8 +16,10 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/features/auth/context/AuthContext";
 import { submitContact } from "@/features/contact/api/contact.api";
 import { ApiError } from "@/lib/api";
+import { useT } from "@/features/i18n/context/LanguageContext";
 
 export default function ContactPage() {
+  const t = useT();
   const { user } = useAuth();
 
   const [name, setName] = useState("");
@@ -66,16 +68,15 @@ export default function ContactPage() {
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-10">
-      <h1 className="text-2xl font-bold text-[#214B8F]">Contact Us</h1>
-      <p className="mt-2 text-slate-500">
-        Questions about a product, an order, or a bulk purchase? Reach out and
-        we&apos;ll get back to you.
+      <h1 className="text-2xl font-bold text-brand">{t("contact.title")}</h1>
+      <p className="mt-2 text-ink-500">
+        {t("contact.subtitle")}
       </p>
 
       {/* Map alongside the contact details, so a visitor can see where we are
           and how to reach us without scrolling between the two. */}
       <div className="mt-8 grid gap-8 lg:grid-cols-2">
-        <div className="overflow-hidden rounded-2xl border border-slate-200">
+        <div className="overflow-hidden rounded-2xl border border-ink-200">
           <iframe
             src={MAP_EMBED_URL}
             title={`Map showing ${COMPANY.name}, ${COMPANY.addressLine1}`}
@@ -88,75 +89,75 @@ export default function ContactPage() {
 
         <div className="space-y-5">
           <div className="flex items-start gap-4">
-            <span className="mt-0.5 inline-flex shrink-0 rounded-xl bg-[#214B8F]/[0.08] p-2.5 text-[#214B8F]">
+            <span className="mt-0.5 inline-flex shrink-0 rounded-xl bg-brand-solid/[0.08] p-2.5 text-brand">
               <Phone className="h-5 w-5" />
             </span>
             <div className="min-w-0">
-              <p className="font-semibold text-slate-800">Phone</p>
+              <p className="font-semibold text-ink-800">{t("contact.phone")}</p>
               <a
                 href={COMPANY.phoneHref}
-                className="text-sm text-slate-600 hover:text-[#214B8F] hover:underline"
+                className="text-sm text-ink-600 hover:text-brand hover:underline"
               >
                 {COMPANY.phoneDisplay}
               </a>
-              <p className="mt-0.5 text-xs text-slate-400">
-                Mon to Sat, for orders and product guidance
+              <p className="mt-0.5 text-xs text-ink-400">
+                {t("contact.phoneHint")}
               </p>
             </div>
           </div>
 
           <div className="flex items-start gap-4">
-            <span className="mt-0.5 inline-flex shrink-0 rounded-xl bg-[#214B8F]/[0.08] p-2.5 text-[#214B8F]">
+            <span className="mt-0.5 inline-flex shrink-0 rounded-xl bg-brand-solid/[0.08] p-2.5 text-brand">
               <Mail className="h-5 w-5" />
             </span>
             <div className="min-w-0">
-              <p className="font-semibold text-slate-800">Email</p>
+              <p className="font-semibold text-ink-800">{t("contact.email")}</p>
               <a
                 href={COMPANY.emailHref}
-                className="break-all text-sm text-slate-600 hover:text-[#214B8F] hover:underline"
+                className="break-all text-sm text-ink-600 hover:text-brand hover:underline"
               >
                 {COMPANY.emailDisplay}
               </a>
-              <p className="mt-0.5 text-xs text-slate-400">
-                Send drawings, quantities or bulk enquiries
+              <p className="mt-0.5 text-xs text-ink-400">
+                {t("contact.emailHint")}
               </p>
             </div>
           </div>
 
           <div className="flex items-start gap-4">
-            <span className="mt-0.5 inline-flex shrink-0 rounded-xl bg-[#214B8F]/[0.08] p-2.5 text-[#214B8F]">
+            <span className="mt-0.5 inline-flex shrink-0 rounded-xl bg-brand-solid/[0.08] p-2.5 text-brand">
               <MapPin className="h-5 w-5" />
             </span>
             <div className="min-w-0">
-              <p className="font-semibold text-slate-800">Address</p>
-              <p className="text-sm text-slate-600">{COMPANY.addressLine1}</p>
-              <p className="text-sm text-slate-600">{COMPANY.addressLine2}</p>
+              <p className="font-semibold text-ink-800">{t("contact.address")}</p>
+              <p className="text-sm text-ink-600">{COMPANY.addressLine1}</p>
+              <p className="text-sm text-ink-600">{COMPANY.addressLine2}</p>
               <a
                 href={MAP_DIRECTIONS_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-[#214B8F] hover:underline"
+                className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline"
               >
-                Get directions <ExternalLink className="h-3 w-3" />
+                {t("contact.getDirections")} <ExternalLink className="h-3 w-3" />
               </a>
             </div>
           </div>
 
           <div className="flex items-start gap-4">
-            <span className="mt-0.5 inline-flex shrink-0 rounded-xl bg-[#214B8F]/[0.08] p-2.5 text-[#214B8F]">
+            <span className="mt-0.5 inline-flex shrink-0 rounded-xl bg-brand-solid/[0.08] p-2.5 text-brand">
               <ReceiptText className="h-5 w-5" />
             </span>
             <div className="min-w-0">
-              <p className="font-semibold text-slate-800">GSTIN</p>
-              <p className="text-sm text-slate-600">{COMPANY.gstin}</p>
+              <p className="font-semibold text-ink-800">GSTIN</p>
+              <p className="text-sm text-ink-600">{COMPANY.gstin}</p>
             </div>
           </div>
         </div>
       </div>
 
       <div className="mt-10">
-        <h2 className="text-lg font-semibold text-slate-800">Send us a message</h2>
-        <Card className="mt-4 rounded-2xl border border-slate-200 p-6">
+        <h2 className="text-lg font-semibold text-ink-800">{t("contact.formHeading")}</h2>
+        <Card className="mt-4 rounded-2xl border border-ink-200 p-6">
           {success && (
             <p className="mb-4 rounded-lg bg-green-50 px-4 py-2 text-sm text-green-700">
               {success}
@@ -171,7 +172,7 @@ export default function ContactPage() {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1">
-                <Label htmlFor="name">Your Name</Label>
+                <Label htmlFor="name">{t("contact.yourName")}</Label>
                 <Input
                   id="name"
                   value={name}
@@ -181,7 +182,7 @@ export default function ContactPage() {
                 />
               </div>
               <div className="space-y-1">
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="email">{t("contact.email")}</Label>
                 <Input
                   id="email"
                   type="email"
@@ -194,7 +195,7 @@ export default function ContactPage() {
             </div>
 
             <div className="space-y-1">
-              <Label htmlFor="phone">Phone (optional)</Label>
+              <Label htmlFor="phone">{t("contact.phoneOptional")}</Label>
               <Input
                 id="phone"
                 type="tel"
@@ -202,13 +203,13 @@ export default function ContactPage() {
                 maxLength={10}
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                placeholder="10-digit mobile number"
+                placeholder={t("auth.phonePlaceholder")}
                 className="h-10 rounded-xl"
               />
             </div>
 
             <div className="space-y-1">
-              <Label htmlFor="subject">Subject</Label>
+              <Label htmlFor="subject">{t("contact.subject")}</Label>
               <Input
                 id="subject"
                 value={subject}
@@ -219,7 +220,7 @@ export default function ContactPage() {
             </div>
 
             <div className="space-y-1">
-              <Label htmlFor="message">Message</Label>
+              <Label htmlFor="message">{t("contact.message")}</Label>
               <Textarea
                 id="message"
                 value={message}
@@ -233,9 +234,9 @@ export default function ContactPage() {
             <Button
               type="submit"
               disabled={submitting}
-              className="h-11 w-full rounded-xl bg-[#214B8F] hover:bg-[#173A70] sm:w-auto sm:px-8"
+              className="h-11 w-full rounded-xl bg-brand-solid hover:bg-brand-solid-hover sm:w-auto sm:px-8"
             >
-              {submitting ? "Sending..." : "Send Message"}
+              {submitting ? t("contact.sending") : t("contact.send")}
             </Button>
           </form>
         </Card>

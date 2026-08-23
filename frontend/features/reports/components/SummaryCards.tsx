@@ -5,51 +5,53 @@ import { AlertTriangle, Clock, IndianRupee, ShoppingBag } from "lucide-react";
 
 import { Card } from "@/components/ui/card";
 import { ApiError } from "@/lib/api";
+import { useT } from "@/features/i18n/context/LanguageContext";
 import { getSummary } from "../api/reports.api";
 import { ReportsSummary } from "../types/report.types";
 import { formatPrice } from "@/features/products/utils/format";
 
 export default function SummaryCards() {
+  const t = useT();
   const [summary, setSummary] = useState<ReportsSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     getSummary()
       .then((res) => setSummary(res.data))
-      .catch((err) =>
-        setError(err instanceof ApiError ? err.message : "Failed to load summary")
-      );
+      // Store the untranslated marker; it is resolved at render so the fetch
+      // doesn't need to re-run when the language changes.
+      .catch((err) => setError(err instanceof ApiError ? err.message : ""));
   }, []);
 
-  if (error) {
+  if (error !== null) {
     return (
       <p className="rounded-lg bg-destructive/10 px-4 py-2 text-sm text-destructive">
-        {error}
+        {error || t("report.loadFailed")}
       </p>
     );
   }
 
   const cards = [
     {
-      label: "Total Revenue",
+      label: t("report.totalRevenue"),
       value: summary ? formatPrice(summary.totalRevenue) : "—",
       icon: IndianRupee,
       style: "bg-green-50 text-green-700",
     },
     {
-      label: "Total Orders",
+      label: t("report.totalOrders"),
       value: summary ? String(summary.totalOrders) : "—",
       icon: ShoppingBag,
       style: "bg-blue-50 text-blue-700",
     },
     {
-      label: "Payment Pending",
+      label: t("report.paymentPending"),
       value: summary ? String(summary.pendingPaymentCount) : "—",
       icon: Clock,
       style: "bg-orange-50 text-orange-700",
     },
     {
-      label: "Low Stock Items",
+      label: t("report.lowStockItems"),
       value: summary ? String(summary.lowStockCount) : "—",
       icon: AlertTriangle,
       style: "bg-red-50 text-red-700",
@@ -61,13 +63,13 @@ export default function SummaryCards() {
       {cards.map((card) => (
         <Card
           key={card.label}
-          className="rounded-2xl border border-slate-200 p-5"
+          className="rounded-2xl border border-ink-200 p-5"
         >
           <div className={`inline-flex rounded-xl p-2 ${card.style}`}>
             <card.icon className="h-5 w-5" />
           </div>
-          <p className="mt-3 text-2xl font-bold text-slate-800">{card.value}</p>
-          <p className="text-sm text-slate-500">{card.label}</p>
+          <p className="mt-3 text-2xl font-bold text-ink-800">{card.value}</p>
+          <p className="text-sm text-ink-500">{card.label}</p>
         </Card>
       ))}
     </div>

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Bell, Check } from "lucide-react";
 
 import Tooltip from "@/components/ui/tooltip";
+import { useT } from "@/features/i18n/context/LanguageContext";
 import {
   listNotifications,
   markAllNotificationsRead,
@@ -27,6 +28,7 @@ const formatRelativeTime = (iso: string): string => {
 };
 
 export default function NotificationBell() {
+  const t = useT();
   const router = useRouter();
   const rootRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
@@ -91,16 +93,18 @@ export default function NotificationBell() {
 
   return (
     <div ref={rootRef} className="relative">
-      <Tooltip content="Notifications">
+      <Tooltip content={t("staff.notifications")}>
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
-          aria-label="Notifications"
-          className="relative rounded-xl p-2.5 text-slate-600 hover:bg-slate-100 hover:text-[#214B8F]"
+          aria-label={t("staff.notifications")}
+          className="relative rounded-xl p-2.5 text-ink-600 hover:bg-ink-100 hover:text-brand"
         >
           <Bell className="h-6 w-6" />
+          {/* Accent rather than red — an unread count is something waiting for
+              you, not an error, and red here read as an alert. */}
           {unreadCount > 0 && (
-            <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[11px] font-semibold text-white">
+            <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-accent px-1 text-[11px] font-semibold text-brand-accent-foreground">
               {unreadCount > 9 ? "9+" : unreadCount}
             </span>
           )}
@@ -108,49 +112,49 @@ export default function NotificationBell() {
       </Tooltip>
 
       {open && (
-        <div className="absolute right-0 top-full z-30 mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg">
-          <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
-            <p className="text-sm font-semibold text-slate-700">Notifications</p>
+        <div className="absolute right-0 top-full z-30 mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-ink-200 bg-surface shadow-lg">
+          <div className="flex items-center justify-between border-b border-ink-100 px-4 py-3">
+            <p className="text-sm font-semibold text-ink-700">{t("staff.notifications")}</p>
             {unreadCount > 0 && (
               <button
                 type="button"
                 onClick={handleMarkAllRead}
-                className="flex items-center gap-1 text-xs font-medium text-[#214B8F] hover:underline"
+                className="flex items-center gap-1 text-xs font-medium text-brand hover:underline"
               >
-                <Check className="h-3 w-3" /> Mark all read
+                <Check className="h-3 w-3" /> {t("staff.markAllRead")}
               </button>
             )}
           </div>
 
           {notifications.length === 0 ? (
-            <p className="px-4 py-6 text-center text-sm text-slate-400">
-              You&apos;re all caught up.
+            <p className="px-4 py-6 text-center text-sm text-ink-400">
+              {t("staff.allCaughtUp")}
             </p>
           ) : (
-            <ul className="max-h-96 divide-y divide-slate-100 overflow-y-auto">
+            <ul className="max-h-96 divide-y divide-ink-100 overflow-y-auto">
               {notifications.map((n) => (
                 <li key={n.id}>
                   <button
                     type="button"
                     onClick={() => handleItemClick(n)}
-                    className={`flex w-full gap-2.5 px-4 py-3 text-left hover:bg-slate-50 ${
-                      n.read ? "" : "bg-[#214B8F]/[0.03]"
+                    className={`flex w-full gap-2.5 px-4 py-3 text-left hover:bg-ink-50 ${
+                      n.read ? "" : "bg-brand-solid/[0.03]"
                     }`}
                   >
                     <span
                       aria-hidden
                       className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
-                        n.read ? "bg-transparent" : "bg-[#214B8F]"
+                        n.read ? "bg-transparent" : "bg-brand-accent"
                       }`}
                     />
                     <span className="min-w-0">
-                      <span className="block text-sm font-medium text-slate-800">
+                      <span className="block text-sm font-medium text-ink-800">
                         {n.title}
                       </span>
-                      <span className="mt-0.5 block truncate text-xs text-slate-500">
+                      <span className="mt-0.5 block truncate text-xs text-ink-500">
                         {n.message}
                       </span>
-                      <span className="mt-0.5 block text-[11px] text-slate-400">
+                      <span className="mt-0.5 block text-[11px] text-ink-400">
                         {formatRelativeTime(n.createdAt)}
                       </span>
                     </span>

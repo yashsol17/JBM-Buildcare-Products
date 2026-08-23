@@ -62,7 +62,7 @@ export default function DatasheetManager({
 
   return (
     <div>
-      <p className="text-sm text-slate-500">
+      <p className="text-sm text-ink-500">
         Upload the product&apos;s technical data sheet as a PDF. Once set, a
         download button appears on the product page for customers.
       </p>
@@ -74,13 +74,13 @@ export default function DatasheetManager({
       )}
 
       {datasheetUrl ? (
-        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
-          <FileText className="h-5 w-5 shrink-0 text-[#214B8F]" />
+        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-ink-200 bg-ink-50 p-3">
+          <FileText className="h-5 w-5 shrink-0 text-brand" />
           <a
             href={datasheetUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-sm font-medium text-[#214B8F] hover:underline"
+            className="inline-flex items-center gap-1 text-sm font-medium text-brand hover:underline"
           >
             View current data sheet <ExternalLink className="h-3.5 w-3.5" />
           </a>
@@ -126,7 +126,7 @@ export default function DatasheetManager({
               {busy ? "Uploading..." : "Upload Data Sheet (PDF)"}
             </Button>
           </Tooltip>
-          <p className="mt-2 text-xs text-slate-400">
+          <p className="mt-2 text-xs text-ink-400">
             PDF only, up to 10 MB.
           </p>
         </div>

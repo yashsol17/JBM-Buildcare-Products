@@ -13,6 +13,8 @@ import {
 } from "lucide-react";
 
 import { Card } from "@/components/ui/card";
+import { useT } from "@/features/i18n/context/LanguageContext";
+import type { TranslationKey } from "@/features/i18n/translations";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/features/auth/context/AuthContext";
 import { userCan } from "@/features/auth/hooks/useCan";
@@ -26,9 +28,9 @@ type Tone = "urgent" | "warn" | "info";
 
 interface Metric {
   key: string;
-  label: string;
+  label: TranslationKey;
   /** Shown under the number — says what to actually do about it. */
-  hint: string;
+  hint: TranslationKey;
   value: number;
   href: string;
   icon: LucideIcon;
@@ -49,6 +51,7 @@ interface AttentionCardsProps {
 }
 
 export default function AttentionCards({ base }: AttentionCardsProps) {
+  const t = useT();
   const { user } = useAuth();
   const [metrics, setMetrics] = useState<Metric[] | null>(null);
 
@@ -106,8 +109,8 @@ export default function AttentionCards({ base }: AttentionCardsProps) {
       if (canOrders) {
         next.push({
           key: "awaiting-payment",
-          label: "Awaiting payment",
-          hint: "Orders not paid yet",
+          label: "attention.awaitingPayment",
+          hint: "attention.awaitingPaymentHint",
           value: awaitingPayment,
           href: `${base}/orders?status=PENDING_PAYMENT`,
           icon: Clock,
@@ -115,8 +118,8 @@ export default function AttentionCards({ base }: AttentionCardsProps) {
         });
         next.push({
           key: "to-fulfil",
-          label: "Ready to fulfil",
-          hint: "Paid and waiting to ship",
+          label: "attention.readyToFulfil",
+          hint: "attention.readyToFulfilHint",
           value: toFulfil,
           href: `${base}/orders?status=CONFIRMED`,
           icon: ArrowRight,
@@ -127,8 +130,8 @@ export default function AttentionCards({ base }: AttentionCardsProps) {
       if (canInventory) {
         next.push({
           key: "out-of-stock",
-          label: "Out of stock",
-          hint: "Cannot be ordered",
+          label: "attention.outOfStock",
+          hint: "attention.outOfStockHint",
           value: outOfStock,
           href: `${base}/inventory`,
           icon: PackageX,
@@ -136,8 +139,8 @@ export default function AttentionCards({ base }: AttentionCardsProps) {
         });
         next.push({
           key: "low-stock",
-          label: "Low stock",
-          hint: "Running out soon",
+          label: "attention.lowStock",
+          hint: "attention.lowStockHint",
           value: lowStock,
           href: `${base}/inventory`,
           icon: AlertTriangle,
@@ -148,8 +151,8 @@ export default function AttentionCards({ base }: AttentionCardsProps) {
       if (canCrm) {
         next.push({
           key: "overdue-tasks",
-          label: "Overdue tasks",
-          hint: "Past their due date",
+          label: "attention.overdueTasks",
+          hint: "attention.overdueTasksHint",
           value: overdueTasks,
           href: `${base}/crm/tasks`,
           icon: Clock,
@@ -157,8 +160,8 @@ export default function AttentionCards({ base }: AttentionCardsProps) {
         });
         next.push({
           key: "new-leads",
-          label: "New leads",
-          hint: "Not contacted yet",
+          label: "attention.newLeads",
+          hint: "attention.newLeadsHint",
           value: newLeads,
           href: `${base}/crm/leads`,
           icon: UserPlus,
@@ -185,7 +188,7 @@ export default function AttentionCards({ base }: AttentionCardsProps) {
         {Array.from({ length: 6 }).map((_, i) => (
           <Card
             key={i}
-            className="flex-row items-center rounded-xl border border-slate-200 px-3.5 [--card-spacing:0.75rem]"
+            className="flex-row items-center rounded-xl border border-ink-200 px-3.5 [--card-spacing:0.75rem]"
           >
             <Skeleton className="h-8 w-8 shrink-0 rounded-lg" />
             <div className="flex-1">
@@ -205,9 +208,9 @@ export default function AttentionCards({ base }: AttentionCardsProps) {
       <div className="mb-3 flex items-baseline justify-between gap-3">
         <h2
           id="attention-heading"
-          className="text-sm font-semibold uppercase tracking-wide text-slate-500"
+          className="text-sm font-semibold uppercase tracking-wide text-ink-500"
         >
-          Needs your attention
+          {t("search.needsAttention")}
         </h2>
         {allClear && (
           <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600">
@@ -230,13 +233,13 @@ export default function AttentionCards({ base }: AttentionCardsProps) {
             <Link
               key={metric.key}
               href={metric.href}
-              aria-label={`${metric.label}: ${metric.value}. ${metric.hint}.`}
-              className="group rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-[#214B8F]/40"
+              aria-label={`${t(metric.label)}: ${metric.value}. ${t(metric.hint)}.`}
+              className="group rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-brand/40"
             >
               {/* flex-row and the spacing override are deliberate: Card's own
                   base is `flex flex-col` with a 1rem gap, which would keep the
                   contents stacked and the card tall. */}
-              <Card className="h-full flex-row items-center rounded-xl border border-slate-200 px-3.5 transition-shadow group-hover:shadow-md [--card-spacing:0.75rem]">
+              <Card className="h-full flex-row items-center rounded-xl border border-ink-200 px-3.5 transition-shadow group-hover:shadow-md [--card-spacing:0.75rem]">
                 <span
                   className={`inline-flex shrink-0 rounded-lg p-2 ${
                     clear ? CLEAR_STYLE : TONE_STYLES[metric.tone]
@@ -249,19 +252,19 @@ export default function AttentionCards({ base }: AttentionCardsProps) {
                   <p className="flex items-baseline gap-1.5">
                     <span
                       className={`text-xl font-bold tabular-nums ${
-                        clear ? "text-slate-400" : "text-slate-800"
+                        clear ? "text-ink-400" : "text-ink-800"
                       }`}
                     >
                       {metric.value}
                     </span>
-                    <span className="truncate text-sm font-medium text-slate-700">
-                      {metric.label}
+                    <span className="truncate text-sm font-medium text-ink-700">
+                      {t(metric.label)}
                     </span>
                   </p>
-                  <p className="truncate text-xs text-slate-400">{metric.hint}</p>
+                  <p className="truncate text-xs text-ink-400">{t(metric.hint)}</p>
                 </div>
 
-                <ArrowRight className="h-4 w-4 shrink-0 text-slate-300 transition-transform group-hover:translate-x-0.5 group-hover:text-[#214B8F]" />
+                <ArrowRight className="h-4 w-4 shrink-0 text-ink-300 transition-transform group-hover:translate-x-0.5 group-hover:text-brand" />
               </Card>
             </Link>
           );

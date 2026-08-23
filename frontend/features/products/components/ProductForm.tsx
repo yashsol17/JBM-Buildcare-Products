@@ -46,6 +46,8 @@ export default function ProductForm({
 }: ProductFormProps) {
   const [name, setName] = useState(product?.name ?? "");
   const [description, setDescription] = useState(product?.description ?? "");
+  const [descriptionHi, setDescriptionHi] = useState(product?.descriptionHi ?? "");
+  const [descriptionMr, setDescriptionMr] = useState(product?.descriptionMr ?? "");
   const [datasheetUrl, setDatasheetUrl] = useState(product?.datasheetUrl ?? "");
   const [hsnCode, setHsnCode] = useState(product?.hsnCode ?? "");
   const [categoryId, setCategoryId] = useState(
@@ -78,6 +80,8 @@ export default function ProductForm({
         const res = await createProduct({
           name,
           description: description || undefined,
+          descriptionHi: descriptionHi || undefined,
+          descriptionMr: descriptionMr || undefined,
           datasheetUrl: datasheetUrl || undefined,
           hsnCode: hsnCode || undefined,
           categoryId,
@@ -95,6 +99,10 @@ export default function ProductForm({
         const res = await updateProduct(product.id, {
           name,
           description: description || undefined,
+          // Sent as "" rather than undefined so clearing the box clears the
+          // stored translation instead of leaving the old text behind.
+          descriptionHi,
+          descriptionMr,
           datasheetUrl,
           hsnCode,
           categoryId,
@@ -147,7 +155,7 @@ export default function ProductForm({
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="description">Description</Label>
+        <Label htmlFor="description">Description — English</Label>
         <Textarea
           id="description"
           value={description}
@@ -155,6 +163,35 @@ export default function ProductForm({
           rows={3}
           className="rounded-xl"
         />
+      </div>
+
+      {/* Translations sit right under the English original, so whoever writes
+          the copy can see what they are translating without scrolling. Blank
+          is fine — the storefront falls back to English and marks it. */}
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-2">
+          <Label htmlFor="descriptionHi">Description — हिंदी (optional)</Label>
+          <Textarea
+            id="descriptionHi"
+            value={descriptionHi}
+            onChange={(e) => setDescriptionHi(e.target.value)}
+            rows={3}
+            lang="hi"
+            className="rounded-xl"
+          />
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="descriptionMr">Description — मराठी (optional)</Label>
+          <Textarea
+            id="descriptionMr"
+            value={descriptionMr}
+            onChange={(e) => setDescriptionMr(e.target.value)}
+            rows={3}
+            lang="mr"
+            className="rounded-xl"
+          />
+        </div>
       </div>
 
       <div className="space-y-2">
@@ -167,7 +204,7 @@ export default function ProductForm({
           placeholder="https://..."
           className="h-11 rounded-xl"
         />
-        <p className="text-xs text-slate-400">
+        <p className="text-xs text-ink-400">
           Link to a hosted PDF (data sheet or lab test report). Shows a download
           button on the product page once set.
         </p>
@@ -182,7 +219,7 @@ export default function ProductForm({
           placeholder="e.g. 3506"
           className="h-11 rounded-xl"
         />
-        <p className="text-xs text-slate-400">
+        <p className="text-xs text-ink-400">
           4 to 8 digits. Printed on the invoice and used to group its tax
           summary. Captured onto each order at checkout, so changing it later
           won&apos;t alter past invoices.
@@ -222,7 +259,7 @@ export default function ProductForm({
           {variants.map((row, index) => (
             <div
               key={index}
-              className="grid grid-cols-2 gap-2 rounded-xl border border-slate-200 p-3 sm:grid-cols-5"
+              className="grid grid-cols-2 gap-2 rounded-xl border border-ink-200 p-3 sm:grid-cols-5"
             >
               <select
                 value={row.unit}
@@ -275,7 +312,7 @@ export default function ProductForm({
                     onClick={() =>
                       setVariants((rows) => rows.filter((_, i) => i !== index))
                     }
-                    className="text-slate-400 hover:text-destructive"
+                    className="text-ink-400 hover:text-destructive"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -290,7 +327,7 @@ export default function ProductForm({
         <Button
           type="submit"
           disabled={submitting}
-          className="rounded-xl bg-[#214B8F] hover:bg-[#173A70]"
+          className="rounded-xl bg-brand-solid hover:bg-brand-solid-hover"
         >
           {submitting ? "Saving..." : mode === "create" ? "Create Product" : "Save Changes"}
         </Button>
