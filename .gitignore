@@ -45,3 +45,8 @@ Thumbs.db
 # The production templates carry no secrets — only placeholders — and are the
 # reference for what has to be set at deploy time. Keep them tracked.
 !.env.production.example
+
+# Raw database dumps carry real customer data (emails, password hashes,
+# orders) — never belongs in git history.
+dump.sql
+*.dump.sql

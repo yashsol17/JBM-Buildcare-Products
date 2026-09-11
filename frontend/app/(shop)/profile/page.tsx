@@ -7,6 +7,7 @@ import { useAuth } from "@/features/auth/context/AuthContext";
 import ProfileForm from "@/features/profile/components/ProfileForm";
 import { useT } from "@/features/i18n/context/LanguageContext";
 import LocationSummaryCard from "@/features/profile/components/LocationSummaryCard";
+import LogoutButton from "@/features/auth/components/LogoutButton";
 
 export default function ProfilePage() {
   const t = useT();
@@ -55,6 +56,10 @@ export default function ProfilePage() {
       <div className="mt-6 space-y-6">
         <ProfileForm user={user} />
         <LocationSummaryCard />
+
+        <div className="flex justify-end">
+          <LogoutButton />
+        </div>
       </div>
     </main>
   );
