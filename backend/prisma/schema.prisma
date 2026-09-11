@@ -206,6 +206,11 @@ model Product {
   /// the invoice's tax summary. Null until staff fill it in.
   hsnCode String?
 
+  /// Pins a product to the front of the public catalogue, lowest first. Null
+  /// (the default) means "no pin" — those products fall back to newest-first
+  /// and sort after every ranked product regardless of when they were added.
+  featuredRank Int?
+
   categoryId String
   category   Category @relation(fields: [categoryId], references: [id])
 

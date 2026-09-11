@@ -65,7 +65,10 @@ export const listProducts = async (
     prisma.product.findMany({
       where,
       include: PRODUCT_INCLUDE,
-      orderBy: { createdAt: "desc" },
+      orderBy: [
+        { featuredRank: { sort: "asc", nulls: "last" } },
+        { createdAt: "desc" },
+      ],
       skip: (query.page - 1) * query.limit,
       take: query.limit,
     }),
