@@ -23,6 +23,7 @@ import leadsRoutes from "./modules/leads/leads.routes.js";
 import tasksRoutes from "./modules/tasks/tasks.routes.js";
 import notificationsRoutes from "./modules/notifications/notifications.routes.js";
 import searchRoutes from "./modules/search/search.routes.js";
+import rawMaterialsRoutes from "./modules/raw-materials/raw-materials.routes.js";
 import { errorHandler } from "./middlewares/errorHandler.js";
 
 const app = express();
@@ -99,6 +100,7 @@ app.use("/api/v1/leads", leadsRoutes);
 app.use("/api/v1/tasks", tasksRoutes);
 app.use("/api/v1/notifications", notificationsRoutes);
 app.use("/api/v1/search", searchRoutes);
+app.use("/api/v1/raw-materials", rawMaterialsRoutes);
 
 // =========================
 // 404 Handler

@@ -75,7 +75,7 @@ export default function ManagerDashboardPage() {
     ...(canInventory
       ? ([
           {
-            href: "/manager/inventory",
+            href: "/manager/stock",
             label: "tile.inventory",
             description: "tile.inventoryHint",
             icon: ClipboardList,

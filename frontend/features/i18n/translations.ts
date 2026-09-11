@@ -1224,11 +1224,11 @@ export const translations = {
     hi: "प्रोडक्ट किस समूह में दिखें, यह तय करें",
     mr: "प्रॉडक्ट कोणत्या गटात दिसतील ते ठरवा",
   },
-  "tile.inventory": { en: "Inventory", hi: "स्टॉक", mr: "स्टॉक" },
+  "tile.inventory": { en: "Stock", hi: "स्टॉक", mr: "स्टॉक" },
   "tile.inventoryHint": {
-    en: "Stock levels, batches and QR labels",
-    hi: "स्टॉक, बैच और QR लेबल",
-    mr: "स्टॉक, बॅच आणि QR लेबल",
+    en: "Raw materials and product stock, batches and QR labels",
+    hi: "कच्चा माल, स्टॉक, बैच और QR लेबल",
+    mr: "कच्चा माल, स्टॉक, बॅच आणि QR लेबल",
   },
   "tile.orders": { en: "Orders", hi: "ऑर्डर", mr: "ऑर्डर" },
   "tile.ordersHint": {

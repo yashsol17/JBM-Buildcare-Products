@@ -121,7 +121,7 @@ export default function InventoryManager() {
   return (
     <div>
       <div className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-2xl font-bold text-brand">Inventory</h1>
+        <h2 className="text-xl font-bold text-brand">Production Stock</h2>
         <div className="relative sm:w-64">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
           <Input

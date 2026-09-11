@@ -51,7 +51,7 @@ const LINKS: WorkspaceLink[] = [
     icon: Tags,
   },
   {
-    href: "/admin/inventory",
+    href: "/admin/stock",
     label: "tile.inventory",
             description: "tile.inventoryHint",
     icon: ClipboardList,

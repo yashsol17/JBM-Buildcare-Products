@@ -1,22 +1,5 @@
-import InventoryManager from "@/features/products/components/InventoryManager";
-import StockHistory from "@/features/products/components/StockHistory";
-import BatchQrGenerator from "@/features/batches/components/BatchQrGenerator";
-import PermissionGate from "@/features/auth/components/PermissionGate";
-import BackToDashboard from "@/features/staff/components/BackToDashboard";
+import { redirect } from "next/navigation";
 
 export default function ManagerInventoryPage() {
-  return (
-    <main className="mx-auto max-w-6xl px-4 py-10">
-      <BackToDashboard href="/manager" />
-      <PermissionGate permission="MANAGE_INVENTORY" dashboardHref="/manager">
-        <InventoryManager />
-        <div className="mt-8">
-          <StockHistory />
-        </div>
-        <div className="mt-8">
-          <BatchQrGenerator />
-        </div>
-      </PermissionGate>
-    </main>
-  );
+  redirect("/manager/stock");
 }
