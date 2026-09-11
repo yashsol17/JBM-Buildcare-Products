@@ -7,10 +7,17 @@ import {
   REFRESH_TOKEN_TTL_MS,
 } from "../constants/auth.constants.js";
 
+// The API and the storefront are on unrelated domains (onrender.com vs. the
+// custom domain), not same-site subdomains — a "lax" cookie is never sent on
+// the cross-site fetch() calls the frontend makes, and a cookie's Domain
+// attribute can't be set to a domain the API isn't actually served from.
+// Cross-site cookies need SameSite=None (which itself requires Secure).
 const baseCookieOptions = {
   httpOnly: true,
   secure: config.nodeEnv === "production",
-  sameSite: "lax" as const,
+  sameSite: (config.nodeEnv === "production" ? "none" : "lax") as
+    | "none"
+    | "lax",
   domain: config.cookie.domain || undefined,
   path: "/",
 };
