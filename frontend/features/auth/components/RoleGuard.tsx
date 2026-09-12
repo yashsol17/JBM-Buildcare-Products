@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 
 import { useAuth } from "../context/AuthContext";
 import { Role } from "../types/auth.types";
+import { SpinnerBlock } from "@/components/ui/spinner";
 
 interface RoleGuardProps {
   role: Role;
@@ -30,8 +31,8 @@ export default function RoleGuard({ role, children }: RoleGuardProps) {
 
   if (loading || user?.role !== role) {
     return (
-      <div className="flex min-h-screen items-center justify-center text-ink-400">
-        Loading...
+      <div className="flex min-h-screen items-center justify-center">
+        <SpinnerBlock />
       </div>
     );
   }

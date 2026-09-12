@@ -26,6 +26,7 @@ import {
   PAYMENT_STATUS_STYLES,
 } from "../utils/statusBadge";
 import { formatPrice } from "@/features/products/utils/format";
+import { SpinnerBlock } from "@/components/ui/spinner";
 
 const ALL_STATUSES: OrderStatus[] = [
   "PENDING_PAYMENT",
@@ -558,7 +559,7 @@ export default function OrderManager() {
       )}
 
       {loading ? (
-        <p className="text-ink-400">Loading...</p>
+        <SpinnerBlock />
       ) : orders.length === 0 ? (
         <p className="text-ink-400">No orders yet.</p>
       ) : (

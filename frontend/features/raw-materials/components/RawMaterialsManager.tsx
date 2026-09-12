@@ -20,6 +20,7 @@ import {
   updateRawMaterial,
 } from "../api/raw-materials.api";
 import { RawMaterial, UnitType } from "../types/raw-material.types";
+import { SpinnerBlock } from "@/components/ui/spinner";
 
 const UNIT_OPTIONS: UnitType[] = [
   "KG",
@@ -294,7 +295,7 @@ export default function RawMaterialsManager() {
       )}
 
       {loading ? (
-        <p className="text-ink-400">Loading...</p>
+        <SpinnerBlock />
       ) : filtered.length === 0 ? (
         <p className="text-ink-400">No raw materials yet.</p>
       ) : (

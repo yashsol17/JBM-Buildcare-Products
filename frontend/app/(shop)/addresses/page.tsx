@@ -16,6 +16,7 @@ import {
   updateAddress,
 } from "@/features/addresses/api/addresses.api";
 import { Address } from "@/features/addresses/types/address.types";
+import { SpinnerBlock } from "@/components/ui/spinner";
 import AddressForm, {
   AddressFormData,
 } from "@/features/addresses/components/AddressForm";
@@ -102,8 +103,8 @@ export default function AddressesPage() {
 
   if (authLoading || (user && loading)) {
     return (
-      <main className="mx-auto max-w-3xl px-4 py-16 text-center text-ink-400">
-        {t("common.loading")}
+      <main className="mx-auto max-w-3xl px-4 py-16 text-center">
+        <SpinnerBlock />
       </main>
     );
   }

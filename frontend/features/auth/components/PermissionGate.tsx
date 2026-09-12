@@ -8,6 +8,7 @@ import { useT } from "@/features/i18n/context/LanguageContext";
 import { useAuth } from "../context/AuthContext";
 import { userCan } from "../hooks/useCan";
 import { Permission } from "../types/auth.types";
+import { SpinnerBlock } from "@/components/ui/spinner";
 
 interface PermissionGateProps {
   permission: Permission;
@@ -29,7 +30,7 @@ export default function PermissionGate({
   const { user, loading } = useAuth();
 
   if (loading) {
-    return <p className="py-10 text-center text-ink-400">{t("common.loading")}</p>;
+    return <SpinnerBlock />;
   }
 
   if (!userCan(user, permission)) {

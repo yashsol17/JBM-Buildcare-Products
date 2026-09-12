@@ -13,6 +13,7 @@ import { listStaff } from "@/features/staff/api/staff.api";
 import { StaffUser } from "@/features/staff/types/staff.types";
 import { createTask, deleteTask, listTasks, updateTask } from "../api/tasks.api";
 import { Task, TaskStatus } from "../types/task.types";
+import { SpinnerBlock } from "@/components/ui/spinner";
 
 interface TasksWorkspaceProps {
   isAdmin: boolean;
@@ -182,7 +183,7 @@ export default function TasksWorkspace({ isAdmin }: TasksWorkspaceProps) {
 
       <div className="mt-4 space-y-2">
         {loading ? (
-          <p className="text-sm text-ink-400">Loading...</p>
+          <SpinnerBlock />
         ) : tasks.length === 0 ? (
           <p className="text-sm text-ink-400">No tasks match this filter.</p>
         ) : (

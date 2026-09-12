@@ -9,6 +9,7 @@ import { ApiError } from "@/lib/api";
 import { formatPrice } from "@/features/products/utils/format";
 import { getCustomerProfile, listCustomers } from "../api/crm.api";
 import { CustomerProfile, CustomerSegment, CustomerSummary } from "../types/crm.types";
+import { SpinnerBlock } from "@/components/ui/spinner";
 
 const SEGMENT_LABELS: Record<CustomerSegment, string> = {
   VIP: "VIP",
@@ -128,7 +129,7 @@ export default function CustomerList() {
 
       <div className="mt-4">
         {loading ? (
-          <p className="text-sm text-ink-400">Loading...</p>
+          <SpinnerBlock />
         ) : customers.length === 0 ? (
           <p className="text-sm text-ink-400">No customers match this filter.</p>
         ) : (

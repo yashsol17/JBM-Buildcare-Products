@@ -27,6 +27,7 @@ import {
   formatVariantLabel,
 } from "@/features/products/utils/format";
 import { ApiError } from "@/lib/api";
+import { SpinnerBlock } from "@/components/ui/spinner";
 
 export default function CheckoutPage() {
   const { t, language } = useLanguage();
@@ -106,8 +107,8 @@ export default function CheckoutPage() {
 
   if (authLoading || cartLoading || (user && addressesLoading)) {
     return (
-      <main className="mx-auto max-w-4xl px-4 py-16 text-center text-ink-400">
-        {t("common.loading")}
+      <main className="mx-auto max-w-4xl px-4 py-16 text-center">
+        <SpinnerBlock />
       </main>
     );
   }

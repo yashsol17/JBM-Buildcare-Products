@@ -9,6 +9,7 @@ import { ApiError } from "@/lib/api";
 import { formatPrice } from "@/features/products/utils/format";
 import { listPendingReviewRequests, sendReviewRequest } from "../api/crm.api";
 import { PendingReviewRequest } from "../types/crm.types";
+import { SpinnerBlock } from "@/components/ui/spinner";
 
 export default function ReviewRequestsPanel() {
   const [orders, setOrders] = useState<PendingReviewRequest[]>([]);
@@ -61,7 +62,7 @@ export default function ReviewRequestsPanel() {
 
       <div className="mt-4">
         {loading ? (
-          <p className="text-sm text-ink-400">Loading...</p>
+          <SpinnerBlock />
         ) : orders.length === 0 ? (
           <p className="text-sm text-ink-400">Nothing due right now.</p>
         ) : (

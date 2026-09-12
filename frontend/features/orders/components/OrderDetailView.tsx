@@ -23,6 +23,7 @@ import { formatPrice } from "@/features/products/utils/format";
 import { payForOrder } from "@/features/payments/utils/payForOrder";
 import { ApiError } from "@/lib/api";
 import { useT } from "@/features/i18n/context/LanguageContext";
+import { SpinnerBlock } from "@/components/ui/spinner";
 
 const SELF_CANCELLABLE = ["PENDING_PAYMENT", "CONFIRMED"];
 
@@ -142,8 +143,8 @@ export default function OrderDetailView() {
 
   if (authLoading || (user && loading)) {
     return (
-      <main className="mx-auto max-w-3xl px-4 py-16 text-center text-ink-400">
-        Loading...
+      <main className="mx-auto max-w-3xl px-4 py-16 text-center">
+        <SpinnerBlock />
       </main>
     );
   }

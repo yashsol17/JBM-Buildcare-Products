@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/card";
 import { ApiError } from "@/lib/api";
 import { getCrmActivityLog } from "../api/crm.api";
 import { CrmActivityAction, CrmActivityEntry } from "../types/crm.types";
+import { SpinnerBlock } from "@/components/ui/spinner";
 
 const ACTION_LABELS: Record<CrmActivityAction, string> = {
   CART_REMINDER_SENT: "Cart reminder sent",
@@ -49,7 +50,7 @@ export default function CrmActivityLog() {
 
       <div className="mt-4">
         {loading ? (
-          <p className="text-sm text-ink-400">Loading...</p>
+          <SpinnerBlock />
         ) : activity.length === 0 ? (
           <p className="text-sm text-ink-400">No CRM activity recorded yet.</p>
         ) : (

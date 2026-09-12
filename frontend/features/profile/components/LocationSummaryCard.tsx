@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/card";
 import { ApiError } from "@/lib/api";
 import { listAddresses } from "@/features/addresses/api/addresses.api";
 import { Address } from "@/features/addresses/types/address.types";
+import { SpinnerBlock } from "@/components/ui/spinner";
 
 export default function LocationSummaryCard() {
   const [address, setAddress] = useState<Address | null | undefined>(undefined);
@@ -38,7 +39,7 @@ export default function LocationSummaryCard() {
 
       <div className="mt-4">
         {address === undefined ? (
-          <p className="text-sm text-ink-400">Loading...</p>
+          <SpinnerBlock />
         ) : address === null ? (
           <div>
             <p className="text-sm text-ink-500">

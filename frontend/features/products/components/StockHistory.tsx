@@ -10,6 +10,7 @@ import {
   StockChangeReason,
   StockMovement,
 } from "../api/products.api";
+import { SpinnerBlock } from "@/components/ui/spinner";
 
 const REASON_LABELS: Record<StockChangeReason, string> = {
   MANUAL_EDIT: "Manual edit",
@@ -60,7 +61,7 @@ export default function StockHistory() {
 
       <div className="mt-4">
         {loading ? (
-          <p className="text-sm text-ink-400">Loading...</p>
+          <SpinnerBlock />
         ) : movements.length === 0 ? (
           <p className="text-sm text-ink-400">No stock changes recorded yet.</p>
         ) : (

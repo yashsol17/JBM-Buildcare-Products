@@ -25,6 +25,7 @@ import {
 } from "../api/leads.api";
 import { Lead, LeadDetail, LeadSource, LeadStatus, PossibleDuplicate } from "../types/lead.types";
 import ConvertLeadModal from "./ConvertLeadModal";
+import { SpinnerBlock } from "@/components/ui/spinner";
 
 const SOURCE_LABELS: Record<LeadSource, string> = {
   WHATSAPP: "WhatsApp",
@@ -273,7 +274,7 @@ export default function LeadsWorkspace() {
 
       <div className="mt-4">
         {loading ? (
-          <p className="text-sm text-ink-400">Loading...</p>
+          <SpinnerBlock />
         ) : leads.length === 0 ? (
           <p className="text-sm text-ink-400">No leads match this filter.</p>
         ) : (
@@ -346,7 +347,7 @@ export default function LeadsWorkspace() {
                       <tr className="border-t border-ink-100 bg-ink-50/60">
                         <td colSpan={6} className="px-4 py-3">
                           {!details[lead.id] ? (
-                            <p className="text-sm text-ink-400">Loading...</p>
+                            <SpinnerBlock />
                           ) : (
                             <div className="grid gap-4 sm:grid-cols-2">
                               <div>

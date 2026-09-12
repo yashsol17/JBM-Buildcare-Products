@@ -9,6 +9,7 @@ import { useT } from "@/features/i18n/context/LanguageContext";
 import { getFrequentBuyers } from "../api/reports.api";
 import { FrequentBuyer } from "../types/report.types";
 import { formatPrice } from "@/features/products/utils/format";
+import { SpinnerBlock } from "@/components/ui/spinner";
 
 export default function FrequentBuyersReport() {
   const t = useT();
@@ -39,7 +40,7 @@ export default function FrequentBuyersReport() {
 
       <div className="mt-4">
         {loading ? (
-          <p className="text-sm text-ink-400">Loading...</p>
+          <SpinnerBlock />
         ) : buyers.length === 0 ? (
           <p className="text-sm text-ink-400">{t("report.noRepeatCustomers")}</p>
         ) : (

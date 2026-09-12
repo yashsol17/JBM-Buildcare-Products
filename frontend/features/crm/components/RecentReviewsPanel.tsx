@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/card";
 import { ApiError } from "@/lib/api";
 import { listAllReviews } from "@/features/reviews/api/reviews.api";
 import { AdminReviewEntry } from "@/features/reviews/types/review.types";
+import { SpinnerBlock } from "@/components/ui/spinner";
 
 export default function RecentReviewsPanel() {
   const [reviews, setReviews] = useState<AdminReviewEntry[]>([]);
@@ -39,7 +40,7 @@ export default function RecentReviewsPanel() {
 
       <div className="mt-4">
         {loading ? (
-          <p className="text-sm text-ink-400">Loading...</p>
+          <SpinnerBlock />
         ) : reviews.length === 0 ? (
           <p className="text-sm text-ink-400">No reviews submitted yet.</p>
         ) : (

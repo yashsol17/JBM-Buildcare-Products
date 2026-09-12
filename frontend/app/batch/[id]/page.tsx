@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/card";
 import { ApiError } from "@/lib/api";
 import { getBatch } from "@/features/batches/api/batches.api";
 import { ProductBatch } from "@/features/batches/types/batch.types";
+import { SpinnerBlock } from "@/components/ui/spinner";
 
 export default function BatchScanPage() {
   const params = useParams<{ id: string }>();
@@ -34,7 +35,7 @@ export default function BatchScanPage() {
       </div>
 
       {loading ? (
-        <p className="text-ink-400">Loading...</p>
+        <SpinnerBlock />
       ) : error || !batch ? (
         <Card className="w-full rounded-2xl border border-ink-200 p-6 text-center">
           <p className="font-medium text-ink-800">Batch not found</p>

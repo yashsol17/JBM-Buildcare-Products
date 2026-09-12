@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/card";
 import { ApiError } from "@/lib/api";
 import { listRawMaterialHistory } from "../api/raw-materials.api";
 import { RawMaterialChangeReason, RawMaterialMovement } from "../types/raw-material.types";
+import { SpinnerBlock } from "@/components/ui/spinner";
 
 const REASON_LABELS: Record<RawMaterialChangeReason, string> = {
   MANUAL_EDIT: "Manual edit",
@@ -55,7 +56,7 @@ export default function RawMaterialHistory() {
 
       <div className="mt-4">
         {loading ? (
-          <p className="text-sm text-ink-400">Loading...</p>
+          <SpinnerBlock />
         ) : movements.length === 0 ? (
           <p className="text-sm text-ink-400">No stock changes recorded yet.</p>
         ) : (

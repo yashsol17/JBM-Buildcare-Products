@@ -9,6 +9,7 @@ import { useT } from "@/features/i18n/context/LanguageContext";
 import { getTopProducts } from "../api/reports.api";
 import { TopProduct } from "../types/report.types";
 import { formatPrice } from "@/features/products/utils/format";
+import { SpinnerBlock } from "@/components/ui/spinner";
 
 const MONTH_NAMES = [
   "January", "February", "March", "April", "May", "June",
@@ -108,7 +109,7 @@ export default function TopProductsReport() {
 
       <div className="mt-4">
         {loading ? (
-          <p className="text-sm text-ink-400">Loading...</p>
+          <SpinnerBlock />
         ) : products.length === 0 ? (
           <p className="text-sm text-ink-400">No sales in this period.</p>
         ) : (

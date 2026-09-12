@@ -15,6 +15,7 @@ import FrequentlyBoughtTogether from "@/features/products/components/FrequentlyB
 import ProductDetailSkeleton from "@/features/products/components/ProductDetailSkeleton";
 import { formatPriceRange } from "@/features/products/utils/format";
 import { ApiError } from "@/lib/api";
+import { Spinner } from "@/components/ui/spinner";
 import { useAuth } from "@/features/auth/context/AuthContext";
 import { useCart } from "@/features/cart/context/CartContext";
 import SignInPrompt from "@/features/auth/components/SignInPrompt";
@@ -300,9 +301,11 @@ export default function ProductDetailPage() {
                   onChange={handleCartQuantityChange}
                 />
                 <span className="text-sm text-ink-500">
-                  {syncing
-                    ? t("common.loading")
-                    : t("products.stockLeft", { count: selectedVariant.stock })}
+                  {syncing ? (
+                    <Spinner />
+                  ) : (
+                    t("products.stockLeft", { count: selectedVariant.stock })
+                  )}
                 </span>
               </div>
               <p className="mt-2 text-xs text-ink-400">

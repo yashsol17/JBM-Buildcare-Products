@@ -9,6 +9,7 @@ import { ApiError } from "@/lib/api";
 import { useT } from "@/features/i18n/context/LanguageContext";
 import { getReviewForOrder, submitReview } from "../api/reviews.api";
 import { Review } from "../types/review.types";
+import { SpinnerBlock } from "@/components/ui/spinner";
 
 interface ReviewFormProps {
   orderId: string;
@@ -54,7 +55,7 @@ export default function ReviewForm({ orderId, orderNumber }: ReviewFormProps) {
   };
 
   if (existing === undefined) {
-    return <p className="text-sm text-ink-400">Loading...</p>;
+    return <SpinnerBlock />;
   }
 
   if (existing) {

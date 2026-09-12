@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { ArrowRight, Beaker, ClipboardCheck, Factory, Layers } from "lucide-react";
+import { ArrowRight, Beaker, ClipboardCheck, ExternalLink, Factory, Layers, MapPin } from "lucide-react";
+
+import { COMPANY, MAP_DIRECTIONS_URL, MAP_EMBED_URL } from "@/lib/company";
 
 export const metadata = {
   title: "About Us | JBM Buildcare Products",
@@ -31,8 +33,16 @@ const CATEGORIES = [
 export default function AboutPage() {
   return (
     <main>
-      <section className="border-b border-ink-200 bg-surface">
-        <div className="mx-auto max-w-4xl px-4 py-16 text-center">
+      <section className="relative overflow-hidden border-b border-ink-200 bg-surface">
+        <div
+          className="hero-blob hero-blob-a -left-24 -top-24 h-72 w-72 bg-brand-solid/[0.12]"
+          aria-hidden="true"
+        />
+        <div
+          className="hero-blob hero-blob-b -right-16 top-10 h-80 w-80 bg-brand-solid/[0.08]"
+          aria-hidden="true"
+        />
+        <div className="relative mx-auto max-w-4xl px-4 py-16 text-center">
           <p className="text-sm font-semibold uppercase tracking-wider text-brand">
             About Dolphin
           </p>
@@ -129,6 +139,47 @@ export default function AboutPage() {
               <p className="mt-1 text-sm text-ink-500">{cat.description}</p>
             </div>
           ))}
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-4xl px-4 py-14">
+        <p className="text-sm font-semibold uppercase tracking-wider text-brand">
+          Visit Us
+        </p>
+        <h2 className="mt-2 text-[clamp(1.25rem,1.5vw+1rem,1.75rem)] font-bold text-ink-800">
+          Where to find us
+        </h2>
+
+        <div className="mt-8 grid gap-8 lg:grid-cols-2">
+          <div className="overflow-hidden rounded-2xl border border-ink-200">
+            <iframe
+              src={MAP_EMBED_URL}
+              title={`Map showing ${COMPANY.name}, ${COMPANY.addressLine1}`}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              allowFullScreen
+              className="h-[280px] w-full border-0 lg:h-full lg:min-h-[220px]"
+            />
+          </div>
+
+          <div className="flex items-start gap-4">
+            <span className="mt-0.5 inline-flex shrink-0 rounded-xl bg-brand-solid/[0.08] p-2.5 text-brand">
+              <MapPin className="h-5 w-5" />
+            </span>
+            <div className="min-w-0">
+              <p className="font-semibold text-ink-800">{COMPANY.name}</p>
+              <p className="text-sm text-ink-600">{COMPANY.addressLine1}</p>
+              <p className="text-sm text-ink-600">{COMPANY.addressLine2}</p>
+              <a
+                href={MAP_DIRECTIONS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline"
+              >
+                Get Directions <ExternalLink className="h-3 w-3" />
+              </a>
+            </div>
+          </div>
         </div>
       </section>
 

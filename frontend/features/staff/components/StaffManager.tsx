@@ -17,6 +17,7 @@ import {
 import { useT } from "@/features/i18n/context/LanguageContext";
 import { createStaff, listStaff, updateStaff } from "../api/staff.api";
 import { StaffRole, StaffUser } from "../types/staff.types";
+import { SpinnerBlock } from "@/components/ui/spinner";
 
 const ROLE_STYLES: Record<StaffRole, string> = {
   ADMIN: "bg-blue-100 text-blue-700",
@@ -277,7 +278,7 @@ export default function StaffManager() {
       </Card>
 
       {loading ? (
-        <p className="text-ink-400">{t("common.loading")}</p>
+        <SpinnerBlock />
       ) : (
         <div className="space-y-4">
           {staff.map((member) => {

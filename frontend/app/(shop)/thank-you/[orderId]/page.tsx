@@ -14,6 +14,7 @@ import { formatPrice } from "@/features/products/utils/format";
 import { useT } from "@/features/i18n/context/LanguageContext";
 import ReviewForm from "@/features/reviews/components/ReviewForm";
 import { ApiError } from "@/lib/api";
+import { SpinnerBlock } from "@/components/ui/spinner";
 
 export default function ThankYouPage() {
   const t = useT();
@@ -37,8 +38,8 @@ export default function ThankYouPage() {
 
   if (authLoading || (user && loading)) {
     return (
-      <main className="mx-auto max-w-2xl px-4 py-16 text-center text-ink-400">
-        Loading...
+      <main className="mx-auto max-w-2xl px-4 py-16 text-center">
+        <SpinnerBlock />
       </main>
     );
   }

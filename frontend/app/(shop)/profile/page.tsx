@@ -8,6 +8,7 @@ import ProfileForm from "@/features/profile/components/ProfileForm";
 import { useT } from "@/features/i18n/context/LanguageContext";
 import LocationSummaryCard from "@/features/profile/components/LocationSummaryCard";
 import LogoutButton from "@/features/auth/components/LogoutButton";
+import { SpinnerBlock } from "@/components/ui/spinner";
 
 export default function ProfilePage() {
   const t = useT();
@@ -15,8 +16,8 @@ export default function ProfilePage() {
 
   if (loading) {
     return (
-      <main className="mx-auto max-w-3xl px-4 py-16 text-center text-ink-400">
-        Loading...
+      <main className="mx-auto max-w-3xl px-4 py-16 text-center">
+        <SpinnerBlock />
       </main>
     );
   }

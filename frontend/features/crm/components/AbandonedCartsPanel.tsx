@@ -9,6 +9,7 @@ import { ApiError } from "@/lib/api";
 import { formatPrice } from "@/features/products/utils/format";
 import { listAbandonedCarts, sendCartReminder } from "../api/crm.api";
 import { AbandonedCart } from "../types/crm.types";
+import { SpinnerBlock } from "@/components/ui/spinner";
 
 export default function AbandonedCartsPanel() {
   const [carts, setCarts] = useState<AbandonedCart[]>([]);
@@ -70,7 +71,7 @@ export default function AbandonedCartsPanel() {
 
       <div className="mt-4">
         {loading ? (
-          <p className="text-sm text-ink-400">Loading...</p>
+          <SpinnerBlock />
         ) : carts.length === 0 ? (
           <p className="text-sm text-ink-400">No abandoned carts right now.</p>
         ) : (

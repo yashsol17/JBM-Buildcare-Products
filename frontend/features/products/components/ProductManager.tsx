@@ -17,6 +17,7 @@ import ProductForm from "./ProductForm";
 import VariantManager from "./VariantManager";
 import ImageManager from "./ImageManager";
 import DatasheetManager from "./DatasheetManager";
+import { SpinnerBlock } from "@/components/ui/spinner";
 
 const STATUS_STYLES: Record<string, string> = {
   DRAFT: "bg-ink-100 text-ink-600",
@@ -181,7 +182,7 @@ export default function ProductManager() {
       )}
 
       {loading ? (
-        <p className="text-ink-400">Loading...</p>
+        <SpinnerBlock />
       ) : products.length === 0 ? (
         <p className="text-ink-400">No products yet.</p>
       ) : (

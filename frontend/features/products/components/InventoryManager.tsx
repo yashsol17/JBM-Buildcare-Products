@@ -20,6 +20,7 @@ import { formatVariantLabel } from "../utils/format";
 import { DEFAULT_LOW_STOCK_THRESHOLD } from "../constants";
 import LowStockBadge from "./LowStockBadge";
 import RecordBatchModal from "./RecordBatchModal";
+import { SpinnerBlock } from "@/components/ui/spinner";
 
 export default function InventoryManager() {
   const [variants, setVariants] = useState<InventoryVariant[]>([]);
@@ -198,7 +199,7 @@ export default function InventoryManager() {
       )}
 
       {loading ? (
-        <p className="text-ink-400">Loading...</p>
+        <SpinnerBlock />
       ) : filtered.length === 0 ? (
         <p className="text-ink-400">No variants found.</p>
       ) : (

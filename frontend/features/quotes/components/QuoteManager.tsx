@@ -8,6 +8,7 @@ import { ApiError } from "@/lib/api";
 import { listQuoteRequests, updateQuoteStatus } from "../api/quotes.api";
 import { QuoteRequest, QuoteStatus } from "../types/quote.types";
 import { QUOTE_STATUS_LABELS, QUOTE_STATUS_STYLES } from "../utils/statusBadge";
+import { SpinnerBlock } from "@/components/ui/spinner";
 
 const ALL_STATUSES: QuoteStatus[] = ["PENDING", "CONTACTED", "CLOSED"];
 
@@ -150,7 +151,7 @@ export default function QuoteManager() {
       )}
 
       {loading ? (
-        <p className="text-ink-400">Loading...</p>
+        <SpinnerBlock />
       ) : quotes.length === 0 ? (
         <p className="text-ink-400">No quote requests yet.</p>
       ) : (
