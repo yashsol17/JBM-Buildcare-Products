@@ -13,6 +13,8 @@ export interface ListProductsParams {
   category?: string;
   search?: string;
   status?: string;
+  /** "Most Loved" — only products with a featuredRank set. */
+  featured?: boolean;
   page?: number;
   limit?: number;
 }
@@ -22,6 +24,7 @@ const buildQuery = (params: ListProductsParams) => {
   if (params.category) query.set("category", params.category);
   if (params.search) query.set("search", params.search);
   if (params.status) query.set("status", params.status);
+  if (params.featured) query.set("featured", "true");
   if (params.page) query.set("page", String(params.page));
   if (params.limit) query.set("limit", String(params.limit));
   const qs = query.toString();

@@ -138,6 +138,8 @@ export const translations = {
     mr: "विश्वासार्ह Bonding Agents, Plaster आणि Wall Finishing उपाय.",
   },
   "products.all": { en: "All", hi: "सभी", mr: "सर्व" },
+  "products.mostLoved": { en: "Most Loved", hi: "सबसे पसंदीदा", mr: "सर्वाधिक आवडते" },
+  "products.more": { en: "More", hi: "अधिक", mr: "अधिक" },
   "products.searchPlaceholder": {
     en: "Search products...",
     hi: "प्रोडक्ट खोजें...",

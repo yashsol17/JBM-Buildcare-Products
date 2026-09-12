@@ -109,6 +109,8 @@ export const listProductsQuerySchema = z.object({
   category: z.string().trim().max(200).optional(),
   search: z.string().trim().max(200).optional(),
   status: productStatusSchema.optional(),
+  /** "Most Loved" filter — only products with a featuredRank set. */
+  featured: z.coerce.boolean().optional(),
   page: z.coerce.number().int().positive().optional().default(1),
   limit: z.coerce.number().int().positive().max(100).optional().default(20),
 });

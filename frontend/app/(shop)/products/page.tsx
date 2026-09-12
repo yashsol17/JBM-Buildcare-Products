@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { Loader2, Search } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Check, ChevronDown, Loader2, Menu, Search } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -22,11 +22,18 @@ import HeroBanner from "@/features/shop/components/HeroBanner";
  */
 const PAGE_SIZE = 24;
 
+/** Which slice of the catalogue is showing. "category" also needs a slug,
+ *  tracked separately in activeCategory. */
+type View = "most-loved" | "all" | "category";
+
 export default function ProductsPage() {
   const t = useT();
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
+  const [view, setView] = useState<View>("most-loved");
   const [activeCategory, setActiveCategory] = useState<string | undefined>();
+  const [moreOpen, setMoreOpen] = useState(false);
+  const moreRef = useRef<HTMLDivElement>(null);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -39,6 +46,28 @@ export default function ProductsPage() {
       .catch(() => setCategories([]));
   }, []);
 
+  // Closes the "+More" menu on an outside click or Escape — same pattern as
+  // the language switcher's menu.
+  useEffect(() => {
+    if (!moreOpen) return;
+
+    const onPointerDown = (e: MouseEvent) => {
+      if (!moreRef.current?.contains(e.target as Node)) setMoreOpen(false);
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMoreOpen(false);
+    };
+
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [moreOpen]);
+
+  const selectedCategory = categories.find((c) => c.slug === activeCategory);
+
   // First page — refetched whenever the filter or search changes. Debounced so
   // typing doesn't fire a request per keystroke.
   useEffect(() => {
@@ -47,7 +76,8 @@ export default function ProductsPage() {
       setPage(1);
 
       listProducts({
-        category: activeCategory,
+        category: view === "category" ? activeCategory : undefined,
+        featured: view === "most-loved" ? true : undefined,
         search: search || undefined,
         page: 1,
         limit: PAGE_SIZE,
@@ -64,14 +94,15 @@ export default function ProductsPage() {
     }, 250);
 
     return () => clearTimeout(timeout);
-  }, [activeCategory, search]);
+  }, [view, activeCategory, search]);
 
   const loadMore = useCallback(() => {
     const next = page + 1;
     setLoadingMore(true);
 
     listProducts({
-      category: activeCategory,
+      category: view === "category" ? activeCategory : undefined,
+      featured: view === "most-loved" ? true : undefined,
       search: search || undefined,
       page: next,
       limit: PAGE_SIZE,
@@ -89,7 +120,7 @@ export default function ProductsPage() {
       })
       .catch(() => undefined)
       .finally(() => setLoadingMore(false));
-  }, [activeCategory, search, page]);
+  }, [view, activeCategory, search, page]);
 
   const hasMore = products.length < total;
 
@@ -104,30 +135,86 @@ export default function ProductsPage() {
       <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex flex-wrap gap-2">
           <button
-            onClick={() => setActiveCategory(undefined)}
+            onClick={() => {
+              setView("most-loved");
+              setActiveCategory(undefined);
+            }}
             className={cn(
               "rounded-xl border px-4 py-1.5 text-sm font-medium transition-colors",
-              !activeCategory
+              view === "most-loved"
+                ? "border-brand bg-brand-solid text-white"
+                : "border-ink-200 text-ink-600 hover:bg-ink-50"
+            )}
+          >
+            {t("products.mostLoved")}
+          </button>
+
+          <button
+            onClick={() => {
+              setView("all");
+              setActiveCategory(undefined);
+            }}
+            className={cn(
+              "rounded-xl border px-4 py-1.5 text-sm font-medium transition-colors",
+              view === "all"
                 ? "border-brand bg-brand-solid text-white"
                 : "border-ink-200 text-ink-600 hover:bg-ink-50"
             )}
           >
             {t("products.all")}
           </button>
-          {categories.map((cat) => (
+
+          {/* Every other category lives behind this menu instead of its own
+              pill — with 8 of them, showing all as pills pushed the search
+              box around and wrapped awkwardly on narrower screens. */}
+          <div ref={moreRef} className="relative">
             <button
-              key={cat.id}
-              onClick={() => setActiveCategory(cat.slug)}
+              onClick={() => setMoreOpen((prev) => !prev)}
+              aria-haspopup="menu"
+              aria-expanded={moreOpen}
               className={cn(
-                "rounded-xl border px-4 py-1.5 text-sm font-medium transition-colors",
-                activeCategory === cat.slug
+                "flex items-center gap-1.5 rounded-xl border px-4 py-1.5 text-sm font-medium transition-colors",
+                view === "category"
                   ? "border-brand bg-brand-solid text-white"
                   : "border-ink-200 text-ink-600 hover:bg-ink-50"
               )}
             >
-              {cat.name}
+              <Menu className="h-4 w-4 shrink-0" />
+              <span>{view === "category" && selectedCategory ? selectedCategory.name : t("products.more")}</span>
+              <ChevronDown className="h-3.5 w-3.5 shrink-0" />
             </button>
-          ))}
+
+            {moreOpen && (
+              <div
+                role="menu"
+                className="absolute left-0 top-full z-50 mt-2 min-w-48 overflow-hidden rounded-xl border border-ink-200 bg-surface py-1 shadow-lg"
+              >
+                {categories.map((cat) => {
+                  const active = view === "category" && activeCategory === cat.slug;
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      role="menuitemradio"
+                      aria-checked={active}
+                      onClick={() => {
+                        setView("category");
+                        setActiveCategory(cat.slug);
+                        setMoreOpen(false);
+                      }}
+                      className={cn(
+                        "flex w-full items-center gap-2 px-3 py-2 text-left text-sm transition-colors hover:bg-ink-100",
+                        active ? "font-semibold text-brand" : "text-ink-700"
+                      )}
+                    >
+                      <Check className={cn("h-4 w-4 shrink-0", active ? "opacity-100" : "opacity-0")} />
+                      <span>{cat.name}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         </div>
 
         <div className="relative shrink-0 sm:w-72">

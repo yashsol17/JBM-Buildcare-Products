@@ -59,6 +59,9 @@ export const listProducts = async (
     ...(query.search
       ? { name: { contains: query.search, mode: "insensitive" } }
       : {}),
+    // "Most Loved" — the same curated set already pinned to the front of
+    // the default listing, just filtered down to only those.
+    ...(query.featured ? { featuredRank: { not: null } } : {}),
   };
 
   const [items, total] = await Promise.all([
