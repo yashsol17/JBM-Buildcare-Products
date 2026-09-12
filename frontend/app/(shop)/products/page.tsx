@@ -12,6 +12,7 @@ import { ProductGridSkeleton } from "@/features/products/components/ProductCardS
 import { cn } from "@/lib/utils";
 import { useT } from "@/features/i18n/context/LanguageContext";
 import VoiceSearchButton from "@/features/search/components/VoiceSearchButton";
+import HeroBanner from "@/features/shop/components/HeroBanner";
 
 /**
  * How many products a page of results holds. The API caps this at 100; asking
@@ -93,7 +94,10 @@ export default function ProductsPage() {
   const hasMore = products.length < total;
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-10">
+    <>
+      <HeroBanner />
+
+      <main className="mx-auto max-w-6xl px-4 py-10">
       <h1 className="text-3xl font-bold text-brand">{t("products.title")}</h1>
       <p className="mt-2 text-ink-500">{t("products.subtitle")}</p>
 
@@ -175,6 +179,7 @@ export default function ProductsPage() {
           )}
         </>
       )}
-    </main>
+      </main>
+    </>
   );
 }
