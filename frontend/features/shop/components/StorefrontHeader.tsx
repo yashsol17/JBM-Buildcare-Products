@@ -177,8 +177,9 @@ export default function StorefrontHeader() {
 
       <div className="relative z-10 mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 md:py-5">
         <Link href="/" className="shrink-0">
-          {/* Wordmark is long — drop to the mark alone on the smallest screens
-              so the cart and menu button keep their full tap targets.
+          {/* Shows the wordmark on mobile too, just smaller — not as an h1,
+              since each page already has its own heading and a second one
+              here would compete with it for SEO/accessibility purposes.
               Visibility lives on wrapper spans: putting `hidden` directly on
               BrandLogo collides with its own `inline-flex`, and equal-specificity
               display utilities resolve by stylesheet order, not class order. */}
@@ -186,7 +187,7 @@ export default function StorefrontHeader() {
             <BrandLogo size="md" tagline={t("nav.tagline")} priority />
           </span>
           <span className="block sm:hidden">
-            <BrandLogo size="md" markOnly priority />
+            <BrandLogo size="sm" priority />
           </span>
         </Link>
 
@@ -201,8 +202,12 @@ export default function StorefrontHeader() {
               polls on its own, so a second mounted copy would double the
               request rate. */}
           <div className="flex items-center gap-1 md:ml-3 md:border-l md:border-ink-200 md:pl-3">
-            <LanguageToggle />
-            <ThemeToggle />
+            {/* Language/theme move into the hamburger menu on mobile — kept
+                here for desktop, where there's room for them inline. */}
+            <div className="hidden md:flex md:items-center md:gap-1">
+              <LanguageToggle />
+              <ThemeToggle />
+            </div>
 
             {user && <NotificationBell />}
 
@@ -260,6 +265,11 @@ export default function StorefrontHeader() {
         <nav className="border-t border-ink-200 bg-surface px-4 py-2 md:hidden">
           <div className="flex flex-col gap-1">
             {navLinks}
+
+            <div className="mt-1 flex items-center gap-2 border-t border-ink-200 pt-2">
+              <LanguageToggle />
+              <ThemeToggle />
+            </div>
             {user ? (
               <Link
                 href="/profile"
