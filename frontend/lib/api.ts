@@ -21,6 +21,34 @@ interface RequestOptions {
   body?: unknown;
 }
 
+/**
+ * The backend rotates the refresh token on every use — deletes the old
+ * session, issues a new one. A page that fires several requests at once
+ * (e.g. the admin dashboard's summary/report cards) would otherwise have
+ * every one of them race to refresh independently the moment the access
+ * token expires: only the first actually succeeds, and the rest see their
+ * refresh token already consumed and get "Session expired". Sharing one
+ * in-flight refresh across all callers means everyone waits for the same
+ * result instead of racing each other.
+ */
+let refreshInFlight: Promise<boolean> | null = null;
+
+const refreshAccessToken = (): Promise<boolean> => {
+  if (!refreshInFlight) {
+    refreshInFlight = fetch(`${API_BASE_URL}/auth/refresh`, {
+      method: "POST",
+      credentials: "include",
+    })
+      .then((res) => res.ok)
+      .catch(() => false)
+      .finally(() => {
+        refreshInFlight = null;
+      });
+  }
+
+  return refreshInFlight;
+};
+
 async function handleResponse<T>(res: Response): Promise<T> {
   const body = await res.json().catch(() => ({}));
 
@@ -48,12 +76,9 @@ async function request<T>(
   });
 
   if (res.status === 401 && allowRefresh && path !== "/auth/refresh") {
-    const refreshRes = await fetch(`${API_BASE_URL}/auth/refresh`, {
-      method: "POST",
-      credentials: "include",
-    });
+    const refreshed = await refreshAccessToken();
 
-    if (refreshRes.ok) {
+    if (refreshed) {
       return request<T>(path, options, false);
     }
   }
@@ -73,12 +98,9 @@ async function uploadRequest<T>(
   });
 
   if (res.status === 401 && allowRefresh) {
-    const refreshRes = await fetch(`${API_BASE_URL}/auth/refresh`, {
-      method: "POST",
-      credentials: "include",
-    });
+    const refreshed = await refreshAccessToken();
 
-    if (refreshRes.ok) {
+    if (refreshed) {
       return uploadRequest<T>(path, formData, false);
     }
   }
