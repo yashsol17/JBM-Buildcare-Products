@@ -34,6 +34,7 @@ export default function ProductManager() {
   const [activeProduct, setActiveProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [savingProduct, setSavingProduct] = useState(false);
 
   const refresh = () => {
     setLoading(true);
@@ -107,6 +108,9 @@ export default function ProductManager() {
             mode="edit"
             product={activeProduct}
             categories={categories}
+            formId="edit-product-form"
+            hideActions
+            onSubmittingChange={setSavingProduct}
             onSaved={(product) => {
               setActiveProduct(product);
               refresh();
@@ -156,9 +160,27 @@ export default function ProductManager() {
           />
         </Card>
 
-        <Button variant="outline" className="rounded-xl" onClick={() => setView("list")}>
-          Back to list
-        </Button>
+        <div className="flex gap-3">
+          <Button
+            type="submit"
+            form="edit-product-form"
+            disabled={savingProduct}
+            className="rounded-xl bg-brand-solid hover:bg-brand-solid-hover"
+          >
+            {savingProduct ? "Saving..." : "Save Changes"}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            className="rounded-xl"
+            onClick={() => {
+              setView("list");
+              refresh();
+            }}
+          >
+            Cancel
+          </Button>
+        </div>
       </div>
     );
   }

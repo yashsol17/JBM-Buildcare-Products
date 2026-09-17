@@ -19,12 +19,12 @@ import AddressForm, {
   AddressFormData,
 } from "@/features/addresses/components/AddressForm";
 import { checkout } from "@/features/orders/api/orders.api";
-import { PaymentMethod } from "@/features/orders/types/order.types";
 import { useLanguage } from "@/features/i18n/context/LanguageContext";
 import { payForOrder } from "@/features/payments/utils/payForOrder";
 import {
   formatPrice,
   formatVariantLabel,
+  getEffectivePrice,
 } from "@/features/products/utils/format";
 import { ApiError } from "@/lib/api";
 import { SpinnerBlock } from "@/components/ui/spinner";
@@ -40,7 +40,6 @@ export default function CheckoutPage() {
   const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null);
   const [addingNew, setAddingNew] = useState(false);
   const [notes, setNotes] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("ONLINE");
   const [error, setError] = useState<string | null>(null);
   const [placing, setPlacing] = useState(false);
 
@@ -64,7 +63,10 @@ export default function CheckoutPage() {
 
   const items = cart?.items ?? [];
   const total = items.reduce(
-    (sum, item) => sum + parseFloat(item.variant.price) * item.quantity,
+    (sum, item) =>
+      sum +
+      getEffectivePrice(item.variant.price, item.variant.discountPercent) *
+        item.quantity,
     0
   );
 
@@ -90,14 +92,7 @@ export default function CheckoutPage() {
         notes: notes || undefined,
       });
 
-      const order = res.data.order;
-
-      if (paymentMethod === "ONLINE") {
-        await startOnlinePayment(order.id);
-      } else {
-        await refetchCart();
-        router.push(`/thank-you/${order.id}`);
-      }
+      await startOnlinePayment(res.data.order.id);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Could not place order");
     } finally {
@@ -218,42 +213,12 @@ export default function CheckoutPage() {
 
           <Card className="rounded-2xl border border-ink-200 p-6">
             <h2 className="mb-4 text-lg font-semibold text-ink-700">{t("checkout.payment")}</h2>
-            <RadioGroup
-              value={paymentMethod}
-              onValueChange={(value) => setPaymentMethod(value as PaymentMethod)}
-              className="space-y-3"
-            >
-              <label
-                className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 ${
-                  paymentMethod === "ONLINE"
-                    ? "border-brand bg-brand-subtle"
-                    : "border-ink-200"
-                }`}
-              >
-                <Radio value="ONLINE" className="mt-1" />
-                <div>
-                  <p className="font-medium text-ink-800">{t("checkout.payOnline")}</p>
-                  <p className="text-sm text-ink-500">
-                    {t("checkout.payOnlineHint")}
-                  </p>
-                </div>
-              </label>
-              <label
-                className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 ${
-                  paymentMethod === "OFFLINE"
-                    ? "border-brand bg-brand-subtle"
-                    : "border-ink-200"
-                }`}
-              >
-                <Radio value="OFFLINE" className="mt-1" />
-                <div>
-                  <p className="font-medium text-ink-800">{t("checkout.payLater")}</p>
-                  <p className="text-sm text-ink-500">
-                    {t("checkout.payLaterHint")}
-                  </p>
-                </div>
-              </label>
-            </RadioGroup>
+            <div className="flex items-start gap-3 rounded-xl border border-brand bg-brand-subtle p-4">
+              <div>
+                <p className="font-medium text-ink-800">{t("checkout.payOnline")}</p>
+                <p className="text-sm text-ink-500">{t("checkout.payOnlineHint")}</p>
+              </div>
+            </div>
           </Card>
 
           <Card className="rounded-2xl border border-ink-200 p-6">
@@ -281,7 +246,10 @@ export default function CheckoutPage() {
                   {item.quantity}
                 </span>
                 <span>
-                  {formatPrice(parseFloat(item.variant.price) * item.quantity)}
+                  {formatPrice(
+                    getEffectivePrice(item.variant.price, item.variant.discountPercent) *
+                      item.quantity
+                  )}
                 </span>
               </div>
             ))}
@@ -297,11 +265,7 @@ export default function CheckoutPage() {
               onClick={() => handlePlaceOrder()}
               className="mt-4 h-12 w-full rounded-xl bg-brand-solid hover:bg-brand-solid-hover"
             >
-              {placing
-                ? t("checkout.placing")
-                : paymentMethod === "ONLINE"
-                  ? t("checkout.placeOrderPay")
-                  : t("checkout.placeOrder")}
+              {placing ? t("checkout.placing") : t("checkout.placeOrderPay")}
             </Button>
           )}
         </Card>

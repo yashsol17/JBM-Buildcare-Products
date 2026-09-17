@@ -16,7 +16,7 @@ import Tooltip from "@/components/ui/tooltip";
 import { useAuth } from "@/features/auth/context/AuthContext";
 import SignInPrompt from "@/features/auth/components/SignInPrompt";
 import { useCart } from "@/features/cart/context/CartContext";
-import { formatPrice, formatVariantLabel } from "@/features/products/utils/format";
+import { formatPrice, formatVariantLabel, getEffectivePrice } from "@/features/products/utils/format";
 import { createQuoteRequest } from "@/features/quotes/api/quotes.api";
 import CartSkeleton from "@/features/cart/components/CartSkeleton";
 import CartCrossSell from "@/features/cart/components/CartCrossSell";
@@ -115,7 +115,10 @@ export default function CartPage() {
 
   const items = cart?.items ?? [];
   const total = items.reduce(
-    (sum, item) => sum + parseFloat(item.variant.price) * item.quantity,
+    (sum, item) =>
+      sum +
+      getEffectivePrice(item.variant.price, item.variant.discountPercent) *
+        item.quantity,
     0
   );
   const hasOutOfStockItem = items.some(
@@ -193,7 +196,9 @@ export default function CartPage() {
                     </p>
                     {outOfStock && (
                       <p className="text-xs font-medium text-destructive">
-                        Only {item.variant.stock} left in stock
+                        {item.variant.stock === 0
+                          ? "Out of stock"
+                          : "Limited stock — reduce quantity"}
                       </p>
                     )}
                   </div>
@@ -206,9 +211,19 @@ export default function CartPage() {
                     onChange={(next) => handleQuantityChange(item.id, next)}
                   />
 
-                  <p className="w-20 text-right font-semibold text-ink-800">
-                    {formatPrice(parseFloat(item.variant.price) * item.quantity)}
-                  </p>
+                  <div className="w-24 text-right">
+                    <p className="font-semibold text-ink-800">
+                      {formatPrice(
+                        getEffectivePrice(item.variant.price, item.variant.discountPercent) *
+                          item.quantity
+                      )}
+                    </p>
+                    {Boolean(item.variant.discountPercent) && (
+                      <p className="text-xs text-ink-400 line-through">
+                        {formatPrice(parseFloat(item.variant.price) * item.quantity)}
+                      </p>
+                    )}
+                  </div>
 
                   <Tooltip content={t("cart.removeItem")}>
                     <button

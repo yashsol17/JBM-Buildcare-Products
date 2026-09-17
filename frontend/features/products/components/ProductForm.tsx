@@ -35,6 +35,12 @@ interface ProductFormProps {
   categories: Category[];
   onSaved: (product: Product) => void;
   onCancel: () => void;
+  /** HTML id for the <form>, so an external button can submit it via `form={id}`. */
+  formId?: string;
+  /** Hides the form's own Save/Cancel row — used when the caller renders its
+   *  own action buttons elsewhere (e.g. pinned to the bottom of the page). */
+  hideActions?: boolean;
+  onSubmittingChange?: (submitting: boolean) => void;
 }
 
 export default function ProductForm({
@@ -43,6 +49,9 @@ export default function ProductForm({
   categories,
   onSaved,
   onCancel,
+  formId,
+  hideActions = false,
+  onSubmittingChange,
 }: ProductFormProps) {
   const [name, setName] = useState(product?.name ?? "");
   const [description, setDescription] = useState(product?.description ?? "");
@@ -74,6 +83,7 @@ export default function ProductForm({
     }
 
     setSubmitting(true);
+    onSubmittingChange?.(true);
 
     try {
       if (mode === "create") {
@@ -114,11 +124,12 @@ export default function ProductForm({
       setError(err instanceof ApiError ? err.message : "Something went wrong");
     } finally {
       setSubmitting(false);
+      onSubmittingChange?.(false);
     }
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form id={formId} onSubmit={handleSubmit} className="space-y-6">
       {error && (
         <p className="rounded-lg bg-destructive/10 px-4 py-2 text-sm text-destructive">
           {error}
@@ -323,18 +334,20 @@ export default function ProductForm({
         </div>
       )}
 
-      <div className="flex gap-3">
-        <Button
-          type="submit"
-          disabled={submitting}
-          className="rounded-xl bg-brand-solid hover:bg-brand-solid-hover"
-        >
-          {submitting ? "Saving..." : mode === "create" ? "Create Product" : "Save Changes"}
-        </Button>
-        <Button type="button" variant="outline" onClick={onCancel} className="rounded-xl">
-          Cancel
-        </Button>
-      </div>
+      {!hideActions && (
+        <div className="flex gap-3">
+          <Button
+            type="submit"
+            disabled={submitting}
+            className="rounded-xl bg-brand-solid hover:bg-brand-solid-hover"
+          >
+            {submitting ? "Saving..." : mode === "create" ? "Create Product" : "Save Changes"}
+          </Button>
+          <Button type="button" variant="outline" onClick={onCancel} className="rounded-xl">
+            Cancel
+          </Button>
+        </div>
+      )}
     </form>
   );
 }

@@ -73,6 +73,21 @@ export const formatVariantOption = (
     : formatVariantLabel(variant.unit, variant.value, language);
 
 /**
+ * The price a customer actually pays after any discount. Mirrors the
+ * backend's shared/pricing.ts exactly (whole-percent off, rounded to 2
+ * decimal places) so what's shown here never drifts from what's charged
+ * at checkout.
+ */
+export const getEffectivePrice = (
+  price: string | number,
+  discountPercent?: number | null
+): number => {
+  const base = typeof price === "string" ? parseFloat(price) : price;
+  if (!discountPercent) return base;
+  return Math.round(base * (100 - discountPercent)) / 100;
+};
+
+/**
  * Price as shown to a customer: a firm rate, or the range it sits in.
  * Ranges are never purchasable, so this is display-only.
  */

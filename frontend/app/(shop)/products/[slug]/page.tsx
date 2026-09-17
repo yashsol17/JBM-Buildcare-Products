@@ -14,6 +14,7 @@ import VariantSelector from "@/features/products/components/VariantSelector";
 import FrequentlyBoughtTogether from "@/features/products/components/FrequentlyBoughtTogether";
 import ProductDetailSkeleton from "@/features/products/components/ProductDetailSkeleton";
 import { formatPriceRange } from "@/features/products/utils/format";
+import DiscountedPrice from "@/features/products/components/DiscountedPrice";
 import { ApiError } from "@/lib/api";
 import { Spinner } from "@/components/ui/spinner";
 import { useAuth } from "@/features/auth/context/AuthContext";
@@ -254,10 +255,16 @@ export default function ProductDetailPage() {
                 <p className="text-2xl font-bold text-brand">
                   {t("products.onRequest")}
                 </p>
-              ) : (
+              ) : isRanged ? (
                 <p className="text-3xl font-bold text-ink-800">
                   {formatPriceRange(selectedVariant.price, selectedVariant.priceMax)}
                 </p>
+              ) : (
+                <DiscountedPrice
+                  price={selectedVariant.price}
+                  discountPercent={selectedVariant.discountPercent}
+                  size="detail"
+                />
               )}
 
               {product.enquiryOnly && (
@@ -304,7 +311,7 @@ export default function ProductDetailPage() {
                   {syncing ? (
                     <Spinner />
                   ) : (
-                    t("products.stockLeft", { count: selectedVariant.stock })
+                    t("products.inStock")
                   )}
                 </span>
               </div>
@@ -323,7 +330,7 @@ export default function ProductDetailPage() {
                     onChange={setQuantity}
                   />
                   <span className="text-sm text-ink-500">
-                    {t("products.stockLeft", { count: selectedVariant.stock })}
+                    {t("products.inStock")}
                   </span>
                 </div>
               )}
@@ -347,7 +354,7 @@ export default function ProductDetailPage() {
             <button
               type="button"
               onClick={handleBulkQuoteClick}
-              className="mt-3 flex w-full items-center justify-center gap-1 rounded-xl border border-dashed border-brand/40 py-2.5 text-sm font-medium text-brand hover:bg-brand-solid/5"
+              className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border-2 border-brand bg-brand-subtle py-3 text-sm font-semibold text-brand shadow-sm transition-colors hover:bg-brand-solid hover:text-white"
             >
               <Layers className="h-4 w-4" /> {t("products.bulkPricing")}
             </button>

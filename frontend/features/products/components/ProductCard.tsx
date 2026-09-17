@@ -7,7 +7,8 @@ import { Package } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { useLanguage } from "@/features/i18n/context/LanguageContext";
 import { Product } from "../types/product.types";
-import { formatPrice } from "../utils/format";
+import { formatPrice, getEffectivePrice } from "../utils/format";
+import DiscountedPrice from "./DiscountedPrice";
 
 interface ProductCardProps {
   product: Product;
@@ -19,8 +20,15 @@ export default function ProductCard({ product }: ProductCardProps) {
     product.images.find((img) => img.isPrimary) ?? product.images[0];
 
   const activeVariants = product.variants.filter((v) => v.isActive);
-  const lowestPrice = activeVariants.length
-    ? Math.min(...activeVariants.map((v) => parseFloat(v.price)))
+  // Lowest by what the customer would actually pay, not the list price — a
+  // heavily-discounted pricier size can undercut a cheaper undiscounted one.
+  const cheapestVariant = activeVariants.length
+    ? activeVariants.reduce((lowest, v) =>
+        getEffectivePrice(v.price, v.discountPercent) <
+        getEffectivePrice(lowest.price, lowest.discountPercent)
+          ? v
+          : lowest
+      )
     : null;
   const isOutOfStock = activeVariants.every((v) => v.stock === 0);
 
@@ -60,10 +68,12 @@ export default function ProductCard({ product }: ProductCardProps) {
           {product.enquiryOnly ? (
             <p className="font-semibold text-brand">{t("products.onRequest")}</p>
           ) : (
-            lowestPrice !== null && (
-              <p className="text-brand font-bold">
-                {t("products.priceFrom", { price: formatPrice(lowestPrice) })}
-              </p>
+            cheapestVariant && (
+              <DiscountedPrice
+                price={cheapestVariant.price}
+                discountPercent={cheapestVariant.discountPercent}
+                size="card"
+              />
             )
           )}
         </div>

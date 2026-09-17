@@ -13,6 +13,8 @@ const variantSchema = z.object({
   grade: z.union([z.string().trim().max(30), z.literal("")]).optional(),
   /// Upper bound of a quoted range. Must sit above `price`, checked below.
   priceMax: z.coerce.number().nonnegative().nullable().optional(),
+  /// Whole-number percent off `price`. null/0 clears it.
+  discountPercent: z.coerce.number().int().min(0).max(100).nullable().optional(),
 }).refine(
   (v) => v.priceMax == null || v.priceMax >= v.price,
   { message: "Maximum price must be at least the minimum price", path: ["priceMax"] }
@@ -62,6 +64,7 @@ export const updateVariantSchema = z.object({
   price: z.coerce.number().nonnegative().optional(),
   grade: z.union([z.string().trim().max(30), z.literal("")]).optional(),
   priceMax: z.coerce.number().nonnegative().nullable().optional(),
+  discountPercent: z.coerce.number().int().min(0).max(100).nullable().optional(),
   stock: z.coerce.number().int().nonnegative().optional(),
   isActive: z.coerce.boolean().optional(),
   // null clears the override and falls back to the global default.

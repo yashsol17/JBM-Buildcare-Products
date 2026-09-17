@@ -42,6 +42,8 @@ interface VariantInput {
   value: number;
   sku: string;
   price: number;
+  /** Whole-number percent off `price`; null/0 clears it. */
+  discountPercent?: number | null;
   stock: number;
 }
 

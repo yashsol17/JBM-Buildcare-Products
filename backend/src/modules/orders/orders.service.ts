@@ -7,6 +7,7 @@ import {
   StockActor,
 } from "../../shared/stock/stockMovement.js";
 import { createNotification } from "../notifications/notifications.service.js";
+import { getEffectivePrice } from "../../shared/pricing.js";
 import { ORDER_STATUS_LABELS } from "./orders.constants.js";
 
 import {
@@ -221,7 +222,10 @@ export const checkout = async (userId: string, data: CheckoutInput) => {
         actor: null,
       });
 
-      const lineTotal = variant.price.mul(cartItem.quantity);
+      // Discounted rate, not the list price — this is what the customer
+      // actually agreed to pay when they saw it on the product page.
+      const unitPrice = getEffectivePrice(variant.price, variant.discountPercent);
+      const lineTotal = unitPrice.mul(cartItem.quantity);
       total = total.add(lineTotal);
 
       orderItemsData.push({
@@ -230,7 +234,7 @@ export const checkout = async (userId: string, data: CheckoutInput) => {
         variantLabel: `${variant.value} ${variant.unit}`,
         sku: variant.sku,
         hsnCode: variant.product.hsnCode,
-        unitPrice: variant.price,
+        unitPrice,
         quantity: cartItem.quantity,
         lineTotal,
       });

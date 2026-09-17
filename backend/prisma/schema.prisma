@@ -259,6 +259,13 @@ model ProductVariant {
   /// very different ideas of "running low", so this is set per size, not per product.
   lowStockThreshold Int?
 
+  /// Whole-number percentage off `price`, shown to customers as a struck-
+  /// through original price alongside the discounted one. Null or 0 means no
+  /// discount. Only meaningful for a firm price — never applied to a ranged
+  /// (priceMax-quoted) or enquiry-only listing, since those have no fixed
+  /// rate to discount from.
+  discountPercent Int?
+
   cartItems      CartItem[]
   orderItems     OrderItem[]
   stockMovements StockMovement[]

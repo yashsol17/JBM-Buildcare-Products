@@ -24,6 +24,8 @@ export interface ProductVariant {
   price: string;
   /** Upper bound when the item is quoted as a range; null for a firm price. */
   priceMax: string | null;
+  /** Whole-number percent off `price`; null/0 means no discount. */
+  discountPercent: number | null;
   /** Aggregate grading such as "20 mm"; null for ungraded products. */
   grade: string | null;
   stock: number;

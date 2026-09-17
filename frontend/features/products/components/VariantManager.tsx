@@ -31,12 +31,18 @@ export default function VariantManager({
     value: "",
     sku: "",
     price: "",
+    discountPercent: "",
     stock: "",
   });
 
   const handleFieldUpdate = async (
     variant: ProductVariant,
-    patch: Partial<{ price: number; stock: number; isActive: boolean }>
+    patch: Partial<{
+      price: number;
+      discountPercent: number | null;
+      stock: number;
+      isActive: boolean;
+    }>
   ) => {
     setError(null);
     try {
@@ -67,10 +73,11 @@ export default function VariantManager({
         value: Number(newRow.value),
         sku: newRow.sku,
         price: Number(newRow.price),
+        discountPercent: newRow.discountPercent ? Number(newRow.discountPercent) : null,
         stock: Number(newRow.stock),
       });
       onChange([...variants, res.data.variant]);
-      setNewRow({ unit: "KG", value: "", sku: "", price: "", stock: "" });
+      setNewRow({ unit: "KG", value: "", sku: "", price: "", discountPercent: "", stock: "" });
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Could not add variant");
     }
@@ -88,7 +95,7 @@ export default function VariantManager({
         {variants.map((variant) => (
           <div
             key={variant.id}
-            className="grid grid-cols-2 items-center gap-2 rounded-xl border border-ink-200 p-3 sm:grid-cols-6"
+            className="grid grid-cols-2 items-center gap-2 rounded-xl border border-ink-200 p-3 sm:grid-cols-7"
           >
             <span className="text-sm font-medium text-ink-600">
               {formatVariantLabel(variant.unit, variant.value)}
@@ -103,6 +110,21 @@ export default function VariantManager({
                 e.target.value !== variant.price &&
                 handleFieldUpdate(variant, { price: Number(e.target.value) })
               }
+              className="h-9 rounded-lg"
+            />
+            <Input
+              key={`${variant.id}-discount-${variant.discountPercent}`}
+              type="number"
+              min={0}
+              max={100}
+              placeholder="Discount %"
+              defaultValue={variant.discountPercent ?? ""}
+              onBlur={(e) => {
+                const next = e.target.value === "" ? null : Number(e.target.value);
+                if (next !== (variant.discountPercent ?? null)) {
+                  handleFieldUpdate(variant, { discountPercent: next });
+                }
+              }}
               className="h-9 rounded-lg"
             />
             <div className="flex items-center gap-2">
@@ -140,7 +162,7 @@ export default function VariantManager({
         ))}
       </div>
 
-      <div className="grid grid-cols-2 gap-2 rounded-xl border border-dashed border-ink-300 p-3 sm:grid-cols-6">
+      <div className="grid grid-cols-2 gap-2 rounded-xl border border-dashed border-ink-300 p-3 sm:grid-cols-7">
         <select
           value={newRow.unit}
           onChange={(e) => setNewRow((r) => ({ ...r, unit: e.target.value as UnitType }))}
@@ -171,6 +193,15 @@ export default function VariantManager({
           step="0.01"
           value={newRow.price}
           onChange={(e) => setNewRow((r) => ({ ...r, price: e.target.value }))}
+          className="h-9 rounded-lg"
+        />
+        <Input
+          placeholder="Discount %"
+          type="number"
+          min={0}
+          max={100}
+          value={newRow.discountPercent}
+          onChange={(e) => setNewRow((r) => ({ ...r, discountPercent: e.target.value }))}
           className="h-9 rounded-lg"
         />
         <Input

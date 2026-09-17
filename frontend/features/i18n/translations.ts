@@ -235,10 +235,15 @@ export const translations = {
     hi: "{price} से",
     mr: "{price} पासून",
   },
-  "products.stockLeft": {
-    en: "{count} in stock",
-    hi: "{count} स्टॉक में",
-    mr: "स्टॉकमध्ये {count}",
+  "products.percentOff": {
+    en: "{percent}% off",
+    hi: "{percent}% छूट",
+    mr: "{percent}% सूट",
+  },
+  "products.inStock": {
+    en: "In stock",
+    hi: "स्टॉक में उपलब्ध",
+    mr: "स्टॉकमध्ये उपलब्ध",
   },
   "products.descriptionInEnglish": {
     en: "Shown in English",
