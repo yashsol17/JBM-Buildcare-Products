@@ -1,11 +1,12 @@
 "use client";
 
 import { useT } from "@/features/i18n/context/LanguageContext";
-import { formatPrice, getEffectivePrice } from "../utils/format";
+import { formatPrice, getDiscountPercentLabel, getEffectivePrice } from "../utils/format";
 
 interface DiscountedPriceProps {
   price: string | number;
   discountPercent?: number | null;
+  discountAmount?: string | number | null;
   /** "card" for the smaller catalogue-grid treatment, "detail" for the
    *  larger product-page price block. */
   size?: "card" | "detail";
@@ -21,12 +22,14 @@ interface DiscountedPriceProps {
 export default function DiscountedPrice({
   price,
   discountPercent,
+  discountAmount,
   size = "card",
   className = "",
 }: DiscountedPriceProps) {
   const t = useT();
-  const hasDiscount = Boolean(discountPercent && discountPercent > 0);
-  const effective = getEffectivePrice(price, discountPercent);
+  const effective = getEffectivePrice(price, discountPercent, discountAmount);
+  const percentLabel = getDiscountPercentLabel(price, discountPercent, discountAmount);
+  const hasDiscount = percentLabel !== null && percentLabel > 0;
 
   if (!hasDiscount) {
     return (
@@ -58,7 +61,7 @@ export default function DiscountedPrice({
             size === "detail" ? "px-2.5 py-1 text-sm" : "px-1.5 py-0.5 text-[11px]"
           }`}
         >
-          {t("products.percentOff", { percent: discountPercent as number })}
+          {t("products.percentOff", { percent: percentLabel })}
         </span>
       </div>
     </div>

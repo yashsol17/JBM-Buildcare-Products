@@ -7,6 +7,7 @@ export interface CartItemVariant {
   sku: string;
   price: string;
   discountPercent: number | null;
+  discountAmount: string | null;
   stock: number;
   isActive: boolean;
   product: Pick<Product, "id" | "name" | "slug"> & {

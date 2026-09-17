@@ -263,6 +263,7 @@ export default function ProductDetailPage() {
                 <DiscountedPrice
                   price={selectedVariant.price}
                   discountPercent={selectedVariant.discountPercent}
+                  discountAmount={selectedVariant.discountAmount}
                   size="detail"
                 />
               )}

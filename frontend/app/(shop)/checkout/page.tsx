@@ -65,7 +65,7 @@ export default function CheckoutPage() {
   const total = items.reduce(
     (sum, item) =>
       sum +
-      getEffectivePrice(item.variant.price, item.variant.discountPercent) *
+      getEffectivePrice(item.variant.price, item.variant.discountPercent, item.variant.discountAmount) *
         item.quantity,
     0
   );
@@ -247,7 +247,7 @@ export default function CheckoutPage() {
                 </span>
                 <span>
                   {formatPrice(
-                    getEffectivePrice(item.variant.price, item.variant.discountPercent) *
+                    getEffectivePrice(item.variant.price, item.variant.discountPercent, item.variant.discountAmount) *
                       item.quantity
                   )}
                 </span>

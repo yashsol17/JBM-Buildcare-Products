@@ -24,8 +24,8 @@ export default function ProductCard({ product }: ProductCardProps) {
   // heavily-discounted pricier size can undercut a cheaper undiscounted one.
   const cheapestVariant = activeVariants.length
     ? activeVariants.reduce((lowest, v) =>
-        getEffectivePrice(v.price, v.discountPercent) <
-        getEffectivePrice(lowest.price, lowest.discountPercent)
+        getEffectivePrice(v.price, v.discountPercent, v.discountAmount) <
+        getEffectivePrice(lowest.price, lowest.discountPercent, lowest.discountAmount)
           ? v
           : lowest
       )
@@ -72,6 +72,7 @@ export default function ProductCard({ product }: ProductCardProps) {
               <DiscountedPrice
                 price={cheapestVariant.price}
                 discountPercent={cheapestVariant.discountPercent}
+                discountAmount={cheapestVariant.discountAmount}
                 size="card"
               />
             )

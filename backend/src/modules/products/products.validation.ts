@@ -13,11 +13,21 @@ const variantSchema = z.object({
   grade: z.union([z.string().trim().max(30), z.literal("")]).optional(),
   /// Upper bound of a quoted range. Must sit above `price`, checked below.
   priceMax: z.coerce.number().nonnegative().nullable().optional(),
-  /// Whole-number percent off `price`. null/0 clears it.
+  /// Whole-number percent off `price`. null/0 clears it. Mutually exclusive
+  /// with discountAmount.
   discountPercent: z.coerce.number().int().min(0).max(100).nullable().optional(),
+  /// Flat rupee amount off `price`. null/0 clears it. Mutually exclusive
+  /// with discountPercent.
+  discountAmount: z.coerce.number().nonnegative().nullable().optional(),
 }).refine(
   (v) => v.priceMax == null || v.priceMax >= v.price,
   { message: "Maximum price must be at least the minimum price", path: ["priceMax"] }
+).refine(
+  (v) => !(v.discountPercent && v.discountAmount),
+  { message: "Set either a percent or an amount discount, not both", path: ["discountAmount"] }
+).refine(
+  (v) => v.discountAmount == null || v.discountAmount <= v.price,
+  { message: "Discount amount cannot exceed the price", path: ["discountAmount"] }
 );
 
 const datasheetUrlSchema = z.union([z.url("Enter a valid URL").max(500), z.literal("")]);
@@ -65,6 +75,7 @@ export const updateVariantSchema = z.object({
   grade: z.union([z.string().trim().max(30), z.literal("")]).optional(),
   priceMax: z.coerce.number().nonnegative().nullable().optional(),
   discountPercent: z.coerce.number().int().min(0).max(100).nullable().optional(),
+  discountAmount: z.coerce.number().nonnegative().nullable().optional(),
   stock: z.coerce.number().int().nonnegative().optional(),
   isActive: z.coerce.boolean().optional(),
   // null clears the override and falls back to the global default.
@@ -75,7 +86,10 @@ export const updateVariantSchema = z.object({
   manufacturingDate: z.coerce.date().optional(),
   expiryDate: z.coerce.date().optional(),
   managerName: z.string().trim().max(200).optional(),
-});
+}).refine(
+  (v) => !(v.discountPercent && v.discountAmount),
+  { message: "Set either a percent or an amount discount, not both", path: ["discountAmount"] }
+);
 
 /// Fields an Inventory-only manager may change. Anything outside this set is
 /// product-catalog editing and needs MANAGE_PRODUCTS.

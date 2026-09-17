@@ -44,6 +44,8 @@ interface VariantInput {
   price: number;
   /** Whole-number percent off `price`; null/0 clears it. */
   discountPercent?: number | null;
+  /** Flat rupee amount off `price`; null/0 clears it. */
+  discountAmount?: number | null;
   stock: number;
 }
 

@@ -224,7 +224,11 @@ export const checkout = async (userId: string, data: CheckoutInput) => {
 
       // Discounted rate, not the list price — this is what the customer
       // actually agreed to pay when they saw it on the product page.
-      const unitPrice = getEffectivePrice(variant.price, variant.discountPercent);
+      const unitPrice = getEffectivePrice(
+        variant.price,
+        variant.discountPercent,
+        variant.discountAmount
+      );
       const lineTotal = unitPrice.mul(cartItem.quantity);
       total = total.add(lineTotal);
 

@@ -74,17 +74,45 @@ export const formatVariantOption = (
 
 /**
  * The price a customer actually pays after any discount. Mirrors the
- * backend's shared/pricing.ts exactly (whole-percent off, rounded to 2
- * decimal places) so what's shown here never drifts from what's charged
- * at checkout.
+ * backend's shared/pricing.ts exactly (flat amount takes priority over
+ * percent, rounded to 2 decimal places, never below zero) so what's shown
+ * here never drifts from what's charged at checkout.
  */
 export const getEffectivePrice = (
   price: string | number,
-  discountPercent?: number | null
+  discountPercent?: number | null,
+  discountAmount?: string | number | null
 ): number => {
   const base = typeof price === "string" ? parseFloat(price) : price;
-  if (!discountPercent) return base;
-  return Math.round(base * (100 - discountPercent)) / 100;
+
+  if (discountAmount) {
+    const amount = typeof discountAmount === "string" ? parseFloat(discountAmount) : discountAmount;
+    return Math.max(0, Math.round((base - amount) * 100) / 100);
+  }
+
+  if (discountPercent) {
+    return Math.round(base * (100 - discountPercent)) / 100;
+  }
+
+  return base;
+};
+
+/** The percent-off value to show in a badge, whichever discount mode is set. */
+export const getDiscountPercentLabel = (
+  price: string | number,
+  discountPercent?: number | null,
+  discountAmount?: string | number | null
+): number | null => {
+  if (discountPercent) return discountPercent;
+
+  if (discountAmount) {
+    const base = typeof price === "string" ? parseFloat(price) : price;
+    const amount = typeof discountAmount === "string" ? parseFloat(discountAmount) : discountAmount;
+    if (base <= 0) return null;
+    return Math.round((amount / base) * 100);
+  }
+
+  return null;
 };
 
 /**

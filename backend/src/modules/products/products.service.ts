@@ -299,6 +299,12 @@ export const updateVariant = async (
   const { batchNumber, manufacturingDate, expiryDate, managerName, ...variantData } =
     data;
 
+  // The two discount modes are mutually exclusive on the model — switching
+  // to one clears any stale value left over from the other, so a variant
+  // never ends up with both set at once outside of this single request.
+  if (variantData.discountPercent) variantData.discountAmount = null;
+  else if (variantData.discountAmount) variantData.discountPercent = null;
+
   const updated = await prisma.productVariant.update({
     where: { id: variantId },
     data: {

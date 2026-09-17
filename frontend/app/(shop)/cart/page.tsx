@@ -117,7 +117,7 @@ export default function CartPage() {
   const total = items.reduce(
     (sum, item) =>
       sum +
-      getEffectivePrice(item.variant.price, item.variant.discountPercent) *
+      getEffectivePrice(item.variant.price, item.variant.discountPercent, item.variant.discountAmount) *
         item.quantity,
     0
   );
@@ -214,7 +214,7 @@ export default function CartPage() {
                   <div className="w-24 text-right">
                     <p className="font-semibold text-ink-800">
                       {formatPrice(
-                        getEffectivePrice(item.variant.price, item.variant.discountPercent) *
+                        getEffectivePrice(item.variant.price, item.variant.discountPercent, item.variant.discountAmount) *
                           item.quantity
                       )}
                     </p>

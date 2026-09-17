@@ -14,6 +14,14 @@ import LowStockBadge from "./LowStockBadge";
 
 const UNIT_OPTIONS: UnitType[] = ["KG", "GRAM", "LITRE", "ML", "PIECE"];
 
+type DiscountMode = "none" | "percent" | "amount";
+
+const discountModeOf = (variant: Pick<ProductVariant, "discountPercent" | "discountAmount">): DiscountMode => {
+  if (variant.discountPercent) return "percent";
+  if (variant.discountAmount) return "amount";
+  return "none";
+};
+
 interface VariantManagerProps {
   productId: string;
   variants: ProductVariant[];
@@ -26,12 +34,17 @@ export default function VariantManager({
   onChange,
 }: VariantManagerProps) {
   const [error, setError] = useState<string | null>(null);
+  // Which discount mode each existing variant's dropdown is showing — seeded
+  // from the variant's current data, but tracked locally so switching modes
+  // swaps the visible input before the value is actually saved on blur.
+  const [discountModes, setDiscountModes] = useState<Record<string, DiscountMode>>({});
   const [newRow, setNewRow] = useState({
     unit: "KG" as UnitType,
     value: "",
     sku: "",
     price: "",
-    discountPercent: "",
+    discountMode: "none" as DiscountMode,
+    discountValue: "",
     stock: "",
   });
 
@@ -40,6 +53,7 @@ export default function VariantManager({
     patch: Partial<{
       price: number;
       discountPercent: number | null;
+      discountAmount: number | null;
       stock: number;
       isActive: boolean;
     }>
@@ -68,16 +82,26 @@ export default function VariantManager({
   const handleAdd = async () => {
     setError(null);
     try {
+      const discountValue = newRow.discountValue ? Number(newRow.discountValue) : null;
       const res = await addVariant(productId, {
         unit: newRow.unit,
         value: Number(newRow.value),
         sku: newRow.sku,
         price: Number(newRow.price),
-        discountPercent: newRow.discountPercent ? Number(newRow.discountPercent) : null,
+        discountPercent: newRow.discountMode === "percent" ? discountValue : null,
+        discountAmount: newRow.discountMode === "amount" ? discountValue : null,
         stock: Number(newRow.stock),
       });
       onChange([...variants, res.data.variant]);
-      setNewRow({ unit: "KG", value: "", sku: "", price: "", discountPercent: "", stock: "" });
+      setNewRow({
+        unit: "KG",
+        value: "",
+        sku: "",
+        price: "",
+        discountMode: "none",
+        discountValue: "",
+        stock: "",
+      });
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Could not add variant");
     }
@@ -112,21 +136,54 @@ export default function VariantManager({
               }
               className="h-9 rounded-lg"
             />
-            <Input
-              key={`${variant.id}-discount-${variant.discountPercent}`}
-              type="number"
-              min={0}
-              max={100}
-              placeholder="Discount %"
-              defaultValue={variant.discountPercent ?? ""}
-              onBlur={(e) => {
-                const next = e.target.value === "" ? null : Number(e.target.value);
-                if (next !== (variant.discountPercent ?? null)) {
-                  handleFieldUpdate(variant, { discountPercent: next });
-                }
-              }}
-              className="h-9 rounded-lg"
-            />
+            {(() => {
+              const mode = discountModes[variant.id] ?? discountModeOf(variant);
+              const currentValue =
+                mode === "percent"
+                  ? (variant.discountPercent ?? "")
+                  : mode === "amount"
+                    ? (variant.discountAmount ?? "")
+                    : "";
+
+              return (
+                <div className="flex items-center gap-1">
+                  <select
+                    value={mode}
+                    onChange={(e) => {
+                      const nextMode = e.target.value as DiscountMode;
+                      setDiscountModes((m) => ({ ...m, [variant.id]: nextMode }));
+                      if (nextMode === "none") {
+                        handleFieldUpdate(variant, { discountPercent: null, discountAmount: null });
+                      }
+                    }}
+                    className="h-9 rounded-lg border border-input bg-transparent px-1 text-xs"
+                  >
+                    <option value="none">No discount</option>
+                    <option value="percent">%</option>
+                    <option value="amount">₹ off</option>
+                  </select>
+                  {mode !== "none" && (
+                    <Input
+                      key={`${variant.id}-discount-${mode}-${currentValue}`}
+                      type="number"
+                      min={0}
+                      max={mode === "percent" ? 100 : undefined}
+                      placeholder={mode === "percent" ? "%" : "₹"}
+                      defaultValue={currentValue}
+                      onBlur={(e) => {
+                        const next = e.target.value === "" ? null : Number(e.target.value);
+                        if (mode === "percent" && next !== (variant.discountPercent ?? null)) {
+                          handleFieldUpdate(variant, { discountPercent: next, discountAmount: null });
+                        } else if (mode === "amount" && next !== (variant.discountAmount ? Number(variant.discountAmount) : null)) {
+                          handleFieldUpdate(variant, { discountAmount: next, discountPercent: null });
+                        }
+                      }}
+                      className="h-9 w-20 rounded-lg"
+                    />
+                  )}
+                </div>
+              );
+            })()}
             <div className="flex items-center gap-2">
               <Input
                 key={`${variant.id}-stock-${variant.stock}`}
@@ -195,15 +252,34 @@ export default function VariantManager({
           onChange={(e) => setNewRow((r) => ({ ...r, price: e.target.value }))}
           className="h-9 rounded-lg"
         />
-        <Input
-          placeholder="Discount %"
-          type="number"
-          min={0}
-          max={100}
-          value={newRow.discountPercent}
-          onChange={(e) => setNewRow((r) => ({ ...r, discountPercent: e.target.value }))}
-          className="h-9 rounded-lg"
-        />
+        <div className="flex items-center gap-1">
+          <select
+            value={newRow.discountMode}
+            onChange={(e) =>
+              setNewRow((r) => ({
+                ...r,
+                discountMode: e.target.value as DiscountMode,
+                discountValue: e.target.value === "none" ? "" : r.discountValue,
+              }))
+            }
+            className="h-9 rounded-lg border border-input bg-transparent px-1 text-xs"
+          >
+            <option value="none">No discount</option>
+            <option value="percent">%</option>
+            <option value="amount">₹ off</option>
+          </select>
+          {newRow.discountMode !== "none" && (
+            <Input
+              type="number"
+              min={0}
+              max={newRow.discountMode === "percent" ? 100 : undefined}
+              placeholder={newRow.discountMode === "percent" ? "%" : "₹"}
+              value={newRow.discountValue}
+              onChange={(e) => setNewRow((r) => ({ ...r, discountValue: e.target.value }))}
+              className="h-9 w-20 rounded-lg"
+            />
+          )}
+        </div>
         <Input
           placeholder="Stock"
           type="number"

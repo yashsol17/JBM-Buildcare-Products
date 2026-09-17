@@ -261,10 +261,16 @@ model ProductVariant {
 
   /// Whole-number percentage off `price`, shown to customers as a struck-
   /// through original price alongside the discounted one. Null or 0 means no
-  /// discount. Only meaningful for a firm price — never applied to a ranged
-  /// (priceMax-quoted) or enquiry-only listing, since those have no fixed
-  /// rate to discount from.
+  /// discount. Mutually exclusive with `discountAmount` — an admin picks one
+  /// mode or the other. Only meaningful for a firm price — never applied to a
+  /// ranged (priceMax-quoted) or enquiry-only listing, since those have no
+  /// fixed rate to discount from.
   discountPercent Int?
+
+  /// Flat rupee amount off `price`, as an alternative to `discountPercent`
+  /// for admins who think in ₹ rather than %. Mutually exclusive with
+  /// `discountPercent`. Same firm-price-only restriction applies.
+  discountAmount Decimal? @db.Decimal(10, 2)
 
   cartItems      CartItem[]
   orderItems     OrderItem[]
