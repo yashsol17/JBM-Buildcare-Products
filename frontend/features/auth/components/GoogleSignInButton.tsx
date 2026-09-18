@@ -38,6 +38,8 @@ export default function GoogleSignInButton({
           onSuccess={(res) => onSuccess(res.credential)}
           onError={onError}
           width={width}
+          shape="pill"
+          size="large"
         />
       )}
     </div>
