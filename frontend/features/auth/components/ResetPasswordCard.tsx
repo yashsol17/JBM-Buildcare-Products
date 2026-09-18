@@ -42,7 +42,7 @@ export default function ResetPasswordCard() {
 
   if (!token) {
     return (
-      <Card className="w-full max-w-lg rounded-3xl border border-ink-200 bg-surface p-10 shadow-xl">
+      <Card className="w-full max-w-lg rounded-3xl border border-ink-200/40 bg-surface/40 p-10 shadow-[0_8px_32px_-12px_rgba(15,23,42,0.35)] backdrop-blur-xl">
         <h1 className="text-2xl font-bold text-brand">Invalid link</h1>
         <p className="mt-3 text-ink-500">
           This reset link is missing or invalid. Please request a new one from{" "}
@@ -76,7 +76,7 @@ export default function ResetPasswordCard() {
   };
 
   return (
-    <Card className="w-full max-w-lg rounded-3xl border border-ink-200 bg-surface p-10 shadow-xl">
+    <Card className="w-full max-w-lg rounded-3xl border border-ink-200/40 bg-surface/40 p-10 shadow-[0_8px_32px_-12px_rgba(15,23,42,0.35)] backdrop-blur-xl">
       <Link href="/" className="mb-6 inline-flex lg:hidden">
         <BrandLogo size="sm" priority />
       </Link>

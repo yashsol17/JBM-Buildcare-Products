@@ -249,15 +249,15 @@ export default function ProductManager() {
                           setActiveProduct(product);
                           setView("edit");
                         }}
-                        className="text-ink-400 hover:text-brand"
+                        className="flex items-center gap-1.5 rounded-lg border border-ink-200 px-2.5 py-1.5 text-xs font-medium text-ink-600 hover:border-brand hover:text-brand"
                       >
-                        <Pencil className="h-4 w-4" />
+                        <Pencil className="h-3.5 w-3.5" /> Edit
                       </button>
                       <button
                         onClick={() => handleDelete(product)}
-                        className="text-ink-400 hover:text-destructive"
+                        className="flex items-center gap-1.5 rounded-lg border border-ink-200 px-2.5 py-1.5 text-xs font-medium text-ink-600 hover:border-destructive hover:text-destructive"
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 className="h-3.5 w-3.5" /> Delete
                       </button>
                     </div>
                   </td>

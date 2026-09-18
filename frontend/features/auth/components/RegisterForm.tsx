@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { GoogleLogin } from "@react-oauth/google";
+import GoogleSignInButton from "./GoogleSignInButton";
 import { Mail, Lock, User, Eye, EyeOff, UserPlus, Phone, Store, ArrowRight, LogIn } from "lucide-react";
 
 import { Input } from "@/components/ui/input";
@@ -304,15 +304,10 @@ export default function RegisterForm() {
         <ArrowRight className="h-4 w-4 shrink-0 text-ink-400" />
       </button>
 
-      <div className="flex justify-center">
-        <GoogleLogin
-          onSuccess={(credentialResponse) =>
-            handleGoogleSuccess(credentialResponse.credential)
-          }
-          onError={() => setFormError(t("auth.googleFailed"))}
-          width="384"
-        />
-      </div>
+      <GoogleSignInButton
+        onSuccess={handleGoogleSuccess}
+        onError={() => setFormError(t("auth.googleFailed"))}
+      />
 
       {/* Mirrors the sign-in page's block so the two pages feel like a pair. */}
       <div className="rounded-xl border border-brand/20 bg-brand-solid/[0.03] p-4 text-center">

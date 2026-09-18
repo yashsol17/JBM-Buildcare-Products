@@ -10,7 +10,7 @@ import { useT } from "@/features/i18n/context/LanguageContext";
 export default function LoginCard() {
   const t = useT();
   return (
-    <Card className="w-full max-w-lg rounded-3xl border border-ink-200 bg-surface p-10 shadow-xl">
+    <Card className="w-full max-w-lg rounded-3xl border border-ink-200/40 bg-surface/40 p-10 shadow-[0_8px_32px_-12px_rgba(15,23,42,0.35)] backdrop-blur-xl">
       {/* The brand panel is hidden below lg, so this keeps the logo present
           on mobile where it would otherwise disappear entirely. */}
       <Link href="/" className="mb-6 inline-flex lg:hidden">

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { GoogleLogin } from "@react-oauth/google";
+import GoogleSignInButton from "./GoogleSignInButton";
 import {
   Mail,
   Lock,
@@ -270,15 +270,10 @@ export default function LoginForm() {
 
       {/* Google */}
 
-      <div className="flex justify-center">
-        <GoogleLogin
-          onSuccess={(credentialResponse) =>
-            handleGoogleSuccess(credentialResponse.credential)
-          }
-          onError={() => setFormError(t("auth.googleFailed"))}
-          width="384"
-        />
-      </div>
+      <GoogleSignInButton
+        onSuccess={handleGoogleSuccess}
+        onError={() => setFormError(t("auth.googleFailed"))}
+      />
 
       {/* Footer */}
 

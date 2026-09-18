@@ -29,7 +29,7 @@ export default function VerifyEmailCard() {
 
   if (!email) {
     return (
-      <Card className="w-full max-w-lg rounded-3xl border border-ink-200 bg-surface p-10 shadow-xl">
+      <Card className="w-full max-w-lg rounded-3xl border border-ink-200/40 bg-surface/40 p-10 shadow-[0_8px_32px_-12px_rgba(15,23,42,0.35)] backdrop-blur-xl">
         <h1 className="text-2xl font-bold text-brand">
           {t("auth.missingEmail")}
         </h1>
@@ -78,7 +78,7 @@ export default function VerifyEmailCard() {
   };
 
   return (
-    <Card className="w-full max-w-lg rounded-3xl border border-ink-200 bg-surface p-10 shadow-xl">
+    <Card className="w-full max-w-lg rounded-3xl border border-ink-200/40 bg-surface/40 p-10 shadow-[0_8px_32px_-12px_rgba(15,23,42,0.35)] backdrop-blur-xl">
       <Link href="/" className="mb-6 inline-flex lg:hidden">
         <BrandLogo size="sm" priority />
       </Link>
