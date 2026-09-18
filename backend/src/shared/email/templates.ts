@@ -108,6 +108,11 @@ export const refundConfirmedEmail = (orderNumber: string, amount: string) =>
     </p>
   `);
 
+// A plain text link, not a colored button, and information-first wording —
+// Gmail's Promotions filter leans heavily on "marketing" visual cues (a
+// prominent CTA button, sales-nudge phrasing like "still waiting for you!").
+// This one is written to read like an order or shipping notice instead, to
+// land in Primary rather than Promotions.
 export const cartReminderEmail = (data: {
   firstName: string;
   items: { productName: string; variantLabel: string; quantity: number }[];
@@ -117,7 +122,7 @@ export const cartReminderEmail = (data: {
     `
     <p style="color:#334155;font-size:15px;">Hi ${escapeHtml(data.firstName)},</p>
     <p style="color:#334155;font-size:15px;">
-      You left a few items in your cart. They're still saved and ready whenever you are:
+      The following items are saved in your cart:
     </p>
     <table style="width:100%;font-size:14px;color:#334155;border-collapse:collapse;margin:12px 0;">
       ${data.items
@@ -130,9 +135,9 @@ export const cartReminderEmail = (data: {
         )
         .join("")}
     </table>
-    <a href="${data.cartUrl}" style="display:inline-block;margin:16px 0;background:#214B8F;color:#ffffff;text-decoration:none;padding:12px 24px;border-radius:10px;font-weight:600;">
-      View Your Cart
-    </a>
+    <p style="color:#334155;font-size:14px;">
+      You can view and complete your order here: <a href="${data.cartUrl}" style="color:#214B8F;">${data.cartUrl}</a>
+    </p>
   `,
     "If you've already checked out, please disregard this email."
   );

@@ -256,7 +256,7 @@ export const sendCartReminder = async (cartId: string, actor: CrmActor) => {
 
   await sendEmail({
     to: cart.user.email,
-    subject: "You left something in your cart",
+    subject: "Your saved cart at JBM Buildcare Products",
     html: cartReminderEmail({
       firstName: cart.user.firstName,
       items: cart.items.map((i) => ({
