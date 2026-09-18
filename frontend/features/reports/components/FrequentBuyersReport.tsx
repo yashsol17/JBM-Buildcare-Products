@@ -44,8 +44,8 @@ export default function FrequentBuyersReport() {
         ) : buyers.length === 0 ? (
           <p className="text-sm text-ink-400">{t("report.noRepeatCustomers")}</p>
         ) : (
-          <div className="overflow-hidden rounded-xl border border-ink-100">
-            <table className="w-full text-sm">
+          <div className="overflow-x-auto rounded-xl border border-ink-100">
+            <table className="w-full min-w-[480px] text-sm">
               <thead className="bg-ink-50 text-left text-ink-500">
                 <tr>
                   <th className="px-4 py-2">#</th>

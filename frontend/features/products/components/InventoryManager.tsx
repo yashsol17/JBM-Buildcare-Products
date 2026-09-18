@@ -204,7 +204,8 @@ export default function InventoryManager() {
         <p className="text-ink-400">No variants found.</p>
       ) : (
         <Card className="overflow-hidden rounded-2xl border border-ink-200 p-0">
-          <table className="w-full text-sm">
+          <div className="overflow-x-auto">
+          <table className="w-full min-w-[820px] text-sm">
             <thead className="bg-ink-50 text-left text-ink-500">
               <tr>
                 <th className="px-4 py-3">Product</th>
@@ -279,6 +280,7 @@ export default function InventoryManager() {
               ))}
             </tbody>
           </table>
+          </div>
         </Card>
       )}
 

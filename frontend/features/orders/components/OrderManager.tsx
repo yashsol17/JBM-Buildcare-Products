@@ -563,8 +563,8 @@ export default function OrderManager() {
       ) : orders.length === 0 ? (
         <p className="text-ink-400">No orders yet.</p>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-ink-200">
-          <table className="w-full text-sm">
+        <div className="overflow-x-auto rounded-2xl border border-ink-200">
+          <table className="w-full min-w-[720px] text-sm">
             <thead className="bg-ink-50 text-left text-ink-500">
               <tr>
                 <th className="px-4 py-3">Order</th>
@@ -582,26 +582,26 @@ export default function OrderManager() {
                   onClick={() => setActiveOrder(order)}
                   className="cursor-pointer border-t border-ink-100 hover:bg-ink-50"
                 >
-                  <td className="px-4 py-3 font-medium text-ink-800">
+                  <td className="whitespace-nowrap px-4 py-3 font-medium text-ink-800">
                     {order.orderNumber}
                   </td>
-                  <td className="px-4 py-3 text-ink-500">
+                  <td className="whitespace-nowrap px-4 py-3 text-ink-500">
                     {order.user.firstName} {order.user.lastName}
                   </td>
-                  <td className="px-4 py-3 text-ink-500">
+                  <td className="whitespace-nowrap px-4 py-3 text-ink-500">
                     {new Date(order.createdAt).toLocaleDateString()}
                   </td>
-                  <td className="px-4 py-3 text-ink-500">
+                  <td className="whitespace-nowrap px-4 py-3 text-ink-500">
                     {order.paymentMethod === "ONLINE" ? "Online" : "Pay Later"}
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="whitespace-nowrap px-4 py-3">
                     <span
                       className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${ORDER_STATUS_STYLES[order.status]}`}
                     >
                       {ORDER_STATUS_LABELS[order.status]}
                     </span>
                   </td>
-                  <td className="px-4 py-3 font-medium text-ink-800">
+                  <td className="whitespace-nowrap px-4 py-3 font-medium text-ink-800">
                     {formatPrice(order.total)}
                   </td>
                 </tr>

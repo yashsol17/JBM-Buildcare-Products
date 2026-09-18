@@ -155,8 +155,8 @@ export default function QuoteManager() {
       ) : quotes.length === 0 ? (
         <p className="text-ink-400">No quote requests yet.</p>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-ink-200">
-          <table className="w-full text-sm">
+        <div className="overflow-x-auto rounded-2xl border border-ink-200">
+          <table className="w-full min-w-[640px] text-sm">
             <thead className="bg-ink-50 text-left text-ink-500">
               <tr>
                 <th className="px-4 py-3">Contact</th>
@@ -173,22 +173,22 @@ export default function QuoteManager() {
                   onClick={() => setActiveQuote(quote)}
                   className="cursor-pointer border-t border-ink-100 hover:bg-ink-50"
                 >
-                  <td className="px-4 py-3 font-medium text-ink-800">
+                  <td className="whitespace-nowrap px-4 py-3 font-medium text-ink-800">
                     {quote.contactName}
                     <p className="text-xs font-normal text-ink-400">
                       {quote.contactPhone}
                     </p>
                   </td>
-                  <td className="px-4 py-3 text-ink-500">
+                  <td className="whitespace-nowrap px-4 py-3 text-ink-500">
                     {quote.companyName ?? "—"}
                   </td>
-                  <td className="px-4 py-3 text-ink-500">
+                  <td className="whitespace-nowrap px-4 py-3 text-ink-500">
                     {quote.items.length} item(s)
                   </td>
-                  <td className="px-4 py-3 text-ink-500">
+                  <td className="whitespace-nowrap px-4 py-3 text-ink-500">
                     {new Date(quote.createdAt).toLocaleDateString()}
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="whitespace-nowrap px-4 py-3">
                     <span
                       className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${QUOTE_STATUS_STYLES[quote.status]}`}
                     >
