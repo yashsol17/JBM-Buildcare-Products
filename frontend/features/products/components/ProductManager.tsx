@@ -208,8 +208,8 @@ export default function ProductManager() {
       ) : products.length === 0 ? (
         <p className="text-ink-400">No products yet.</p>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-ink-200">
-          <table className="w-full text-sm">
+        <div className="overflow-x-auto rounded-2xl border border-ink-200">
+          <table className="w-full min-w-[640px] text-sm">
             <thead className="bg-ink-50 text-left text-ink-500">
               <tr>
                 <th className="px-4 py-3">Name</th>
@@ -222,27 +222,27 @@ export default function ProductManager() {
             <tbody>
               {products.map((product) => (
                 <tr key={product.id} className="border-t border-ink-100">
-                  <td className="px-4 py-3 font-medium text-ink-800">
+                  <td className="whitespace-nowrap px-4 py-3 font-medium text-ink-800">
                     {product.name}
                   </td>
-                  <td className="px-4 py-3 text-ink-500">
+                  <td className="whitespace-nowrap px-4 py-3 text-ink-500">
                     {product.category.name}
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="whitespace-nowrap px-4 py-3">
                     <span
                       className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${STATUS_STYLES[product.status]}`}
                     >
                       {product.status}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-ink-500">
+                  <td className="whitespace-nowrap px-4 py-3 text-ink-500">
                     {product.variants.length === 0
                       ? "—"
                       : `${product.variants.length} size(s) from ${formatPrice(
                           Math.min(...product.variants.map((v) => parseFloat(v.price)))
                         )}`}
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="whitespace-nowrap px-4 py-3">
                     <div className="flex justify-end gap-2">
                       <button
                         onClick={() => {

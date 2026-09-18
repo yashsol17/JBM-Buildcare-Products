@@ -12,6 +12,7 @@ import {
   markNotificationRead,
 } from "../api/notifications.api";
 import { AppNotification } from "../types/notification.types";
+import { CLOSE_FLYOUTS_EVENT } from "@/lib/uiEvents";
 
 const POLL_INTERVAL_MS = 45_000;
 
@@ -65,6 +66,14 @@ export default function NotificationBell() {
     return () => document.removeEventListener("mousedown", handlePointerDown);
   }, [open]);
 
+  // Closes this dropdown when another header flyout (cart, mobile menu) is
+  // about to open, so only one is ever visible.
+  useEffect(() => {
+    const close = () => setOpen(false);
+    window.addEventListener(CLOSE_FLYOUTS_EVENT, close);
+    return () => window.removeEventListener(CLOSE_FLYOUTS_EVENT, close);
+  }, []);
+
   const handleItemClick = async (notification: AppNotification) => {
     setOpen(false);
 
@@ -96,7 +105,11 @@ export default function NotificationBell() {
       <Tooltip content={t("staff.notifications")}>
         <button
           type="button"
-          onClick={() => setOpen((v) => !v)}
+          onClick={() => {
+            const next = !open;
+            if (next) window.dispatchEvent(new Event(CLOSE_FLYOUTS_EVENT));
+            setOpen(next);
+          }}
           aria-label={t("staff.notifications")}
           className="relative rounded-xl p-2.5 text-ink-600 hover:bg-ink-100 hover:text-brand"
         >
@@ -112,7 +125,7 @@ export default function NotificationBell() {
       </Tooltip>
 
       {open && (
-        <div className="absolute right-0 top-full z-30 mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-ink-200 bg-surface shadow-lg">
+        <div className="fixed inset-x-4 top-16 z-30 overflow-hidden rounded-2xl border border-ink-200 bg-surface shadow-lg sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80">
           <div className="flex items-center justify-between border-b border-ink-100 px-4 py-3">
             <p className="text-sm font-semibold text-ink-700">{t("staff.notifications")}</p>
             {unreadCount > 0 && (

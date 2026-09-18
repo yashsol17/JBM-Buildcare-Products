@@ -26,6 +26,7 @@ import { useT } from "@/features/i18n/context/LanguageContext";
 import BrandLogo from "@/components/ui/brand-logo";
 import Tooltip from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import { CLOSE_FLYOUTS_EVENT } from "@/lib/uiEvents";
 
 // The transparent border on the inactive state matters: it reserves the same
 // 1px the active outline occupies, so marking a tab active can't nudge the
@@ -75,6 +76,17 @@ export default function StorefrontHeader() {
     return () => document.removeEventListener("mousedown", handlePointerDown);
   }, [cartOpen]);
 
+  // Closes this flyout when another one (notifications, or this same menu
+  // from elsewhere) is about to open, so only one is ever visible.
+  useEffect(() => {
+    const closeAll = () => {
+      setCartOpen(false);
+      setMenuOpen(false);
+    };
+    window.addEventListener(CLOSE_FLYOUTS_EVENT, closeAll);
+    return () => window.removeEventListener(CLOSE_FLYOUTS_EVENT, closeAll);
+  }, []);
+
   const dashboardHref =
     user?.role === "ADMIN" ? "/admin" : user?.role === "MANAGER" ? "/manager" : null;
 
@@ -82,7 +94,11 @@ export default function StorefrontHeader() {
     <Tooltip content={t("nav.cart")}>
       <button
         type="button"
-        onClick={() => setCartOpen((v) => !v)}
+        onClick={() => {
+          const next = !cartOpen;
+          if (next) window.dispatchEvent(new Event(CLOSE_FLYOUTS_EVENT));
+          setCartOpen(next);
+        }}
         aria-label={t("nav.toggleCart")}
         className="relative rounded-xl p-2.5 text-ink-600 hover:bg-ink-100 hover:text-brand"
       >
@@ -152,56 +168,56 @@ export default function StorefrontHeader() {
   );
 
   return (
-    <header className="sticky top-0 z-20 bg-surface/95 shadow-[0_12px_24px_-16px_rgba(15,23,42,0.18)] backdrop-blur">
-      {/* Faint construction blueprint watermark, fading into the header
-          background toward the bottom rather than ending in a hard edge.
-          overflow-hidden is scoped to this wrapper alone — putting it on
-          <header> instead clipped the cart dropdown, which intentionally
-          renders below the header's own bottom edge. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-y-0 right-0 hidden w-56 overflow-hidden xl:block"
-      >
-        <Image
-          src="/images/backgrounds/construction-blueprint.png"
-          alt=""
-          fill
-          className="object-cover object-top opacity-[0.08]"
-          style={{
-            maskImage: "linear-gradient(to bottom, black 45%, transparent 100%)",
-            WebkitMaskImage:
-              "linear-gradient(to bottom, black 45%, transparent 100%)",
-          }}
-        />
-      </div>
+    <header className="sticky top-0 z-20 px-3 pt-3 sm:px-4">
+      {/* Floating glass bar — translucent, blurred, and inset from the
+          viewport edges, rather than a flat strip flush against the top. */}
+      <div className="relative mx-auto max-w-6xl rounded-2xl border border-ink-200/40 bg-surface/30 shadow-[0_8px_32px_-12px_rgba(15,23,42,0.35)] backdrop-blur-xl">
+        {/* Faint construction blueprint watermark, fading into the header
+            background toward the bottom rather than ending in a hard edge. */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 right-0 hidden w-56 overflow-hidden xl:block"
+        >
+          <Image
+            src="/images/backgrounds/construction-blueprint.png"
+            alt=""
+            fill
+            className="object-cover object-top opacity-[0.08]"
+            style={{
+              maskImage: "linear-gradient(to bottom, black 45%, transparent 100%)",
+              WebkitMaskImage:
+                "linear-gradient(to bottom, black 45%, transparent 100%)",
+            }}
+          />
+        </div>
 
-      <div className="relative z-10 mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 md:py-5">
-        <Link href="/" className="shrink-0">
-          {/* Shows the wordmark on mobile too, just smaller — not as an h1,
-              since each page already has its own heading and a second one
-              here would compete with it for SEO/accessibility purposes.
-              Visibility lives on wrapper spans: putting `hidden` directly on
-              BrandLogo collides with its own `inline-flex`, and equal-specificity
-              display utilities resolve by stylesheet order, not class order. */}
-          <span className="hidden sm:block">
-            <BrandLogo size="md" tagline={t("nav.tagline")} priority />
-          </span>
-          <span className="block sm:hidden">
-            <BrandLogo size="sm" priority />
-          </span>
-        </Link>
+        <div className="relative z-10 mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
+          <Link href="/" className="shrink-0">
+            {/* Shows the wordmark on mobile too, just smaller — not as an h1,
+                since each page already has its own heading and a second one
+                here would compete with it for SEO/accessibility purposes.
+                Visibility lives on wrapper spans: putting `hidden` directly on
+                BrandLogo collides with its own `inline-flex`, and equal-specificity
+                display utilities resolve by stylesheet order, not class order. */}
+            <span className="hidden sm:block">
+              <BrandLogo size="md" tagline={t("nav.tagline")} priority />
+            </span>
+            <span className="block sm:hidden">
+              <BrandLogo size="sm" priority />
+            </span>
+          </Link>
 
-        <div className="flex items-center gap-1">
-          {/* Primary navigation — the pages people browse to. */}
-          <nav className="hidden items-center gap-1 md:flex">{navLinks}</nav>
+          {/* Primary navigation — centered between the logo and account
+              tools, the way a floating pill nav conventionally reads. */}
+          <nav className="hidden items-center gap-1 md:flex md:flex-1 md:justify-center">
+            {navLinks}
+          </nav>
 
-          {/* Account tools, grouped to the right of a divider where they're
-              conventionally looked for, and ordered least- to most-personal:
-              notifications, cart, then the account itself. Shared across
-              breakpoints rather than duplicated per-breakpoint — the bell
-              polls on its own, so a second mounted copy would double the
-              request rate. */}
-          <div className="flex items-center gap-1 md:ml-3 md:border-l md:border-ink-200 md:pl-3">
+          {/* Account tools, ordered least- to most-personal: notifications,
+              cart, then the account itself. Shared across breakpoints rather
+              than duplicated per-breakpoint — the bell polls on its own, so a
+              second mounted copy would double the request rate. */}
+          <div className="flex items-center gap-1 md:border-l md:border-ink-200/60 md:pl-3">
             {/* Language/theme move into the hamburger menu on mobile — kept
                 here for desktop, where there's room for them inline. */}
             <div className="hidden md:flex md:items-center md:gap-1">
@@ -214,7 +230,7 @@ export default function StorefrontHeader() {
             <div data-cart-root className="relative">
               {cartButton}
               {cartOpen && (
-                <div className="absolute right-0 top-full z-30 mt-2">
+                <div className="fixed inset-x-4 top-16 z-30 sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2">
                   <CartMiniPanel onNavigate={() => setCartOpen(false)} />
                 </div>
               )}
@@ -250,7 +266,11 @@ export default function StorefrontHeader() {
 
             <button
               type="button"
-              onClick={() => setMenuOpen((v) => !v)}
+              onClick={() => {
+                const next = !menuOpen;
+                if (next) window.dispatchEvent(new Event(CLOSE_FLYOUTS_EVENT));
+                setMenuOpen(next);
+              }}
               aria-label={t("nav.toggleMenu")}
               className="rounded-xl p-2.5 text-ink-600 hover:bg-ink-100 hover:text-brand md:hidden"
             >
@@ -258,49 +278,49 @@ export default function StorefrontHeader() {
             </button>
           </div>
         </div>
-      </div>
 
-      {/* Mobile dropdown panel */}
-      {menuOpen && (
-        <nav className="border-t border-ink-200 bg-surface px-4 py-2 md:hidden">
-          <div className="flex flex-col gap-1">
-            {navLinks}
+        {/* Mobile dropdown panel */}
+        {menuOpen && (
+          <nav className="relative z-10 border-t border-ink-200/60 px-4 py-2 md:hidden">
+            <div className="flex flex-col gap-1">
+              {navLinks}
 
-            <div className="mt-1 flex items-center gap-2 border-t border-ink-200 pt-2">
-              <LanguageToggle />
-              <ThemeToggle />
+              <div className="mt-1 flex items-center gap-2 border-t border-ink-200/60 pt-2">
+                <LanguageToggle />
+                <ThemeToggle />
+              </div>
+              {user ? (
+                <Link
+                  href="/profile"
+                  onClick={() => setMenuOpen(false)}
+                  aria-current={isActive("/profile") ? "page" : undefined}
+                  className={cn(
+                    "relative flex items-center gap-1 rounded-xl border px-3 py-3 text-base font-medium",
+                    isActive("/profile")
+                      ? NAV_LINK_ACTIVE
+                      : "border-transparent text-ink-600 hover:bg-ink-100 hover:text-brand"
+                  )}
+                >
+                  <UserIcon className="h-5 w-5" /> Signed in as {user.firstName}
+                  {(!user.phone || !user.termsAcceptedAt) && (
+                    <span className="ml-auto rounded-full bg-orange-100 px-2 py-0.5 text-xs font-medium text-orange-700">
+                      Complete profile
+                    </span>
+                  )}
+                </Link>
+              ) : (
+                <Link
+                  href="/login"
+                  onClick={() => setMenuOpen(false)}
+                  className="rounded-xl bg-brand-solid px-3 py-3 text-center text-base font-semibold text-white hover:bg-brand-solid-hover"
+                >
+                  {t("nav.signIn")}
+                </Link>
+              )}
             </div>
-            {user ? (
-              <Link
-                href="/profile"
-                onClick={() => setMenuOpen(false)}
-                aria-current={isActive("/profile") ? "page" : undefined}
-                className={cn(
-                  "relative flex items-center gap-1 rounded-xl border px-3 py-3 text-base font-medium",
-                  isActive("/profile")
-                    ? NAV_LINK_ACTIVE
-                    : "border-transparent text-ink-600 hover:bg-ink-100 hover:text-brand"
-                )}
-              >
-                <UserIcon className="h-5 w-5" /> Signed in as {user.firstName}
-                {(!user.phone || !user.termsAcceptedAt) && (
-                  <span className="ml-auto rounded-full bg-orange-100 px-2 py-0.5 text-xs font-medium text-orange-700">
-                    Complete profile
-                  </span>
-                )}
-              </Link>
-            ) : (
-              <Link
-                href="/login"
-                onClick={() => setMenuOpen(false)}
-                className="rounded-xl bg-brand-solid px-3 py-3 text-center text-base font-semibold text-white hover:bg-brand-solid-hover"
-              >
-                {t("nav.signIn")}
-              </Link>
-            )}
-          </div>
-        </nav>
-      )}
+          </nav>
+        )}
+      </div>
     </header>
   );
 }
