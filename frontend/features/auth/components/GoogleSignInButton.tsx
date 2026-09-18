@@ -40,6 +40,7 @@ export default function GoogleSignInButton({
           width={width}
           shape="pill"
           size="large"
+          logo_alignment="center"
         />
       )}
     </div>
