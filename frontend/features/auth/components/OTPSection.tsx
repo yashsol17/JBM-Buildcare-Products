@@ -103,7 +103,15 @@ export default function OTPSection({
       <div className="space-y-2">
         <Label>{t("auth.verificationCode")}</Label>
 
-        <div className="flex justify-between gap-2">
+        {/* A grid of equal fractional columns — instead of fixed-width boxes
+            in a `flex justify-between` — so the row always fits the card's
+            actual width instead of overflowing it on narrower containers
+            (e.g. right around the lg breakpoint, where the two-column auth
+            layout leaves less room than the boxes' combined fixed width). */}
+        <div
+          className="grid gap-2"
+          style={{ gridTemplateColumns: `repeat(${length}, minmax(0, 1fr))` }}
+        >
           {digits.map((digit, index) => (
             <input
               key={index}
@@ -120,7 +128,7 @@ export default function OTPSection({
               onKeyDown={(e) => handleKeyDown(index, e)}
               onPaste={handlePaste}
               className={cn(
-                "h-12 w-12 rounded-xl border border-input text-center text-lg font-semibold outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50",
+                "aspect-square w-full min-w-0 rounded-xl border border-input text-center text-lg font-semibold outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50",
                 errorMessage && "border-destructive"
               )}
             />
