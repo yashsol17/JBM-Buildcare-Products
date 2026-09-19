@@ -28,6 +28,32 @@ export const imageUpload = multer({
   },
 });
 
+export const MAX_VIDEO_SIZE_MB = 50;
+const MAX_VIDEO_SIZE_BYTES = MAX_VIDEO_SIZE_MB * 1024 * 1024;
+
+// The mime type is only what the client claims; the service checks the file's
+// real signature too. .mov is what iPhones record, hence quicktime.
+const ALLOWED_VIDEO_MIME_TYPES = new Set([
+  "video/mp4",
+  "video/webm",
+  "video/quicktime",
+]);
+
+// Held in memory while it is streamed on to Cloudinary, so the cap also
+// protects the server's RAM, not just Cloudinary storage.
+export const videoUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: MAX_VIDEO_SIZE_BYTES },
+  fileFilter: (req, file, cb) => {
+    if (!ALLOWED_VIDEO_MIME_TYPES.has(file.mimetype)) {
+      cb(new AppError("Only MP4, WEBM or MOV videos are allowed", 400, "INVALID_FILE_TYPE"));
+      return;
+    }
+
+    cb(null, true);
+  },
+});
+
 const MAX_PDF_SIZE_BYTES = 10 * 1024 * 1024;
 
 // Technical data sheets are PDFs only. The mime type is checked here and the

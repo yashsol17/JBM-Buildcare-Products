@@ -2,8 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import Image from "next/image";
-import { AlertTriangle, Check, FileText, Layers, Package, ShoppingCart } from "lucide-react";
+import { AlertTriangle, Check, FileText, Layers, ShoppingCart } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import BackButton from "@/components/ui/back-button";
@@ -11,6 +10,7 @@ import QuantityStepper from "@/components/ui/quantity-stepper";
 import { getProduct } from "@/features/products/api/products.api";
 import { Product } from "@/features/products/types/product.types";
 import VariantSelector from "@/features/products/components/VariantSelector";
+import ProductGallery from "@/features/products/components/ProductGallery";
 import FrequentlyBoughtTogether from "@/features/products/components/FrequentlyBoughtTogether";
 import ProductDetailSkeleton from "@/features/products/components/ProductDetailSkeleton";
 import { formatPriceRange } from "@/features/products/utils/format";
@@ -35,7 +35,6 @@ export default function ProductDetailPage() {
 
   const [product, setProduct] = useState<Product | null>(null);
   const [selectedVariantId, setSelectedVariantId] = useState<string>("");
-  const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -87,7 +86,6 @@ export default function ProductDetailPage() {
     !product.enquiryOnly && activeVariants.every((v) => v.stock === 0);
   const isRanged = Boolean(selectedVariant?.priceMax);
 
-  const activeImage = product.images[selectedImageIndex];
 
   const cartItem = cart?.items.find((i) => i.variantId === selectedVariant?.id);
 
@@ -161,41 +159,11 @@ export default function ProductDetailPage() {
       <BackButton href="/products" label={t("products.backToProducts")} className="mb-6" />
 
       <div className="grid gap-10 md:grid-cols-2">
-        <div>
-          <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-ink-50">
-            {activeImage ? (
-              <Image
-                src={activeImage.url}
-                alt={product.name}
-                fill
-                sizes="(max-width: 768px) 100vw, 50vw"
-                className="object-cover"
-              />
-            ) : (
-              <div className="flex h-full w-full items-center justify-center text-ink-300">
-                <Package className="h-16 w-16" />
-              </div>
-            )}
-          </div>
-
-          {product.images.length > 1 && (
-            <div className="mt-3 flex gap-2">
-              {product.images.map((img, index) => (
-                <button
-                  key={img.id}
-                  onClick={() => setSelectedImageIndex(index)}
-                  className={`relative h-16 w-16 overflow-hidden rounded-lg border-2 ${
-                    index === selectedImageIndex
-                      ? "border-brand"
-                      : "border-transparent"
-                  }`}
-                >
-                  <Image src={img.url} alt="" fill sizes="64px" className="object-cover" />
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
+        <ProductGallery
+          name={product.name}
+          images={product.images}
+          videos={product.videos}
+        />
 
         <div>
           <p className="text-sm font-medium uppercase tracking-wide text-ink-400">

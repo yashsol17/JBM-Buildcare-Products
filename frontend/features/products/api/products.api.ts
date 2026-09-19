@@ -111,6 +111,20 @@ export const uploadProductImage = (productId: string, file: File) => {
   );
 };
 
+export const uploadProductVideo = (productId: string, file: File) => {
+  const formData = new FormData();
+  formData.append("video", file);
+  return api.upload<{ success: boolean; data: { video: Product["videos"][number] } }>(
+    `/products/${productId}/videos`,
+    formData
+  );
+};
+
+export const deleteProductVideo = (productId: string, videoId: string) =>
+  api.del<{ success: boolean; message: string }>(
+    `/products/${productId}/videos/${videoId}`
+  );
+
 export const uploadDatasheet = (productId: string, file: File) => {
   const formData = new FormData();
   formData.append("datasheet", file);

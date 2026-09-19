@@ -16,6 +16,7 @@ import { formatPrice } from "../utils/format";
 import ProductForm from "./ProductForm";
 import VariantManager from "./VariantManager";
 import ImageManager from "./ImageManager";
+import VideoManager from "./VideoManager";
 import DatasheetManager from "./DatasheetManager";
 import { SpinnerBlock } from "@/components/ui/spinner";
 
@@ -156,6 +157,17 @@ export default function ProductManager() {
             images={activeProduct.images}
             onChange={(images) =>
               setActiveProduct((p) => (p ? { ...p, images } : p))
+            }
+          />
+        </Card>
+
+        <Card className="rounded-2xl border border-ink-200 p-6">
+          <h2 className="mb-4 text-lg font-semibold text-ink-700">Videos</h2>
+          <VideoManager
+            productId={activeProduct.id}
+            videos={activeProduct.videos ?? []}
+            onChange={(videos) =>
+              setActiveProduct((p) => (p ? { ...p, videos } : p))
             }
           />
         </Card>

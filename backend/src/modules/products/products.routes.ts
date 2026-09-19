@@ -5,7 +5,7 @@ import {
   requireAnyPermission,
   requirePermission,
 } from "../../middlewares/requirePermission.js";
-import { imageUpload, csvUpload, pdfUpload } from "../../middlewares/upload.js";
+import { imageUpload, videoUpload, csvUpload, pdfUpload } from "../../middlewares/upload.js";
 import { privateShortCache } from "../../middlewares/cacheControl.js";
 
 import {
@@ -19,6 +19,8 @@ import {
   deleteVariant,
   addImage,
   deleteImage,
+  addVideo,
+  deleteVideo,
   listInventory,
   exportInventory,
   importInventory,
@@ -122,6 +124,20 @@ router.delete(
   authenticate,
   requirePermission("MANAGE_PRODUCTS"),
   deleteImage
+);
+
+router.post(
+  "/:id/videos",
+  authenticate,
+  requirePermission("MANAGE_PRODUCTS"),
+  videoUpload.single("video"),
+  addVideo
+);
+router.delete(
+  "/:id/videos/:videoId",
+  authenticate,
+  requirePermission("MANAGE_PRODUCTS"),
+  deleteVideo
 );
 
 export default router;

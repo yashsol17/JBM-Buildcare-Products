@@ -7,6 +7,8 @@ import { toCsv, parseCsv } from "../../utils/csv.js";
 import {
   uploadImage as uploadToCloudinary,
   deleteImage as deleteFromCloudinary,
+  uploadVideo as uploadVideoToCloudinary,
+  deleteVideo as deleteVideoFromCloudinary,
   uploadRawFile,
   deleteRawFile,
 } from "../../shared/cloudinary/cloudinary.client.js";
@@ -27,6 +29,7 @@ export const PRODUCT_INCLUDE = {
   category: true,
   variants: { orderBy: { value: "asc" as const } },
   images: { orderBy: { position: "asc" as const } },
+  videos: { orderBy: { position: "asc" as const } },
 } satisfies Prisma.ProductInclude;
 
 /* ===========================================================
@@ -348,6 +351,82 @@ export const deleteVariant = async (productId: string, variantId: string) => {
   await prisma.productVariant.delete({ where: { id: variantId } });
 
   return { success: true, message: "Variant deleted" };
+};
+
+/* ===========================================================
+   VIDEOS
+=========================================================== */
+
+/** Keeps a runaway number of uploads from filling the Cloudinary account. */
+export const MAX_VIDEOS_PER_PRODUCT = 5;
+
+/**
+ * A Content-Type header is whatever the client says it is, so the file's own
+ * opening bytes are checked. MP4 and MOV both carry an "ftyp" box at byte 4;
+ * WEBM (Matroska) opens with the EBML header 1A 45 DF A3.
+ */
+const looksLikeVideo = (buffer: Buffer): boolean => {
+  if (buffer.length < 12) return false;
+
+  if (buffer.subarray(4, 8).toString("ascii") === "ftyp") return true;
+
+  return (
+    buffer[0] === 0x1a &&
+    buffer[1] === 0x45 &&
+    buffer[2] === 0xdf &&
+    buffer[3] === 0xa3
+  );
+};
+
+export const addVideo = async (
+  productId: string,
+  file: Express.Multer.File
+) => {
+  await getProductOr404(productId);
+
+  if (!looksLikeVideo(file.buffer)) {
+    throw new AppError(
+      "That file is not a valid MP4, WEBM or MOV video",
+      400,
+      "INVALID_FILE_TYPE"
+    );
+  }
+
+  const existingCount = await prisma.productVideo.count({
+    where: { productId },
+  });
+
+  if (existingCount >= MAX_VIDEOS_PER_PRODUCT) {
+    throw new AppError(
+      `A product can have at most ${MAX_VIDEOS_PER_PRODUCT} videos`,
+      400,
+      "VIDEO_LIMIT_REACHED"
+    );
+  }
+
+  const { url, publicId, posterUrl } = await uploadVideoToCloudinary(
+    file.buffer,
+    `jbm-buildcare/products/${productId}/videos`
+  );
+
+  return prisma.productVideo.create({
+    data: { productId, url, publicId, posterUrl, position: existingCount },
+  });
+};
+
+export const removeVideo = async (productId: string, videoId: string) => {
+  const video = await prisma.productVideo.findUnique({
+    where: { id: videoId },
+  });
+
+  if (!video || video.productId !== productId) {
+    throw new AppError("Video not found", 404, "VIDEO_NOT_FOUND");
+  }
+
+  await deleteVideoFromCloudinary(video.publicId);
+  await prisma.productVideo.delete({ where: { id: videoId } });
+
+  return { success: true, message: "Video deleted" };
 };
 
 /* ===========================================================

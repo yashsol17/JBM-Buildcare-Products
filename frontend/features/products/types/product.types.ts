@@ -46,6 +46,14 @@ export interface ProductImage {
   isPrimary: boolean;
 }
 
+export interface ProductVideo {
+  id: string;
+  url: string;
+  /** A still frame for thumbnails and the player's poster. */
+  posterUrl: string;
+  position: number;
+}
+
 export interface Product {
   id: string;
   name: string;
@@ -63,6 +71,7 @@ export interface Product {
   category: Category;
   variants: ProductVariant[];
   images: ProductImage[];
+  videos: ProductVideo[];
   createdAt: string;
   updatedAt: string;
 }

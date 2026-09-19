@@ -175,6 +175,27 @@ export const deleteImage = asyncHandler(
   }
 );
 
+export const addVideo = asyncHandler(async (req: Request, res: Response) => {
+  if (!req.file) {
+    throw new AppError("No video file provided", 400, "NO_FILE");
+  }
+
+  const id = req.params.id as string;
+  const video = await productsService.addVideo(id, req.file);
+
+  return res.status(201).json({ success: true, data: { video } });
+});
+
+export const deleteVideo = asyncHandler(
+  async (req: Request, res: Response) => {
+    const id = req.params.id as string;
+    const videoId = req.params.videoId as string;
+    const result = await productsService.removeVideo(id, videoId);
+
+    return res.status(200).json(result);
+  }
+);
+
 export const getVariantsByIds = asyncHandler(
   async (req: Request, res: Response) => {
     const { ids } = variantsByIdsQuerySchema.parse(req.query);

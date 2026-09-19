@@ -217,6 +217,7 @@ model Product {
 
   variants ProductVariant[]
   images   ProductImage[]
+  videos   ProductVideo[]
 
   createdById String
   createdBy   User   @relation(fields: [createdById], references: [id])
@@ -567,6 +568,29 @@ model ProductImage {
 
   @@index([productId])
   @@map("product_images")
+}
+
+/// A short product video, uploaded to Cloudinary and shown in the product
+/// page's gallery alongside the photos. Kept apart from ProductImage rather
+/// than overloading it: every image consumer (cards, the primary-image
+/// logic, next/image) assumes a still picture.
+model ProductVideo {
+  id String @id @default(uuid())
+
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  url      String
+  publicId String
+  /// A still frame Cloudinary derives from the video, for thumbnails and as
+  /// the player's poster before it plays.
+  posterUrl String
+  position  Int    @default(0)
+
+  createdAt DateTime @default(now())
+
+  @@index([productId])
+  @@map("product_videos")
 }
 
 model Address {
