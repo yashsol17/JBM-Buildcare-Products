@@ -258,17 +258,14 @@
 }
 
 /* On the storefront, the strip a phone's browser reserves below the page (its
-   bottom toolbar area, and the bounce past the end of the page) is painted
-   with the root background, which would otherwise be plain white under the
-   blue footer. The page background is drawn over the whole document — and
-   extended upward, so pulling down past the header still shows page colour —
-   leaving only the area below the document end to take the footer's blue. */
+   bottom toolbar area, and the bounce past the end of the page) takes the
+   root element's background colour, which would otherwise be plain white under
+   the blue footer. Colour only, deliberately: the browser reads a plain
+   background-color for that strip, and can ignore it if a background-image
+   is present. The page itself is still painted by the layout's own
+   background, so nothing visible changes. */
 html:has([data-storefront-footer]) {
   background-color: #2c78bd;
-  background-image: linear-gradient(var(--background), var(--background));
-  background-repeat: no-repeat;
-  background-position: 0 -600px;
-  background-size: 100% calc(100% + 600px);
 }
 
 /* ---------------------------------------------------------------------
