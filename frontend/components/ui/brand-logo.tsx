@@ -27,6 +27,12 @@ interface BrandLogoProps {
   withDivider?: boolean;
   /** Small caption below the wordmark, e.g. a brand tagline. */
   tagline?: string;
+  /**
+   * "onDark" is for placing the logo on the brand-blue (or any dark) surface:
+   * white wordmark, and the mark sits on a white badge — the mark's own dark
+   * blue would otherwise disappear into the background.
+   */
+  tone?: "default" | "onDark";
   className?: string;
   priority?: boolean;
 }
@@ -36,33 +42,52 @@ export default function BrandLogo({
   markOnly = false,
   withDivider = false,
   tagline,
+  tone = "default",
   className = "",
   priority = false,
 }: BrandLogoProps) {
   const px = MARK_SIZES[size];
+  const onDark = tone === "onDark";
+
+  const mark = (
+    <Image
+      src="/images/logos/dolphin-mark.png"
+      alt="JBM Buildcare Products"
+      width={px}
+      height={px}
+      priority={priority}
+      className="shrink-0 object-contain"
+    />
+  );
 
   return (
     <span className={`inline-flex items-center gap-3 ${className}`}>
-      <Image
-        src="/images/logos/dolphin-mark.png"
-        alt="JBM Buildcare Products"
-        width={px}
-        height={px}
-        priority={priority}
-        className="shrink-0 object-contain"
-      />
+      {onDark ? (
+        <span className="inline-flex shrink-0 items-center justify-center rounded-full bg-white p-1.5 shadow-sm">
+          {mark}
+        </span>
+      ) : (
+        mark
+      )}
 
       {!markOnly && (
         <>
           {withDivider && (
-            <span aria-hidden className="h-8 w-px shrink-0 bg-ink-200" />
+            <span
+              aria-hidden
+              className={`h-8 w-px shrink-0 ${onDark ? "bg-white/30" : "bg-ink-200"}`}
+            />
           )}
           <span className="flex flex-col leading-tight">
-            <span className={`font-bold text-brand ${TEXT_CLASSES[size]}`}>
+            <span
+              className={`font-bold ${onDark ? "text-white" : "text-brand"} ${TEXT_CLASSES[size]}`}
+            >
               JBM Buildcare Products
             </span>
             {tagline && (
-              <span className="mt-0.5 text-[11px] font-medium uppercase tracking-wider text-ink-500">
+              <span
+                className={`mt-0.5 text-[11px] font-medium uppercase tracking-wider ${onDark ? "text-white/70" : "text-ink-500"}`}
+              >
                 {tagline}
               </span>
             )}
