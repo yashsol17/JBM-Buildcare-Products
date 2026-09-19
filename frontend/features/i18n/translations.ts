@@ -998,9 +998,9 @@ export const translations = {
     mr: "रस्ता पाहा",
   },
   "contact.formHeading": {
-    en: "Send us a message",
-    hi: "हमें संदेश भेजें",
-    mr: "आम्हाला संदेश पाठवा",
+    en: "Review us / Send us a message",
+    hi: "हमें रिव्यू दें / संदेश भेजें",
+    mr: "आम्हाला रिव्ह्यू द्या / संदेश पाठवा",
   },
   "contact.yourName": { en: "Your Name", hi: "आपका नाम", mr: "तुमचे नाव" },
   "contact.message": { en: "Message", hi: "संदेश", mr: "संदेश" },
