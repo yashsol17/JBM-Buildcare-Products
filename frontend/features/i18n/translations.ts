@@ -842,6 +842,31 @@ export const translations = {
     hi: "Google से साइन इन नहीं हो पाया",
     mr: "Google ने साइन इन झाले नाही",
   },
+  "auth.googleOnlyTitle": {
+    en: "This account signs in with Google",
+    hi: "इस अकाउंट में Google से साइन इन होता है",
+    mr: "या खात्यात Google ने साइन इन होते",
+  },
+  "auth.googleOnlyBody": {
+    en: "It was created with Google, so it has no password yet. Use \"Sign in with Google\" below, or set a password so you can sign in with your email too.",
+    hi: "यह अकाउंट Google से बना है, इसलिए अभी इसका कोई पासवर्ड नहीं है। नीचे \"Sign in with Google\" इस्तेमाल करें, या पासवर्ड सेट करें ताकि ईमेल से भी साइन इन हो सके।",
+    mr: "हे खाते Google ने तयार झाले आहे, म्हणून अजून पासवर्ड नाही. खालील \"Sign in with Google\" वापरा, किंवा पासवर्ड सेट करा म्हणजे ईमेलनेही साइन इन करता येईल.",
+  },
+  "auth.googleOnlySetPassword": {
+    en: "Email me a link to set a password",
+    hi: "पासवर्ड सेट करने का लिंक ईमेल करें",
+    mr: "पासवर्ड सेट करण्याची लिंक ईमेल करा",
+  },
+  "auth.googleOnlySending": {
+    en: "Sending…",
+    hi: "भेज रहे हैं…",
+    mr: "पाठवत आहोत…",
+  },
+  "auth.googleOnlyLinkSent": {
+    en: "We've sent a link to {email}. Open it to set a password — after that you can sign in either way.",
+    hi: "हमने {email} पर एक लिंक भेजा है। उसे खोलकर पासवर्ड सेट करें — फिर आप दोनों तरीकों से साइन इन कर पाएँगे।",
+    mr: "आम्ही {email} वर एक लिंक पाठवली आहे. ती उघडून पासवर्ड सेट करा — त्यानंतर तुम्ही दोन्ही प्रकारे साइन इन करू शकाल.",
+  },
   "auth.createOneHint": {
     en: "Create one to place orders and track your deliveries.",
     hi: "ऑर्डर करने और डिलीवरी देखने के लिए खाता बनाएँ।",

@@ -43,6 +43,10 @@ export default function LoginForm() {
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [browsingAsGuest, setBrowsingAsGuest] = useState(false);
+  // The email that turned out to be a Google-created account with no password.
+  const [googleOnlyEmail, setGoogleOnlyEmail] = useState<string | null>(null);
+  const [sendingSetLink, setSendingSetLink] = useState(false);
+  const [setLinkSent, setSetLinkSent] = useState(false);
 
   const {
     register,
@@ -78,8 +82,27 @@ export default function LoginForm() {
     }
   };
 
+  // A Google-created account has no password, but it is still the customer's
+  // one account for that email — the normal password-reset link is how they
+  // add a password to it, after which both ways of signing in work.
+  const sendSetPasswordLink = async () => {
+    if (!googleOnlyEmail) return;
+
+    setSendingSetLink(true);
+    try {
+      await api.post("/auth/forgot-password", { email: googleOnlyEmail });
+      setSetLinkSent(true);
+    } catch (err) {
+      setFormError(err instanceof ApiError ? err.message : "Something went wrong");
+    } finally {
+      setSendingSetLink(false);
+    }
+  };
+
   const onSubmit = async (values: LoginFormValues) => {
     setFormError(null);
+    setGoogleOnlyEmail(null);
+    setSetLinkSent(false);
     setSubmitting(true);
 
     try {
@@ -98,6 +121,11 @@ export default function LoginForm() {
             next
           )
         );
+        return;
+      }
+
+      if (err instanceof ApiError && err.code === "GOOGLE_ONLY") {
+        setGoogleOnlyEmail(values.email);
         return;
       }
 
@@ -138,6 +166,31 @@ export default function LoginForm() {
         <p className="rounded-lg bg-destructive/10 px-4 py-2 text-sm text-destructive">
           {formError}
         </p>
+      )}
+
+      {googleOnlyEmail && (
+        <div className="rounded-xl border border-brand/25 bg-brand-solid/[0.05] p-4 text-sm">
+          <p className="font-semibold text-ink-800">{t("auth.googleOnlyTitle")}</p>
+          <p className="mt-1 text-ink-600">{t("auth.googleOnlyBody")}</p>
+
+          {setLinkSent ? (
+            <p className="mt-3 rounded-lg bg-green-50 px-3 py-2 text-green-700">
+              {t("auth.googleOnlyLinkSent", { email: googleOnlyEmail })}
+            </p>
+          ) : (
+            <Button
+              type="button"
+              variant="outline"
+              disabled={sendingSetLink}
+              onClick={sendSetPasswordLink}
+              className="mt-3 h-10 w-full rounded-xl border-brand/40 font-semibold text-brand hover:bg-brand-solid/10"
+            >
+              {sendingSetLink
+                ? t("auth.googleOnlySending")
+                : t("auth.googleOnlySetPassword")}
+            </Button>
+          )}
+        </div>
       )}
 
       {/* Email */}
