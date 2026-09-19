@@ -22,7 +22,10 @@ export default function StorefrontFooter() {
   const t = useT();
 
   return (
-    <footer className="relative mt-4 overflow-hidden pt-24 text-white/90">
+    <footer
+      data-storefront-footer
+      className="relative mt-4 overflow-hidden pt-24 text-white/90"
+    >
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0"
