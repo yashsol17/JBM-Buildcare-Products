@@ -48,8 +48,16 @@ export const UPI_QR_FIRST_CONFIG: RazorpayCheckoutConfig = {
   },
 };
 
+export interface RazorpayFailureResponse {
+  error?: { code?: string; description?: string; reason?: string };
+}
+
 interface RazorpayInstance {
   open: () => void;
+  on: (
+    event: "payment.failed",
+    callback: (response: RazorpayFailureResponse) => void
+  ) => void;
 }
 
 declare global {
@@ -84,11 +92,14 @@ export const loadRazorpayScript = (): Promise<void> => {
 };
 
 export const openRazorpayCheckout = (
-  options: RazorpayOptions
+  options: RazorpayOptions,
+  onPaymentFailed?: (response: RazorpayFailureResponse) => void
 ): Promise<void> =>
   loadRazorpayScript().then(() => {
     if (!window.Razorpay) {
       throw new Error("Razorpay failed to load");
     }
-    new window.Razorpay(options).open();
+    const checkout = new window.Razorpay(options);
+    if (onPaymentFailed) checkout.on("payment.failed", onPaymentFailed);
+    checkout.open();
   });

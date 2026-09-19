@@ -431,6 +431,67 @@ export const translations = {
     hi: "ऑर्डर का ब्यौरा देखें",
     mr: "ऑर्डरचा तपशील पाहा",
   },
+  "thankYou.failedTitle": {
+    en: "Payment failed",
+    hi: "पेमेंट नहीं हो पाया",
+    mr: "पेमेंट झाले नाही",
+  },
+  "thankYou.failedBody": {
+    en: "Your payment didn't go through, so your order has not been confirmed.",
+    hi: "आपका पेमेंट पूरा नहीं हुआ, इसलिए आपका ऑर्डर पक्का नहीं हुआ है।",
+    mr: "तुमचे पेमेंट पूर्ण झाले नाही, त्यामुळे तुमची ऑर्डर पक्की झालेली नाही.",
+  },
+  "thankYou.reasonLabel": { en: "Reason", hi: "कारण", mr: "कारण" },
+  "thankYou.moneyNote": {
+    en: "If any money was deducted from your account, your bank normally refunds it automatically within 5–7 working days.",
+    hi: "अगर आपके खाते से पैसे कट गए हैं, तो आमतौर पर बैंक 5–7 कार्य दिवसों में अपने आप वापस कर देता है।",
+    mr: "तुमच्या खात्यातून पैसे कापले गेले असतील तर सहसा बँक ५–७ कामकाजाच्या दिवसांत आपोआप परत करते.",
+  },
+  "thankYou.cancelledTitle": {
+    en: "Payment not completed",
+    hi: "पेमेंट पूरा नहीं हुआ",
+    mr: "पेमेंट पूर्ण झाले नाही",
+  },
+  "thankYou.cancelledBody": {
+    en: "You closed the payment window before paying, so your order has not been confirmed yet.",
+    hi: "आपने पेमेंट किए बिना विंडो बंद कर दी, इसलिए ऑर्डर अभी पक्का नहीं हुआ है।",
+    mr: "तुम्ही पेमेंट न करताच विंडो बंद केली, त्यामुळे ऑर्डर अजून पक्की झालेली नाही.",
+  },
+  "thankYou.verifyingTitle": {
+    en: "Confirming your payment…",
+    hi: "आपका पेमेंट पक्का किया जा रहा है…",
+    mr: "तुमचे पेमेंट पक्के केले जात आहे…",
+  },
+  "thankYou.verifyingBody": {
+    en: "We're waiting for your bank to confirm the payment. This usually takes a few seconds.",
+    hi: "हम आपके बैंक से पेमेंट की पुष्टि का इंतज़ार कर रहे हैं। इसमें आमतौर पर कुछ सेकंड लगते हैं।",
+    mr: "आम्ही तुमच्या बँकेकडून पेमेंटच्या पुष्टीची वाट पाहत आहोत. यासाठी साधारणपणे काही सेकंद लागतात.",
+  },
+  "thankYou.stillPending": {
+    en: "We couldn't confirm your payment yet. If money was deducted, your order will be confirmed automatically shortly; otherwise you can try again.",
+    hi: "हम अभी आपके पेमेंट की पुष्टि नहीं कर पाए। अगर पैसे कट गए हैं तो ऑर्डर कुछ ही देर में अपने आप पक्का हो जाएगा; नहीं तो आप दोबारा कोशिश कर सकते हैं।",
+    mr: "आम्ही अजून तुमच्या पेमेंटची पुष्टी करू शकलो नाही. पैसे कापले गेले असतील तर ऑर्डर थोड्याच वेळात आपोआप पक्की होईल; अन्यथा तुम्ही पुन्हा प्रयत्न करू शकता.",
+  },
+  "thankYou.pendingTitle": {
+    en: "Payment pending",
+    hi: "पेमेंट बाकी है",
+    mr: "पेमेंट बाकी आहे",
+  },
+  "thankYou.pendingBody": {
+    en: "This order is waiting for payment. It will be confirmed once the payment goes through.",
+    hi: "यह ऑर्डर पेमेंट का इंतज़ार कर रहा है। पेमेंट होते ही ऑर्डर पक्का हो जाएगा।",
+    mr: "ही ऑर्डर पेमेंटची वाट पाहत आहे. पेमेंट झाल्यावर ऑर्डर पक्की होईल.",
+  },
+  "thankYou.tryAgain": {
+    en: "Try payment again",
+    hi: "दोबारा पेमेंट करें",
+    mr: "पुन्हा पेमेंट करा",
+  },
+  "payment.failedBanner": {
+    en: "Payment failed. Your order is not confirmed — please try again.",
+    hi: "पेमेंट नहीं हो पाया। आपका ऑर्डर पक्का नहीं हुआ है — कृपया दोबारा कोशिश करें।",
+    mr: "पेमेंट झाले नाही. तुमची ऑर्डर पक्की झालेली नाही — कृपया पुन्हा प्रयत्न करा.",
+  },
 
   /* ---------------------------------------------------------------- orders */
   "orders.title": { en: "Your Orders", hi: "आपके ऑर्डर", mr: "तुमच्या ऑर्डर" },

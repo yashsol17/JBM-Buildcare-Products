@@ -100,9 +100,13 @@ export default function OrdersPage() {
       await payForOrder({
         orderId,
         user,
-        onSettled: async () => {
+        onSettled: async (outcome) => {
           await refetchCart();
-          router.push(`/orders/${orderId}?new=1`);
+          if (outcome === "success" || outcome === "verifying") {
+            router.push(`/orders/${orderId}?new=1`);
+          } else if (outcome === "failed") {
+            setError(t("payment.failedBanner"));
+          }
         },
       });
     } catch (err) {

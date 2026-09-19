@@ -124,7 +124,8 @@ export default function OrderDetailView() {
       await payForOrder({
         orderId: order.id,
         user,
-        onSettled: async () => {
+        onSettled: async (outcome) => {
+          if (outcome === "failed") setError(t("payment.failedBanner"));
           try {
             const res = await getOrder(order.id);
             setOrder(res.data.order);

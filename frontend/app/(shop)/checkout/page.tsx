@@ -74,9 +74,16 @@ export default function CheckoutPage() {
     await payForOrder({
       orderId,
       user,
-      onSettled: async () => {
+      onSettled: async (outcome) => {
         await refetchCart();
-        router.push(`/thank-you/${orderId}`);
+        // The order already exists (and stays unpaid) whatever happened in
+        // the payment window, so the result page says which of the four
+        // outcomes it was rather than assuming success.
+        router.push(
+          outcome === "success"
+            ? `/thank-you/${orderId}`
+            : `/thank-you/${orderId}?payment=${outcome}`
+        );
       },
     });
   };
