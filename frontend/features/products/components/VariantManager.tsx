@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { ReactNode, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 
 import { Input } from "@/components/ui/input";
@@ -21,6 +21,20 @@ const discountModeOf = (variant: Pick<ProductVariant, "discountPercent" | "disco
   if (variant.discountAmount) return "amount";
   return "none";
 };
+
+const SELECT_CLASS =
+  "h-9 w-full rounded-lg border border-input bg-transparent px-2 text-sm";
+
+/** A labelled cell, so every input says what it is instead of relying on
+ *  its position in a row. */
+function Field({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex min-w-0 flex-col gap-1">
+      <span className="text-xs font-medium text-ink-500">{label}</span>
+      {children}
+    </div>
+  );
+}
 
 interface VariantManagerProps {
   productId: string;
@@ -108,45 +122,63 @@ export default function VariantManager({
   };
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       {error && (
         <p className="rounded-lg bg-destructive/10 px-4 py-2 text-sm text-destructive">
           {error}
         </p>
       )}
 
-      <div className="space-y-2">
-        {variants.map((variant) => (
-          <div
-            key={variant.id}
-            className="grid grid-cols-2 items-center gap-2 rounded-xl border border-ink-200 p-3 sm:grid-cols-7"
-          >
-            <span className="text-sm font-medium text-ink-600">
-              {formatVariantLabel(variant.unit, variant.value)}
-            </span>
-            <span className="text-xs text-ink-400">{variant.sku}</span>
-            <Input
-              key={`${variant.id}-price-${variant.price}`}
-              type="number"
-              step="0.01"
-              defaultValue={variant.price}
-              onBlur={(e) =>
-                e.target.value !== variant.price &&
-                handleFieldUpdate(variant, { price: Number(e.target.value) })
-              }
-              className="h-9 rounded-lg"
-            />
-            {(() => {
-              const mode = discountModes[variant.id] ?? discountModeOf(variant);
-              const currentValue =
-                mode === "percent"
-                  ? (variant.discountPercent ?? "")
-                  : mode === "amount"
-                    ? (variant.discountAmount ?? "")
-                    : "";
+      <div className="space-y-3">
+        {variants.map((variant) => {
+          const mode = discountModes[variant.id] ?? discountModeOf(variant);
+          const currentValue =
+            mode === "percent"
+              ? (variant.discountPercent ?? "")
+              : mode === "amount"
+                ? (variant.discountAmount ?? "")
+                : "";
 
-              return (
-                <div className="flex items-center gap-1">
+          return (
+            <div
+              key={variant.id}
+              className="space-y-3 rounded-xl border border-ink-200 p-4"
+            >
+              {/* Which variant this is, and the delete action */}
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+                  <span className="text-base font-semibold text-ink-800">
+                    {formatVariantLabel(variant.unit, variant.value)}
+                  </span>
+                  <span className="text-xs text-ink-400">SKU: {variant.sku}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleDelete(variant.id)}
+                  aria-label="Delete variant"
+                  className="flex items-center gap-1.5 rounded-lg border border-ink-200 px-2.5 py-1.5 text-xs font-medium text-ink-600 hover:border-destructive hover:text-destructive"
+                >
+                  <Trash2 className="h-3.5 w-3.5" /> Delete
+                </button>
+              </div>
+
+              {/* MRP → discount type → discount value → stock → active */}
+              <div className="grid grid-cols-2 items-end gap-3 sm:grid-cols-3 lg:grid-cols-5">
+                <Field label="MRP (₹)">
+                  <Input
+                    key={`${variant.id}-price-${variant.price}`}
+                    type="number"
+                    step="0.01"
+                    defaultValue={variant.price}
+                    onBlur={(e) =>
+                      e.target.value !== variant.price &&
+                      handleFieldUpdate(variant, { price: Number(e.target.value) })
+                    }
+                    className="h-9 rounded-lg"
+                  />
+                </Field>
+
+                <Field label="Discount type">
                   <select
                     value={mode}
                     onChange={(e) => {
@@ -156,140 +188,187 @@ export default function VariantManager({
                         handleFieldUpdate(variant, { discountPercent: null, discountAmount: null });
                       }
                     }}
-                    className="h-9 rounded-lg border border-input bg-transparent px-1 text-xs"
+                    className={SELECT_CLASS}
                   >
                     <option value="none">No discount</option>
-                    <option value="percent">%</option>
-                    <option value="amount">₹ off</option>
+                    <option value="percent">Percent (%)</option>
+                    <option value="amount">Amount (₹ off)</option>
                   </select>
-                  {mode !== "none" && (
+                </Field>
+
+                <Field
+                  label={
+                    mode === "percent"
+                      ? "Discount (%)"
+                      : mode === "amount"
+                        ? "Discount (₹)"
+                        : "Discount value"
+                  }
+                >
+                  <Input
+                    key={`${variant.id}-discount-${mode}-${currentValue}`}
+                    type="number"
+                    min={0}
+                    max={mode === "percent" ? 100 : undefined}
+                    disabled={mode === "none"}
+                    placeholder={mode === "none" ? "—" : mode === "percent" ? "e.g. 10" : "e.g. 500"}
+                    defaultValue={currentValue}
+                    onBlur={(e) => {
+                      const next = e.target.value === "" ? null : Number(e.target.value);
+                      if (mode === "percent" && next !== (variant.discountPercent ?? null)) {
+                        handleFieldUpdate(variant, { discountPercent: next, discountAmount: null });
+                      } else if (mode === "amount" && next !== (variant.discountAmount ? Number(variant.discountAmount) : null)) {
+                        handleFieldUpdate(variant, { discountAmount: next, discountPercent: null });
+                      }
+                    }}
+                    className="h-9 rounded-lg"
+                  />
+                </Field>
+
+                <Field label="Stock">
+                  <div className="flex items-center gap-2">
                     <Input
-                      key={`${variant.id}-discount-${mode}-${currentValue}`}
+                      key={`${variant.id}-stock-${variant.stock}`}
                       type="number"
-                      min={0}
-                      max={mode === "percent" ? 100 : undefined}
-                      placeholder={mode === "percent" ? "%" : "₹"}
-                      defaultValue={currentValue}
-                      onBlur={(e) => {
-                        const next = e.target.value === "" ? null : Number(e.target.value);
-                        if (mode === "percent" && next !== (variant.discountPercent ?? null)) {
-                          handleFieldUpdate(variant, { discountPercent: next, discountAmount: null });
-                        } else if (mode === "amount" && next !== (variant.discountAmount ? Number(variant.discountAmount) : null)) {
-                          handleFieldUpdate(variant, { discountAmount: next, discountPercent: null });
-                        }
-                      }}
-                      className="h-9 w-20 rounded-lg"
+                      defaultValue={variant.stock}
+                      onBlur={(e) =>
+                        Number(e.target.value) !== variant.stock &&
+                        handleFieldUpdate(variant, { stock: Number(e.target.value) })
+                      }
+                      className="h-9 min-w-0 rounded-lg"
                     />
-                  )}
-                </div>
-              );
-            })()}
-            <div className="flex items-center gap-2">
-              <Input
-                key={`${variant.id}-stock-${variant.stock}`}
-                type="number"
-                defaultValue={variant.stock}
-                onBlur={(e) =>
-                  Number(e.target.value) !== variant.stock &&
-                  handleFieldUpdate(variant, { stock: Number(e.target.value) })
-                }
-                className="h-9 rounded-lg"
-              />
-              <LowStockBadge
-                stock={variant.stock}
-                lowStockThreshold={variant.lowStockThreshold}
-              />
+                    <LowStockBadge
+                      stock={variant.stock}
+                      lowStockThreshold={variant.lowStockThreshold}
+                    />
+                  </div>
+                </Field>
+
+                <Field label="Status">
+                  <label className="flex h-9 cursor-pointer items-center gap-2 text-sm text-ink-700">
+                    <Checkbox
+                      checked={variant.isActive}
+                      onCheckedChange={(checked) =>
+                        handleFieldUpdate(variant, { isActive: Boolean(checked) })
+                      }
+                    />
+                    Active
+                  </label>
+                </Field>
+              </div>
             </div>
-            <div className="flex items-center gap-2">
-              <Checkbox
-                checked={variant.isActive}
-                onCheckedChange={(checked) =>
-                  handleFieldUpdate(variant, { isActive: Boolean(checked) })
-                }
-              />
-              <span className="text-xs text-ink-500">Active</span>
-            </div>
-            <button
-              onClick={() => handleDelete(variant.id)}
-              className="justify-self-end text-ink-400 hover:text-destructive"
-            >
-              <Trash2 className="h-4 w-4" />
-            </button>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
-      <div className="grid grid-cols-2 gap-2 rounded-xl border border-dashed border-ink-300 p-3 sm:grid-cols-7">
-        <select
-          value={newRow.unit}
-          onChange={(e) => setNewRow((r) => ({ ...r, unit: e.target.value as UnitType }))}
-          className="h-9 rounded-lg border border-input bg-transparent px-2 text-sm"
-        >
-          {UNIT_OPTIONS.map((u) => (
-            <option key={u} value={u}>
-              {u}
-            </option>
-          ))}
-        </select>
-        <Input
-          placeholder="Value"
-          type="number"
-          value={newRow.value}
-          onChange={(e) => setNewRow((r) => ({ ...r, value: e.target.value }))}
-          className="h-9 rounded-lg"
-        />
-        <Input
-          placeholder="SKU"
-          value={newRow.sku}
-          onChange={(e) => setNewRow((r) => ({ ...r, sku: e.target.value }))}
-          className="h-9 rounded-lg"
-        />
-        <Input
-          placeholder="Price"
-          type="number"
-          step="0.01"
-          value={newRow.price}
-          onChange={(e) => setNewRow((r) => ({ ...r, price: e.target.value }))}
-          className="h-9 rounded-lg"
-        />
-        <div className="flex items-center gap-1">
-          <select
-            value={newRow.discountMode}
-            onChange={(e) =>
-              setNewRow((r) => ({
-                ...r,
-                discountMode: e.target.value as DiscountMode,
-                discountValue: e.target.value === "none" ? "" : r.discountValue,
-              }))
+      {/* Add a new size */}
+      <div className="space-y-3 rounded-xl border border-dashed border-ink-300 p-4">
+        <p className="text-sm font-semibold text-ink-700">Add a new size</p>
+
+        <div className="grid grid-cols-2 items-end gap-3 sm:grid-cols-4">
+          <Field label="Unit">
+            <select
+              value={newRow.unit}
+              onChange={(e) => setNewRow((r) => ({ ...r, unit: e.target.value as UnitType }))}
+              className={SELECT_CLASS}
+            >
+              {UNIT_OPTIONS.map((u) => (
+                <option key={u} value={u}>
+                  {u}
+                </option>
+              ))}
+            </select>
+          </Field>
+
+          <Field label="Value">
+            <Input
+              placeholder="e.g. 20"
+              type="number"
+              value={newRow.value}
+              onChange={(e) => setNewRow((r) => ({ ...r, value: e.target.value }))}
+              className="h-9 rounded-lg"
+            />
+          </Field>
+
+          <Field label="SKU">
+            <Input
+              placeholder="e.g. JKGB-20KG"
+              value={newRow.sku}
+              onChange={(e) => setNewRow((r) => ({ ...r, sku: e.target.value }))}
+              className="h-9 rounded-lg"
+            />
+          </Field>
+
+          <Field label="MRP (₹)">
+            <Input
+              placeholder="e.g. 5000"
+              type="number"
+              step="0.01"
+              value={newRow.price}
+              onChange={(e) => setNewRow((r) => ({ ...r, price: e.target.value }))}
+              className="h-9 rounded-lg"
+            />
+          </Field>
+
+          <Field label="Discount type">
+            <select
+              value={newRow.discountMode}
+              onChange={(e) =>
+                setNewRow((r) => ({
+                  ...r,
+                  discountMode: e.target.value as DiscountMode,
+                  discountValue: e.target.value === "none" ? "" : r.discountValue,
+                }))
+              }
+              className={SELECT_CLASS}
+            >
+              <option value="none">No discount</option>
+              <option value="percent">Percent (%)</option>
+              <option value="amount">Amount (₹ off)</option>
+            </select>
+          </Field>
+
+          <Field
+            label={
+              newRow.discountMode === "percent"
+                ? "Discount (%)"
+                : newRow.discountMode === "amount"
+                  ? "Discount (₹)"
+                  : "Discount value"
             }
-            className="h-9 rounded-lg border border-input bg-transparent px-1 text-xs"
           >
-            <option value="none">No discount</option>
-            <option value="percent">%</option>
-            <option value="amount">₹ off</option>
-          </select>
-          {newRow.discountMode !== "none" && (
             <Input
               type="number"
               min={0}
               max={newRow.discountMode === "percent" ? 100 : undefined}
-              placeholder={newRow.discountMode === "percent" ? "%" : "₹"}
+              disabled={newRow.discountMode === "none"}
+              placeholder={
+                newRow.discountMode === "none"
+                  ? "—"
+                  : newRow.discountMode === "percent"
+                    ? "e.g. 10"
+                    : "e.g. 500"
+              }
               value={newRow.discountValue}
               onChange={(e) => setNewRow((r) => ({ ...r, discountValue: e.target.value }))}
-              className="h-9 w-20 rounded-lg"
+              className="h-9 rounded-lg"
             />
-          )}
+          </Field>
+
+          <Field label="Stock">
+            <Input
+              placeholder="e.g. 100"
+              type="number"
+              value={newRow.stock}
+              onChange={(e) => setNewRow((r) => ({ ...r, stock: e.target.value }))}
+              className="h-9 rounded-lg"
+            />
+          </Field>
+
+          <Button type="button" onClick={handleAdd} className="h-9 rounded-lg">
+            <Plus className="mr-1 h-4 w-4" /> Add
+          </Button>
         </div>
-        <Input
-          placeholder="Stock"
-          type="number"
-          value={newRow.stock}
-          onChange={(e) => setNewRow((r) => ({ ...r, stock: e.target.value }))}
-          className="h-9 rounded-lg"
-        />
-        <Button type="button" size="sm" onClick={handleAdd} className="rounded-lg">
-          <Plus className="mr-1 h-4 w-4" /> Add
-        </Button>
       </div>
     </div>
   );
