@@ -128,7 +128,7 @@ export default function ProductsPage() {
     <>
       <HeroBanner />
 
-      <main className="mx-auto max-w-6xl px-4 py-10">
+      <main id="our-products" className="mx-auto max-w-6xl scroll-mt-16 px-4 py-10">
       <h1 className="text-3xl font-bold text-brand">{t("products.title")}</h1>
       <p className="mt-2 text-ink-500">{t("products.subtitle")}</p>
 

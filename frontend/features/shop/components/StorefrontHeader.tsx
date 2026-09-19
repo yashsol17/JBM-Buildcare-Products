@@ -27,6 +27,7 @@ import BrandLogo from "@/components/ui/brand-logo";
 import Tooltip from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { CLOSE_FLYOUTS_EVENT } from "@/lib/uiEvents";
+import { smoothScrollToElement } from "@/lib/smoothScroll";
 
 // The transparent border on the inactive state matters: it reserves the same
 // 1px the active outline occupies, so marking a tab active can't nudge the
@@ -114,11 +115,25 @@ export default function StorefrontHeader() {
     </Tooltip>
   );
 
+  // Already on the catalogue: glide down past the banner to the product list
+  // instead of jumping. From any other page this is an ordinary link and
+  // lands on the same section.
+  const handleProductsClick = (e: React.MouseEvent) => {
+    setMenuOpen(false);
+    if (pathname !== "/products") return;
+
+    const target = document.getElementById("our-products");
+    if (!target) return;
+
+    e.preventDefault();
+    smoothScrollToElement(target);
+  };
+
   const navLinks = (
     <>
       <Link
-        href="/products"
-        onClick={() => setMenuOpen(false)}
+        href="/products#our-products"
+        onClick={handleProductsClick}
         aria-current={isActive("/products") ? "page" : undefined}
         className={navLinkClass("/products")}
       >
