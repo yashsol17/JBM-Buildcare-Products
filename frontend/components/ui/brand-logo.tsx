@@ -32,7 +32,7 @@ interface BrandLogoProps {
    * white wordmark, and the mark sits on a white badge — the mark's own dark
    * blue would otherwise disappear into the background.
    */
-  tone?: "default" | "onDark";
+  tone?: "default" | "onDark" | "onLight";
   className?: string;
   priority?: boolean;
 }
@@ -48,6 +48,26 @@ export default function BrandLogo({
 }: BrandLogoProps) {
   const px = MARK_SIZES[size];
   const onDark = tone === "onDark";
+  // "onLight" is for a light surface that stays light in every theme (such as
+  // the storefront footer's frosted panel): fixed navy rather than the theme's
+  // brand colour, which turns pale in dark mode and would vanish on it.
+  const onLight = tone === "onLight";
+
+  const wordmarkClass = onDark
+    ? "text-white"
+    : onLight
+      ? "text-[#214B8F]"
+      : "text-brand";
+  const taglineClass = onDark
+    ? "text-white/70"
+    : onLight
+      ? "text-[#3d5a86]"
+      : "text-ink-500";
+  const dividerClass = onDark
+    ? "bg-white/30"
+    : onLight
+      ? "bg-[#214B8F]/25"
+      : "bg-ink-200";
 
   const mark = (
     <Image
@@ -75,18 +95,16 @@ export default function BrandLogo({
           {withDivider && (
             <span
               aria-hidden
-              className={`h-8 w-px shrink-0 ${onDark ? "bg-white/30" : "bg-ink-200"}`}
+              className={`h-8 w-px shrink-0 ${dividerClass}`}
             />
           )}
           <span className="flex flex-col leading-tight">
-            <span
-              className={`font-bold ${onDark ? "text-white" : "text-brand"} ${TEXT_CLASSES[size]}`}
-            >
+            <span className={`font-bold ${wordmarkClass} ${TEXT_CLASSES[size]}`}>
               JBM Buildcare Products
             </span>
             {tagline && (
               <span
-                className={`mt-0.5 text-[11px] font-medium uppercase tracking-wider ${onDark ? "text-white/70" : "text-ink-500"}`}
+                className={`mt-0.5 text-[11px] font-medium uppercase tracking-wider ${taglineClass}`}
               >
                 {tagline}
               </span>
