@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Check, Languages } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -23,8 +23,22 @@ export default function LanguageToggle({ className = "" }: { className?: string 
   const { language, setLanguage, t } = useLanguage();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  // Which edge of the trigger the menu lines up with. It opens right-aligned;
+  // where that would push it off the left of the screen (the trigger sits at
+  // the left edge inside the mobile menu), it flips to left-aligned instead.
+  const [align, setAlign] = useState<"right" | "left">("right");
 
   const current = LANGUAGES.find((l) => l.code === language) ?? LANGUAGES[0];
+
+  useLayoutEffect(() => {
+    if (!open) {
+      setAlign("right");
+      return;
+    }
+    const rect = menuRef.current?.getBoundingClientRect();
+    if (rect && rect.left < 8) setAlign("left");
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -64,9 +78,13 @@ export default function LanguageToggle({ className = "" }: { className?: string 
 
       {open && (
         <div
+          ref={menuRef}
           role="menu"
           aria-label={t("language.label")}
-          className="absolute right-0 top-full z-50 mt-2 min-w-40 overflow-hidden rounded-xl border border-ink-200 bg-surface py-1 shadow-lg"
+          className={cn(
+            "absolute top-full z-50 mt-2 min-w-40 max-w-[calc(100vw-1rem)] overflow-hidden rounded-xl border border-ink-200 bg-surface py-1 shadow-lg",
+            align === "right" ? "right-0" : "left-0"
+          )}
         >
           {LANGUAGES.map((option) => {
             const active = option.code === language;
