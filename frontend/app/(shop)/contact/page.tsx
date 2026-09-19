@@ -130,8 +130,16 @@ export default function ContactPage() {
             </span>
             <div className="min-w-0">
               <p className="font-semibold text-ink-800">{t("contact.address")}</p>
-              <p className="text-sm text-ink-600">{COMPANY.addressLine1}</p>
-              <p className="text-sm text-ink-600">{COMPANY.addressLine2}</p>
+              <a
+                href={MAP_DIRECTIONS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${t("contact.getDirections")}: ${COMPANY.addressLine1}, ${COMPANY.addressLine2}`}
+                className="block text-sm text-ink-600 underline-offset-4 transition-colors hover:text-brand hover:underline"
+              >
+                <span className="block">{COMPANY.addressLine1}</span>
+                <span className="block">{COMPANY.addressLine2}</span>
+              </a>
               <a
                 href={MAP_DIRECTIONS_URL}
                 target="_blank"

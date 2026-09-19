@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Mail, MapPin, Phone } from "lucide-react";
 
 import BrandLogo from "@/components/ui/brand-logo";
-import { COMPANY } from "@/lib/company";
+import { COMPANY, COMPANY_ADDRESS_FULL, MAP_DIRECTIONS_URL } from "@/lib/company";
 import { useT } from "@/features/i18n/context/LanguageContext";
 
 const LINK_CLASS =
@@ -72,14 +72,20 @@ export default function StorefrontFooter() {
               >
                 <Mail className="h-4 w-4 shrink-0 text-white/80" /> {COMPANY.emailDisplay}
               </a>
-              <p className="flex max-w-xs items-start gap-2">
+              <a
+                href={MAP_DIRECTIONS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${t("contact.getDirections")}: ${COMPANY_ADDRESS_FULL}`}
+                className={`flex max-w-xs items-start gap-2 ${LINK_CLASS}`}
+              >
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-white/80" />
                 <span>
                   {COMPANY.addressLine1}
                   <br />
                   {COMPANY.addressLine2}
                 </span>
-              </p>
+              </a>
             </div>
 
             <nav className="flex flex-col gap-2 text-sm">
