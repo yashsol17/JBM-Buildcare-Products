@@ -254,18 +254,24 @@ export const sendCartReminder = async (cartId: string, actor: CrmActor) => {
     );
   }
 
+  const reminder = cartReminderEmail({
+    firstName: cart.user.firstName,
+    items: cart.items.map((i) => ({
+      productName: i.variant.product.name,
+      variantLabel: `${i.variant.value} ${i.variant.unit}`,
+      quantity: i.quantity,
+    })),
+    cartUrl: `${config.frontend.url}/cart`,
+  });
+
   await sendEmail({
     to: cart.user.email,
     subject: "Your saved cart at JBM Buildcare Products",
-    html: cartReminderEmail({
-      firstName: cart.user.firstName,
-      items: cart.items.map((i) => ({
-        productName: i.variant.product.name,
-        variantLabel: `${i.variant.value} ${i.variant.unit}`,
-        quantity: i.quantity,
-      })),
-      cartUrl: `${config.frontend.url}/cart`,
-    }),
+    html: reminder.html,
+    text: reminder.text,
+    // Lets the customer answer straight to a real inbox; mail that invites
+    // and gets replies is treated as a conversation, not a campaign.
+    replyTo: config.email.contact,
   });
 
   await prisma.cart.update({

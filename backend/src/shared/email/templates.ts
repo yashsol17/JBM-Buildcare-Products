@@ -137,30 +137,53 @@ export const cartReminderEmail = (data: {
   firstName: string;
   items: { productName: string; variantLabel: string; quantity: number }[];
   cartUrl: string;
-}) =>
-  wrapper(
-    `
-    <p style="color:#334155;font-size:15px;">Hi ${escapeHtml(data.firstName)},</p>
-    <p style="color:#334155;font-size:15px;">
-      The following items are saved in your cart:
-    </p>
-    <table style="width:100%;font-size:14px;color:#334155;border-collapse:collapse;margin:12px 0;">
-      ${data.items
-        .map(
-          (item) => `
-        <tr style="border-bottom:1px solid #f1f5f9;">
-          <td style="padding:6px 0;">${escapeHtml(item.productName)} (${escapeHtml(item.variantLabel)})</td>
-          <td style="text-align:right;padding:6px 0;">x${item.quantity}</td>
-        </tr>`
-        )
-        .join("")}
-    </table>
-    <p style="color:#334155;font-size:14px;">
-      You can view and complete your order here: <a href="${data.cartUrl}" style="color:#214B8F;">${data.cartUrl}</a>
-    </p>
-  `,
-    "If you've already checked out, please disregard this email."
+}): { html: string; text: string } => {
+  // A second, plainer pass at staying out of Gmail's Promotions tab. Branded
+  // banner, coloured card, item table and button all read as a marketing
+  // template, so none of them are here: this is a short note that looks like
+  // it was typed, with one link, an invitation to reply, and a signature —
+  // plus a plain-text version, as ordinary mail has.
+  const lines = data.items.map(
+    (i) => `${i.productName} (${i.variantLabel}) x ${i.quantity}`
   );
+
+  const text = [
+    `Hi ${data.firstName},`,
+    "",
+    "These items are saved in your cart at JBM Buildcare Products:",
+    "",
+    ...lines.map((l) => `  - ${l}`),
+    "",
+    `You can pick up where you left off here: ${data.cartUrl}`,
+    "",
+    "If you have a question about any product, or need a quote for a bulk order, just reply to this email and we'll help.",
+    "",
+    "Thanks,",
+    "JBM Buildcare Products",
+    "+91 85303 86363",
+    "",
+    "(If you've already placed this order, please ignore this message.)",
+  ].join("\n");
+
+  const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.6;color:#1f2937;">
+<p>Hi ${escapeHtml(data.firstName)},</p>
+<p>These items are saved in your cart at JBM Buildcare Products:</p>
+<ul>
+${data.items
+  .map(
+    (i) =>
+      `<li>${escapeHtml(i.productName)} (${escapeHtml(i.variantLabel)}) x ${i.quantity}</li>`
+  )
+  .join("\n")}
+</ul>
+<p>You can pick up where you left off here: <a href="${data.cartUrl}">${data.cartUrl}</a></p>
+<p>If you have a question about any product, or need a quote for a bulk order, just reply to this email and we'll help.</p>
+<p>Thanks,<br>JBM Buildcare Products<br>+91 85303 86363</p>
+<p style="color:#6b7280;font-size:12px;">(If you've already placed this order, please ignore this message.)</p>
+</div>`;
+
+  return { html, text };
+};
 
 export const reviewRequestEmail = (data: {
   firstName: string;

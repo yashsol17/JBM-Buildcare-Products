@@ -9,6 +9,9 @@ interface SendEmailInput {
   to: string;
   subject: string;
   html: string;
+  /** Plain-text alternative. Sending one alongside the HTML is how ordinary
+   *  person-to-person mail looks, and helps a message read as personal. */
+  text?: string;
   replyTo?: string;
 }
 
@@ -26,12 +29,19 @@ interface SendEmailInput {
 const headerSafe = (value: string): string =>
   value.replace(/[\r\n]+/g, " ").trim();
 
-export const sendEmail = async ({ to, subject, html, replyTo }: SendEmailInput) => {
+export const sendEmail = async ({
+  to,
+  subject,
+  html,
+  text,
+  replyTo,
+}: SendEmailInput) => {
   const { error } = await resend.emails.send({
     from: config.email.from,
     to: headerSafe(to),
     subject: headerSafe(subject),
     html,
+    ...(text ? { text } : {}),
     ...(replyTo ? { replyTo: headerSafe(replyTo) } : {}),
   });
 
