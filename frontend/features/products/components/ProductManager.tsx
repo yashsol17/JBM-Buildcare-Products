@@ -36,6 +36,8 @@ export default function ProductManager() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [savingProduct, setSavingProduct] = useState(false);
+  // Set when a new product was created but some chosen photos/videos failed.
+  const [createNotice, setCreateNotice] = useState<string | null>(null);
 
   const refresh = () => {
     setLoading(true);
@@ -87,8 +89,9 @@ export default function ProductManager() {
         <ProductForm
           mode="create"
           categories={categories}
-          onSaved={(product) => {
+          onSaved={(product, notice) => {
             setActiveProduct(product);
+            setCreateNotice(notice ?? null);
             setView("edit");
             refresh();
           }}
@@ -101,6 +104,15 @@ export default function ProductManager() {
   if (view === "edit" && activeProduct) {
     return (
       <div className="space-y-6">
+        {createNotice && (
+          <p
+            role="alert"
+            className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-800"
+          >
+            {createNotice}
+          </p>
+        )}
+
         <Card className="rounded-2xl border border-ink-200 p-6">
           <h2 className="mb-4 text-xl font-bold text-brand">
             Edit Product
@@ -259,6 +271,7 @@ export default function ProductManager() {
                       <button
                         onClick={() => {
                           setActiveProduct(product);
+                          setCreateNotice(null);
                           setView("edit");
                         }}
                         className="flex items-center gap-1.5 rounded-lg border border-ink-200 px-2.5 py-1.5 text-xs font-medium text-ink-600 hover:border-brand hover:text-brand"

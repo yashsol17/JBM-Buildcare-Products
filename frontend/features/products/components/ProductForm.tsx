@@ -8,8 +8,21 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/api";
-import { createProduct, updateProduct } from "../api/products.api";
-import { Category, Product, UnitType } from "../types/product.types";
+import {
+  createProduct,
+  updateProduct,
+  uploadProductImage,
+  uploadProductVideo,
+} from "../api/products.api";
+import {
+  Category,
+  Product,
+  ProductImage,
+  ProductVideo,
+  UnitType,
+} from "../types/product.types";
+import NewProductMedia from "./NewProductMedia";
+import { DiscountMode, Field, SELECT_CLASS } from "./VariantManager";
 
 const UNIT_OPTIONS: UnitType[] = ["KG", "GRAM", "LITRE", "ML", "PIECE"];
 
@@ -18,6 +31,8 @@ interface VariantRow {
   value: string;
   sku: string;
   price: string;
+  discountMode: DiscountMode;
+  discountValue: string;
   stock: string;
 }
 
@@ -26,6 +41,8 @@ const emptyVariant = (): VariantRow => ({
   value: "",
   sku: "",
   price: "",
+  discountMode: "none",
+  discountValue: "",
   stock: "0",
 });
 
@@ -33,7 +50,9 @@ interface ProductFormProps {
   mode: "create" | "edit";
   product?: Product;
   categories: Category[];
-  onSaved: (product: Product) => void;
+  /** `notice` is set when the product was created but some of the photos or
+   *  videos chosen with it failed to upload, so the caller can say so. */
+  onSaved: (product: Product, notice?: string) => void;
   onCancel: () => void;
   /** HTML id for the <form>, so an external button can submit it via `form={id}`. */
   formId?: string;
@@ -66,6 +85,10 @@ export default function ProductForm({
   const [variants, setVariants] = useState<VariantRow[]>([emptyVariant()]);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  // Photos and videos chosen while creating; uploaded once the product exists.
+  const [photoFiles, setPhotoFiles] = useState<File[]>([]);
+  const [videoFiles, setVideoFiles] = useState<File[]>([]);
+  const [progress, setProgress] = useState<string | null>(null);
 
   const updateVariantRow = (index: number, patch: Partial<VariantRow>) => {
     setVariants((rows) =>
@@ -96,15 +119,63 @@ export default function ProductForm({
           hsnCode: hsnCode || undefined,
           categoryId,
           status,
-          variants: variants.map((v) => ({
-            unit: v.unit,
-            value: Number(v.value),
-            sku: v.sku,
-            price: Number(v.price),
-            stock: Number(v.stock),
-          })),
+          variants: variants.map((v) => {
+            const discount = v.discountValue ? Number(v.discountValue) : null;
+            return {
+              unit: v.unit,
+              value: Number(v.value),
+              sku: v.sku,
+              price: Number(v.price),
+              discountPercent: v.discountMode === "percent" ? discount : null,
+              discountAmount: v.discountMode === "amount" ? discount : null,
+              stock: Number(v.stock),
+            };
+          }),
         });
-        onSaved(res.data.product);
+        const created = res.data.product;
+
+        // The product now exists, so it can own media. Uploaded one at a
+        // time and in the order chosen (the first photo becomes the main
+        // one). A failed file doesn't undo the product — it is reported, and
+        // the edit page that opens next lets the rest be added.
+        const images: ProductImage[] = [];
+        const videos: ProductVideo[] = [];
+        const failures: string[] = [];
+        const reason = (err: unknown) =>
+          err instanceof ApiError ? err.message : "upload failed";
+
+        for (const [i, file] of photoFiles.entries()) {
+          setProgress(`Uploading photo ${i + 1} of ${photoFiles.length}…`);
+          try {
+            const up = await uploadProductImage(created.id, file);
+            images.push(up.data.image);
+          } catch (err) {
+            failures.push(`${file.name} (${reason(err)})`);
+          }
+        }
+
+        for (const [i, file] of videoFiles.entries()) {
+          setProgress(
+            `Uploading video ${i + 1} of ${videoFiles.length}… this can take a while`
+          );
+          try {
+            const up = await uploadProductVideo(created.id, file);
+            videos.push(up.data.video);
+          } catch (err) {
+            failures.push(`${file.name} (${reason(err)})`);
+          }
+        }
+
+        onSaved(
+          {
+            ...created,
+            images: [...(created.images ?? []), ...images],
+            videos: [...(created.videos ?? []), ...videos],
+          },
+          failures.length > 0
+            ? `Product created, but ${failures.length} file(s) didn't upload: ${failures.join("; ")}. You can add them below.`
+            : undefined
+        );
       } else if (product) {
         const res = await updateProduct(product.id, {
           name,
@@ -124,6 +195,7 @@ export default function ProductForm({
       setError(err instanceof ApiError ? err.message : "Something went wrong");
     } finally {
       setSubmitting(false);
+      setProgress(null);
       onSubmittingChange?.(false);
     }
   };
@@ -270,68 +342,145 @@ export default function ProductForm({
           {variants.map((row, index) => (
             <div
               key={index}
-              className="grid grid-cols-2 gap-2 rounded-xl border border-ink-200 p-3 sm:grid-cols-5"
+              className="space-y-3 rounded-xl border border-dashed border-ink-300 p-4"
             >
-              <select
-                value={row.unit}
-                onChange={(e) =>
-                  updateVariantRow(index, { unit: e.target.value as UnitType })
-                }
-                className="h-10 rounded-lg border border-input bg-transparent px-2 text-sm"
-              >
-                {UNIT_OPTIONS.map((u) => (
-                  <option key={u} value={u}>
-                    {u}
-                  </option>
-                ))}
-              </select>
-              <Input
-                placeholder="Value (e.g. 20)"
-                type="number"
-                value={row.value}
-                onChange={(e) => updateVariantRow(index, { value: e.target.value })}
-                required
-                className="h-10 rounded-lg"
-              />
-              <Input
-                placeholder="SKU"
-                value={row.sku}
-                onChange={(e) => updateVariantRow(index, { sku: e.target.value })}
-                required
-                className="h-10 rounded-lg"
-              />
-              <Input
-                placeholder="Price"
-                type="number"
-                step="0.01"
-                value={row.price}
-                onChange={(e) => updateVariantRow(index, { price: e.target.value })}
-                required
-                className="h-10 rounded-lg"
-              />
-              <div className="flex items-center gap-2">
-                <Input
-                  placeholder="Stock"
-                  type="number"
-                  value={row.stock}
-                  onChange={(e) => updateVariantRow(index, { stock: e.target.value })}
-                  className="h-10 rounded-lg"
-                />
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-sm font-semibold text-ink-700">
+                  {variants.length > 1 ? `Size ${index + 1}` : "Add a new size"}
+                </p>
                 {variants.length > 1 && (
                   <button
                     type="button"
                     onClick={() =>
                       setVariants((rows) => rows.filter((_, i) => i !== index))
                     }
-                    className="text-ink-400 hover:text-destructive"
+                    aria-label={`Remove size ${index + 1}`}
+                    className="flex items-center gap-1.5 rounded-lg border border-ink-200 px-2.5 py-1.5 text-xs font-medium text-ink-600 hover:border-destructive hover:text-destructive"
                   >
-                    <Trash2 className="h-4 w-4" />
+                    <Trash2 className="h-3.5 w-3.5" /> Remove
                   </button>
                 )}
+              </div>
+
+              <div className="grid grid-cols-2 items-end gap-3 sm:grid-cols-4">
+                <Field label="Unit">
+                  <select
+                    value={row.unit}
+                    onChange={(e) =>
+                      updateVariantRow(index, { unit: e.target.value as UnitType })
+                    }
+                    className={SELECT_CLASS}
+                  >
+                    {UNIT_OPTIONS.map((u) => (
+                      <option key={u} value={u}>
+                        {u}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+
+                <Field label="Value">
+                  <Input
+                    placeholder="e.g. 20"
+                    type="number"
+                    value={row.value}
+                    onChange={(e) => updateVariantRow(index, { value: e.target.value })}
+                    required
+                    className="h-9 rounded-lg"
+                  />
+                </Field>
+
+                <Field label="SKU">
+                  <Input
+                    placeholder="e.g. JKGB-20KG"
+                    value={row.sku}
+                    onChange={(e) => updateVariantRow(index, { sku: e.target.value })}
+                    required
+                    className="h-9 rounded-lg"
+                  />
+                </Field>
+
+                <Field label="MRP (₹)">
+                  <Input
+                    placeholder="e.g. 5000"
+                    type="number"
+                    step="0.01"
+                    value={row.price}
+                    onChange={(e) => updateVariantRow(index, { price: e.target.value })}
+                    required
+                    className="h-9 rounded-lg"
+                  />
+                </Field>
+
+                <Field label="Discount type">
+                  <select
+                    value={row.discountMode}
+                    onChange={(e) =>
+                      updateVariantRow(index, {
+                        discountMode: e.target.value as DiscountMode,
+                        discountValue: e.target.value === "none" ? "" : row.discountValue,
+                      })
+                    }
+                    className={SELECT_CLASS}
+                  >
+                    <option value="none">No discount</option>
+                    <option value="percent">Percent (%)</option>
+                    <option value="amount">Amount (₹ off)</option>
+                  </select>
+                </Field>
+
+                <Field
+                  label={
+                    row.discountMode === "percent"
+                      ? "Discount (%)"
+                      : row.discountMode === "amount"
+                        ? "Discount (₹)"
+                        : "Discount value"
+                  }
+                >
+                  <Input
+                    type="number"
+                    min={0}
+                    max={row.discountMode === "percent" ? 100 : undefined}
+                    disabled={row.discountMode === "none"}
+                    placeholder={
+                      row.discountMode === "none"
+                        ? "—"
+                        : row.discountMode === "percent"
+                          ? "e.g. 10"
+                          : "e.g. 500"
+                    }
+                    value={row.discountValue}
+                    onChange={(e) =>
+                      updateVariantRow(index, { discountValue: e.target.value })
+                    }
+                    className="h-9 rounded-lg"
+                  />
+                </Field>
+
+                <Field label="Stock">
+                  <Input
+                    placeholder="e.g. 100"
+                    type="number"
+                    value={row.stock}
+                    onChange={(e) => updateVariantRow(index, { stock: e.target.value })}
+                    className="h-9 rounded-lg"
+                  />
+                </Field>
               </div>
             </div>
           ))}
         </div>
+      )}
+
+      {mode === "create" && (
+        <NewProductMedia
+          photos={photoFiles}
+          videos={videoFiles}
+          onPhotosChange={setPhotoFiles}
+          onVideosChange={setVideoFiles}
+          disabled={submitting}
+        />
       )}
 
       {!hideActions && (
@@ -341,7 +490,11 @@ export default function ProductForm({
             disabled={submitting}
             className="rounded-xl bg-brand-solid hover:bg-brand-solid-hover"
           >
-            {submitting ? "Saving..." : mode === "create" ? "Create Product" : "Save Changes"}
+            {submitting
+              ? (progress ?? "Saving...")
+              : mode === "create"
+                ? "Create Product"
+                : "Save Changes"}
           </Button>
           <Button type="button" variant="outline" onClick={onCancel} className="rounded-xl">
             Cancel

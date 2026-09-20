@@ -14,7 +14,7 @@ import LowStockBadge from "./LowStockBadge";
 
 const UNIT_OPTIONS: UnitType[] = ["KG", "GRAM", "LITRE", "ML", "PIECE"];
 
-type DiscountMode = "none" | "percent" | "amount";
+export type DiscountMode = "none" | "percent" | "amount";
 
 const discountModeOf = (variant: Pick<ProductVariant, "discountPercent" | "discountAmount">): DiscountMode => {
   if (variant.discountPercent) return "percent";
@@ -22,12 +22,12 @@ const discountModeOf = (variant: Pick<ProductVariant, "discountPercent" | "disco
   return "none";
 };
 
-const SELECT_CLASS =
+export const SELECT_CLASS =
   "h-9 w-full rounded-lg border border-input bg-transparent px-2 text-sm";
 
 /** A labelled cell, so every input says what it is instead of relying on
  *  its position in a row. */
-function Field({ label, children }: { label: string; children: ReactNode }) {
+export function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex min-w-0 flex-col gap-1">
       <span className="text-xs font-medium text-ink-500">{label}</span>
