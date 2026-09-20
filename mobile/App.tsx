@@ -1,0 +1,178 @@
+import { StatusBar } from "expo-status-bar";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  ActivityIndicator,
+  BackHandler,
+  Image,
+  Linking,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
+import { WebView, type WebViewNavigation } from "react-native-webview";
+
+// The whole app is the live website: anything changed on the site shows up
+// here straight away, with no new app release.
+const SITE_URL = "https://jbm-buildcare-products-frontend.vercel.app/";
+const SITE_HOST = new URL(SITE_URL).host;
+
+const BRAND = "#214B8F";
+
+// Links that belong in another app (maps, WhatsApp, social) rather than
+// inside this window. Everything else http(s) stays in, on purpose: paying
+// through a bank or UPI page redirects through hosts we can't list in advance,
+// and pulling one of those out of the app would break the payment.
+const EXTERNAL_HOSTS = [
+  "wa.me",
+  "api.whatsapp.com",
+  "maps.app.goo.gl",
+  "goo.gl",
+  "g.page",
+  "instagram.com",
+  "www.instagram.com",
+  "facebook.com",
+  "www.facebook.com",
+  "youtube.com",
+  "www.youtube.com",
+  "youtu.be",
+  "linkedin.com",
+  "www.linkedin.com",
+];
+
+const isExternal = (url: string): boolean => {
+  const match = /^([a-z][a-z0-9+.-]*):/i.exec(url);
+  const scheme = match?.[1].toLowerCase();
+
+  if (!scheme) return false;
+  // tel:, mailto:, whatsapp:, upi:, intent:, geo:, market:, sms: … all belong to other apps.
+  if (scheme !== "http" && scheme !== "https") return scheme !== "about" && scheme !== "data" && scheme !== "blob";
+
+  try {
+    const { host, pathname } = new URL(url);
+    if (host === SITE_HOST) return false;
+    if (host === "www.google.com" && pathname.startsWith("/maps")) return true;
+    if (host === "maps.google.com") return true;
+    return EXTERNAL_HOSTS.includes(host);
+  } catch {
+    return false;
+  }
+};
+
+function Shell() {
+  const insets = useSafeAreaInsets();
+  const webRef = useRef<WebView>(null);
+  const canGoBack = useRef(false);
+
+  const [firstLoadDone, setFirstLoadDone] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  // Android's back button walks back through the site's own history, and only
+  // leaves the app once there's nowhere left to go.
+  useEffect(() => {
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      if (canGoBack.current) {
+        webRef.current?.goBack();
+        return true;
+      }
+      return false;
+    });
+    return () => sub.remove();
+  }, []);
+
+  const onNavigationStateChange = useCallback((nav: WebViewNavigation) => {
+    canGoBack.current = nav.canGoBack;
+  }, []);
+
+  const openExternally = useCallback((url: string) => {
+    Linking.openURL(url).catch(() => undefined);
+  }, []);
+
+  const retry = () => {
+    setFailed(false);
+    webRef.current?.reload();
+  };
+
+  return (
+    <View style={[styles.root, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
+      <StatusBar style="dark" />
+
+      <WebView
+        ref={webRef}
+        source={{ uri: SITE_URL }}
+        style={styles.web}
+        // Login uses cookies set by the API on a different domain, so both
+        // storage and third-party cookies have to be allowed.
+        javaScriptEnabled
+        domStorageEnabled
+        sharedCookiesEnabled
+        thirdPartyCookiesEnabled
+        pullToRefreshEnabled
+        // Payment pages may call window.open; keep those inside this window.
+        setSupportMultipleWindows={false}
+        allowsBackForwardNavigationGestures
+        mediaPlaybackRequiresUserAction={false}
+        allowsInlineMediaPlayback
+        onNavigationStateChange={onNavigationStateChange}
+        onShouldStartLoadWithRequest={(request) => {
+          if (isExternal(request.url)) {
+            openExternally(request.url);
+            return false;
+          }
+          return true;
+        }}
+        onLoadEnd={() => setFirstLoadDone(true)}
+        onLoad={() => setFailed(false)}
+        onError={() => setFailed(true)}
+        onHttpError={(e) => {
+          // Only a broken page load counts; a failed background API call
+          // inside the site is the site's own business.
+          if (e.nativeEvent.url.replace(/\/$/, "") === SITE_URL.replace(/\/$/, "")) setFailed(true);
+        }}
+      />
+
+      {!firstLoadDone && !failed && (
+        <View style={styles.splash}>
+          <Image source={require("./assets/splash-icon.png")} style={styles.splashLogo} resizeMode="contain" />
+          <ActivityIndicator color={BRAND} style={{ marginTop: 8 }} />
+        </View>
+      )}
+
+      {failed && (
+        <View style={styles.splash}>
+          <Text style={styles.errorTitle}>Can't reach JBM Buildcare</Text>
+          <Text style={styles.errorText}>Check your internet connection and try again.</Text>
+          <Pressable style={styles.retry} onPress={retry}>
+            <Text style={styles.retryText}>Try again</Text>
+          </Pressable>
+        </View>
+      )}
+    </View>
+  );
+}
+
+export default function App() {
+  return (
+    <SafeAreaProvider>
+      <Shell />
+    </SafeAreaProvider>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: "#FFFFFF" },
+  web: { flex: 1, backgroundColor: "#FFFFFF" },
+  splash: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: "#FFFFFF",
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 24,
+  },
+  splashLogo: { width: 160, height: 160 },
+  errorTitle: { fontSize: 18, fontWeight: "700", color: "#0F172A" },
+  errorText: { fontSize: 14, color: "#64748B", marginTop: 6, textAlign: "center" },
+  retry: { marginTop: 20, backgroundColor: BRAND, borderRadius: 12, paddingHorizontal: 22, paddingVertical: 12 },
+  retryText: { color: "#FFFFFF", fontWeight: "700" },
+});
