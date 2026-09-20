@@ -232,7 +232,10 @@ export default function StorefrontHeader() {
               cart, then the account itself. Shared across breakpoints rather
               than duplicated per-breakpoint — the bell polls on its own, so a
               second mounted copy would double the request rate. */}
-          <div className="flex items-center gap-1 md:border-l md:border-ink-200/60 md:pl-3">
+          {/* -mr-2.5 on mobile: the icon buttons carry 10px of invisible padding,
+              which would otherwise leave the menu button's icon inset from the
+              bar's right edge while the logo sits flush on the left. */}
+          <div className="-mr-2.5 flex items-center gap-1 md:mr-0 md:border-l md:border-ink-200/60 md:pl-3">
             {/* Language/theme move into the hamburger menu on mobile — kept
                 here for desktop, where there's room for them inline. */}
             <div className="hidden md:flex md:items-center md:gap-1">
@@ -296,13 +299,16 @@ export default function StorefrontHeader() {
 
         {/* Mobile dropdown panel */}
         {menuOpen && (
-          <nav className="relative z-10 border-t border-ink-200/60 px-4 py-2 md:hidden">
+          <nav className="relative z-10 border-t border-ink-200/60 px-4 pb-4 pt-2 md:hidden">
             <div className="flex flex-col gap-1">
               {navLinks}
 
-              <div className="mt-1 flex items-center gap-2 border-t border-ink-200/60 pt-2">
-                <LanguageToggle />
-                <ThemeToggle />
+              {/* Two equal halves, with the same 12px above (to the divider)
+                  and below (to the Sign In button), so the block is symmetric
+                  instead of left-heavy and cramped against the button. */}
+              <div className="mb-2 mt-2 grid grid-cols-2 gap-2 border-t border-ink-200/60 pt-3">
+                <LanguageToggle className="h-11 w-full justify-center" />
+                <ThemeToggle className="h-11 w-full" />
               </div>
               {user ? (
                 <Link

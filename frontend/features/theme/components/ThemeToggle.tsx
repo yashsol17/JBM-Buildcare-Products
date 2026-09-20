@@ -3,6 +3,7 @@
 import { Moon, Sun } from "lucide-react";
 
 import Tooltip from "@/components/ui/tooltip";
+import { cn } from "@/lib/utils";
 import { useT } from "@/features/i18n/context/LanguageContext";
 import { useTheme } from "../context/ThemeContext";
 
@@ -23,7 +24,10 @@ export default function ThemeToggle({ className = "" }: { className?: string }) 
         onClick={toggleTheme}
         aria-label={t(goingDark ? "theme.toDark" : "theme.toLight")}
         aria-pressed={!goingDark}
-        className={`flex h-9 w-9 items-center justify-center rounded-xl border border-ink-200 text-ink-500 transition-colors hover:bg-ink-100 hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${className}`}
+        className={cn(
+          "flex h-9 w-9 items-center justify-center rounded-xl border border-ink-200 text-ink-500 transition-colors hover:bg-ink-100 hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
+          className
+        )}
       >
         {goingDark ? (
           <Moon className="h-4 w-4" />
