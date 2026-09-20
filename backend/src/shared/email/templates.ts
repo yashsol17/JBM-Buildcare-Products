@@ -24,15 +24,35 @@ export const verificationCodeEmail = (code: string) =>
     <p style="color:#334155;font-size:14px;">This code expires in 10 minutes.</p>
   `);
 
-export const passwordResetEmail = (resetLink: string) =>
-  wrapper(`
+/**
+ * `isFirstPassword` is for an account that was created with Google and has
+ * never had a password: there is nothing to "reset", so the email says "set"
+ * and explains what it unlocks.
+ */
+export const passwordResetEmail = (resetLink: string, isFirstPassword = false) =>
+  wrapper(
+    isFirstPassword
+      ? `
+    <p style="color:#334155;font-size:15px;">Set a password for your JBM Buildcare Products account.</p>
+    <p style="color:#334155;font-size:14px;">
+      Your account was created with Google, so it doesn't have a password yet.
+      Once you set one, you can sign in with your email and password as well as with Google.
+    </p>
+    <a href="${resetLink}" style="display:inline-block;margin:16px 0;background:#214B8F;color:#ffffff;text-decoration:none;padding:12px 24px;border-radius:10px;font-weight:600;">
+      Set Password
+    </a>
+    <p style="color:#334155;font-size:14px;">This link expires in 60 minutes.</p>
+    <p style="color:#94a3b8;font-size:12px;word-break:break-all;">${resetLink}</p>
+  `
+      : `
     <p style="color:#334155;font-size:15px;">We received a request to reset your password.</p>
     <a href="${resetLink}" style="display:inline-block;margin:16px 0;background:#214B8F;color:#ffffff;text-decoration:none;padding:12px 24px;border-radius:10px;font-weight:600;">
       Reset Password
     </a>
     <p style="color:#334155;font-size:14px;">This link expires in 60 minutes.</p>
     <p style="color:#94a3b8;font-size:12px;word-break:break-all;">${resetLink}</p>
-  `);
+  `
+  );
 
 // Every field below this point comes from a public, unauthenticated form
 // (contact form, bulk quote request) — escaped before going into HTML that's

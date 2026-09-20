@@ -711,6 +711,21 @@ export const translations = {
     hi: "अपने खाते के लिए नया पासवर्ड चुनें।",
     mr: "तुमच्या खात्यासाठी नवीन पासवर्ड निवडा.",
   },
+  "auth.setPasswordTitle": {
+    en: "Set Password",
+    hi: "पासवर्ड सेट करें",
+    mr: "पासवर्ड सेट करा",
+  },
+  "auth.setPasswordSub": {
+    en: "Choose a password for your account. You'll then be able to sign in with your email as well as with Google.",
+    hi: "अपने खाते के लिए पासवर्ड चुनें। इसके बाद आप Google के साथ-साथ अपने ईमेल से भी साइन इन कर पाएँगे।",
+    mr: "तुमच्या खात्यासाठी पासवर्ड निवडा. त्यानंतर तुम्ही Google बरोबरच तुमच्या ईमेलनेही साइन इन करू शकाल.",
+  },
+  "auth.settingPassword": {
+    en: "Saving...",
+    hi: "सेव हो रहा है...",
+    mr: "सेव्ह होत आहे...",
+  },
   "auth.newPassword": {
     en: "New Password",
     hi: "नया पासवर्ड",

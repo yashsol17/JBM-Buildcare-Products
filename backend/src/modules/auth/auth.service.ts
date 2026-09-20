@@ -486,7 +486,14 @@ export const forgotPassword = async (data: ForgotPasswordInput) => {
       },
     });
 
-    const resetLink = `${config.frontend.url}/reset-password?token=${rawToken}`;
+    // A Google-created account has no password yet, so for it this is
+    // "set", not "reset" — the wording of the email and of the page the link
+    // opens (`mode=set`) follows.
+    const isFirstPassword = !user.passwordHash;
+
+    const resetLink = `${config.frontend.url}/reset-password?token=${rawToken}${
+      isFirstPassword ? "&mode=set" : ""
+    }`;
 
     if (config.nodeEnv !== "production") {
       console.log(`[dev] Password reset link for ${user.email}: ${resetLink}`);
@@ -494,8 +501,10 @@ export const forgotPassword = async (data: ForgotPasswordInput) => {
 
     await sendEmail({
       to: user.email,
-      subject: "Reset your password - JBM Buildcare Products",
-      html: passwordResetEmail(resetLink),
+      subject: isFirstPassword
+        ? "Set your password - JBM Buildcare Products"
+        : "Reset your password - JBM Buildcare Products",
+      html: passwordResetEmail(resetLink, isFirstPassword),
     });
   }
 
@@ -520,6 +529,12 @@ export const resetPassword = async (data: ResetPasswordInput) => {
     );
   }
 
+  const before = await prisma.user.findUnique({
+    where: { id: record.userId },
+    select: { passwordHash: true },
+  });
+  const wasFirstPassword = !before?.passwordHash;
+
   const passwordHash = await bcrypt.hash(data.password, 12);
 
   await prisma.user.update({
@@ -532,7 +547,9 @@ export const resetPassword = async (data: ResetPasswordInput) => {
 
   return {
     success: true,
-    message: "Password reset successful. Please sign in again.",
+    message: wasFirstPassword
+      ? "Password set. You can now sign in with your email and password or with Google."
+      : "Password reset successful. Please sign in again.",
   };
 };
 

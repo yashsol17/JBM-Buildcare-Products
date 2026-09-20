@@ -26,6 +26,10 @@ export default function ResetPasswordCard() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const token = searchParams.get("token") ?? "";
+  // Set by the emailed link for an account that has never had a password (it
+  // was created with Google): only changes the wording, "set" instead of
+  // "reset". The server decides what actually happens.
+  const isSet = searchParams.get("mode") === "set";
 
   const [showPassword, setShowPassword] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -82,10 +86,10 @@ export default function ResetPasswordCard() {
       </Link>
 
       <h1 className="text-3xl font-bold tracking-tight text-brand">
-        {t("auth.resetPasswordTitle")}
+        {isSet ? t("auth.setPasswordTitle") : t("auth.resetPasswordTitle")}
       </h1>
       <p className="mt-3 text-lg text-ink-500">
-        {t("auth.resetPasswordSub")}
+        {isSet ? t("auth.setPasswordSub") : t("auth.resetPasswordSub")}
       </p>
 
       <form className="mt-8 space-y-6" onSubmit={handleSubmit(onSubmit)}>
@@ -146,7 +150,13 @@ export default function ResetPasswordCard() {
           className="h-12 w-full rounded-xl bg-brand-solid text-base hover:bg-brand-solid-hover"
         >
           <KeyRound className="mr-2 h-5 w-5" />
-          {submitting ? t("auth.resetting") : t("auth.resetPasswordTitle")}
+          {submitting
+            ? isSet
+              ? t("auth.settingPassword")
+              : t("auth.resetting")
+            : isSet
+              ? t("auth.setPasswordTitle")
+              : t("auth.resetPasswordTitle")}
         </Button>
       </form>
     </Card>
