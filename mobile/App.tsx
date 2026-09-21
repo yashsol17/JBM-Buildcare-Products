@@ -11,7 +11,12 @@ import {
   View,
 } from "react-native";
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
-import { WebView, type WebViewNavigation } from "react-native-webview";
+import {
+  GoogleSignin,
+  isErrorWithCode,
+  statusCodes,
+} from "@react-native-google-signin/google-signin";
+import { WebView, type WebViewMessageEvent, type WebViewNavigation } from "react-native-webview";
 
 // The whole app is the live website: anything changed on the site shows up
 // here straight away, with no new app release.
@@ -23,6 +28,20 @@ import { WebView, type WebViewNavigation } from "react-native-webview";
 // registrable domain, so login cookies are first-party.
 const SITE_URL = "https://www.jbmbuildcare.com/";
 const SITE_HOST = new URL(SITE_URL).host;
+
+// Google refuses to show its sign-in page inside an embedded browser, so the
+// site's own Google button can't work here. When the page is told it's running
+// inside the app (NATIVE_FLAG_JS), it swaps that button for one that asks this
+// app to run Google's native sign-in and hands the resulting ID token back —
+// the same token, for the same client, that the website's button produces, so
+// the backend login is unchanged. This is the WEB client ID (the one the
+// backend verifies tokens against), not the Android one; the Android client
+// (package + signing-key fingerprint) only has to exist in the same Google
+// Cloud project.
+const GOOGLE_WEB_CLIENT_ID = "184134439419-3ipbn13r7vmdvdme7fbmdre0ooeg5mke.apps.googleusercontent.com";
+GoogleSignin.configure({ webClientId: GOOGLE_WEB_CLIENT_ID });
+
+const NATIVE_FLAG_JS = `window.__JBM_NATIVE_APP__ = { googleSignIn: true }; true;`;
 
 // Safety net for a page that ever sticks out past the right edge. The site
 // paints the root element brand blue (so the area under the footer isn't
@@ -156,9 +175,63 @@ function Shell() {
     return () => sub.remove();
   }, []);
 
+  const currentUrl = useRef(SITE_URL);
+
   const onNavigationStateChange = useCallback((nav: WebViewNavigation) => {
     canGoBack.current = nav.canGoBack;
+    currentUrl.current = nav.url;
   }, []);
+
+  const isOurSite = (url: string) => {
+    try {
+      return new URL(url).host === SITE_HOST;
+    } catch {
+      return false;
+    }
+  };
+
+  // Only our own pages may ask for, or receive, a Google token: the WebView
+  // also loads bank and payment pages, and none of those should be able to
+  // trigger a sign-in or read the result.
+  const replyToPage = useCallback((detail: Record<string, unknown>) => {
+    if (!isOurSite(currentUrl.current)) return;
+    webRef.current?.injectJavaScript(
+      `window.dispatchEvent(new CustomEvent("jbm-google-result", { detail: ${JSON.stringify(detail)} })); true;`
+    );
+  }, []);
+
+  const onMessage = useCallback(
+    async (event: WebViewMessageEvent) => {
+      if (!isOurSite(event.nativeEvent.url)) return;
+
+      let message: { type?: string } | null = null;
+      try {
+        message = JSON.parse(event.nativeEvent.data);
+      } catch {
+        return;
+      }
+      if (message?.type !== "google-signin") return;
+
+      try {
+        await GoogleSignin.hasPlayServices();
+        const result = await GoogleSignin.signIn();
+
+        if (result.type === "success" && result.data.idToken) {
+          replyToPage({ idToken: result.data.idToken });
+        } else {
+          replyToPage({ cancelled: true });
+        }
+      } catch (error) {
+        // Backing out of the account picker isn't a failure worth a message.
+        if (isErrorWithCode(error) && error.code === statusCodes.SIGN_IN_CANCELLED) {
+          replyToPage({ cancelled: true });
+        } else {
+          replyToPage({ error: isErrorWithCode(error) ? String(error.code) : "unknown" });
+        }
+      }
+    },
+    [replyToPage]
+  );
 
   const openExternally = useCallback((url: string) => {
     Linking.openURL(url).catch(() => undefined);
@@ -191,13 +264,14 @@ function Shell() {
         scalesPageToFit
         textZoom={100}
         setBuiltInZoomControls={false}
-        injectedJavaScriptBeforeContentLoaded={FIT_SCREEN_JS}
+        injectedJavaScriptBeforeContentLoaded={NATIVE_FLAG_JS + FIT_SCREEN_JS}
         // Payment pages may call window.open; keep those inside this window.
         setSupportMultipleWindows={false}
         allowsBackForwardNavigationGestures
         mediaPlaybackRequiresUserAction={false}
         allowsInlineMediaPlayback
         onNavigationStateChange={onNavigationStateChange}
+        onMessage={onMessage}
         onShouldStartLoadWithRequest={(request) => {
           if (isExternal(request.url)) {
             openExternally(request.url);
