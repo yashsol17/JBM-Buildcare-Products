@@ -207,7 +207,12 @@ export default function StorefrontHeader() {
         </div>
 
         <div className="relative z-10 mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
-          <Link href="/" className="shrink-0">
+          {/* Only shrinkable below `sm`: signed in, the bell + cart + menu
+              buttons leave less room than the one-line wordmark needs on a
+              phone, and a non-shrinking logo pushed the icons out past the
+              screen edge (which also made mobile browsers zoom the page out).
+              Letting it wrap to two lines gives the room back. */}
+          <Link href="/" className="min-w-0 shrink sm:shrink-0">
             {/* Shows the wordmark on mobile too, just smaller — not as an h1,
                 since each page already has its own heading and a second one
                 here would compete with it for SEO/accessibility purposes.
