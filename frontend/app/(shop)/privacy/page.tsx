@@ -6,7 +6,7 @@ export const metadata = {
   title: "Privacy Policy | JBM Buildcare Products",
 };
 
-const LAST_UPDATED = "16 August 2026";
+const LAST_UPDATED = "21 September 2026";
 
 export default function PrivacyPage() {
   return (
@@ -20,14 +20,21 @@ export default function PrivacyPage() {
         <p>
           This Privacy Policy explains how {COMPANY.name} (&quot;we&quot;,
           &quot;us&quot;, &quot;our&quot;) collects, uses, shares, and protects
-          your personal data when you use this website. It is published in
-          accordance with the Digital Personal Data Protection Act, 2023
-          (&quot;DPDP Act&quot;), the Information Technology Act, 2000 and the
-          Information Technology (Reasonable Security Practices and Procedures
-          and Sensitive Personal Data or Information) Rules, 2011
-          (&quot;SPDI Rules&quot;), and the Consumer Protection (E-Commerce)
-          Rules, 2020. Where you access this website from outside India, the
-          section on international visitors below also applies.
+          your personal data when you use this website and our Android mobile
+          app (the &quot;App&quot;). It is published in accordance with the
+          Digital Personal Data Protection Act, 2023 (&quot;DPDP Act&quot;), the
+          Information Technology Act, 2000 and the Information Technology
+          (Reasonable Security Practices and Procedures and Sensitive Personal
+          Data or Information) Rules, 2011 (&quot;SPDI Rules&quot;), and the
+          Consumer Protection (E-Commerce) Rules, 2020. Where you access our
+          services from outside India, the section on international visitors
+          below also applies.
+        </p>
+        <p>
+          The App is our website shown inside an Android app. It does not
+          collect anything the website does not, and everything in this policy
+          applies equally to both. Where the App behaves differently, we say
+          so.
         </p>
 
         <section>
@@ -68,7 +75,17 @@ export default function PrivacyPage() {
               <span className="font-medium">Account details</span> — first and
               last name, email address, phone number, and a password. Passwords
               are stored only as a salted one-way hash and are never readable by
-              us or stored in plain text.
+              us or stored in plain text. We also email you a one-time code to
+              confirm your email address when you register.
+            </li>
+            <li>
+              <span className="font-medium">Sign-in with Google</span> — if you
+              choose to sign in with Google, on the website or in the App, Google
+              shares your name, email address, profile photo and Google account
+              identifier with us. We receive only what Google sends after you
+              approve it, and we do not receive your Google password. An account
+              created this way has no password until you choose to set one; you
+              can do so with &quot;Forgot password&quot; on the sign-in page.
             </li>
             <li>
               <span className="font-medium">Profile photo</span> — only if you
@@ -83,7 +100,8 @@ export default function PrivacyPage() {
             <li>
               <span className="font-medium">Order and cart contents</span> —
               items selected, quantities, order value, payment method, order
-              status and history, and any delivery notes you add.
+              status and history, and any delivery notes you add. If you are
+              signed in, your cart is saved to your account.
             </li>
             <li>
               <span className="font-medium">Enquiries</span> — the name, email,
@@ -106,12 +124,18 @@ export default function PrivacyPage() {
               expiry, used to keep you logged in securely.
             </li>
             <li>
-              Technical data such as IP address, browser type and request logs,
-              retained for security, fraud prevention and diagnosing faults.
+              Technical data such as IP address, browser or device type and
+              request logs, retained for security, fraud prevention and
+              diagnosing faults.
             </li>
             <li>
-              Records of transactional emails we send you (for example order
-              confirmations, cart reminders and review requests).
+              Notices we create for your account, such as an in-app notification
+              when the status of your order changes, and records of the
+              transactional emails we send you (for example order confirmations,
+              cart reminders and review requests).
+            </li>
+            <li>
+              Small amounts of data stored on your own device — see section 7.
             </li>
           </ul>
 
@@ -126,6 +150,20 @@ export default function PrivacyPage() {
             also do not knowingly collect any special or sensitive category data
             such as health, biometric, caste, religious or political information,
             and you should not send such data to us.
+          </p>
+
+          <p className="mt-3 font-medium text-ink-700">If you use the App</p>
+          <p className="mt-2">
+            The App does not access your location, contacts, camera, microphone,
+            photos or messages, and does not read other apps on your phone. It
+            uses your internet connection to load the website, can save a
+            downloaded file (such as an invoice) to your phone, and can vibrate.
+            If you sign
+            in with Google in the App, the Google account picker on your phone
+            is used, and Google tells us which account you chose. Links to phone
+            calls, WhatsApp, maps and email open in the relevant app on your
+            phone, and from that point that app&apos;s own privacy policy
+            applies.
           </p>
         </section>
 
@@ -154,13 +192,29 @@ export default function PrivacyPage() {
                 </tr>
                 <tr className="border-b border-ink-100">
                   <td className="py-2 pr-4">
-                    Sending order confirmations, delivery updates, payment
-                    receipts, verification codes and password resets
+                    Signing you in with Google, on the website or in the App
+                  </td>
+                  <td className="py-2">
+                    Your consent, given each time you choose to sign in that way
+                  </td>
+                </tr>
+                <tr className="border-b border-ink-100">
+                  <td className="py-2 pr-4">
+                    Sending order confirmations, delivery updates, in-app order
+                    notifications, payment receipts, verification codes and
+                    password resets
                   </td>
                   <td className="py-2">
                     Performance of our contract; our legitimate interest in
                     account security
                   </td>
+                </tr>
+                <tr className="border-b border-ink-100">
+                  <td className="py-2 pr-4">
+                    Alerting our staff when an order has been paid, so it can be
+                    prepared and dispatched
+                  </td>
+                  <td className="py-2">Performance of our contract with you</td>
                 </tr>
                 <tr className="border-b border-ink-100">
                   <td className="py-2 pr-4">
@@ -173,10 +227,12 @@ export default function PrivacyPage() {
                 </tr>
                 <tr className="border-b border-ink-100">
                   <td className="py-2 pr-4">
-                    Abandoned-cart reminders and review requests
+                    Reminders about items left in your cart, and requests to
+                    review an order after delivery
                   </td>
                   <td className="py-2">
-                    Your consent, which you may withdraw at any time
+                    Your consent, which you may withdraw at any time (see
+                    section 4)
                   </td>
                 </tr>
                 <tr className="border-b border-ink-100">
@@ -199,7 +255,7 @@ export default function PrivacyPage() {
                 </tr>
                 <tr>
                   <td className="py-2 pr-4">
-                    Improving our products, catalogue and website
+                    Improving our products, catalogue, website and App
                   </td>
                   <td className="py-2">
                     Our legitimate interest, using aggregated or minimal data
@@ -209,9 +265,12 @@ export default function PrivacyPage() {
             </table>
           </div>
           <p className="mt-3">
-            We do not use your personal data to make any decision about you that
-            is based solely on automated processing and produces a legal or
-            similarly significant effect.
+            Cart reminders and review requests are sent by our team, one at a
+            time, not by an automated marketing system. We send at most one
+            reminder for a given cart in any 24 hours, and one review request
+            for a given order. We do not use your personal data to make any
+            decision about you that is based solely on automated processing and
+            produces a legal or similarly significant effect.
           </p>
         </section>
 
@@ -223,8 +282,9 @@ export default function PrivacyPage() {
             Where we rely on your consent, you gave it by creating an account
             and accepting these terms, and we record the date and time you did
             so. You may withdraw your consent at any time by writing to our
-            Grievance Officer at the address in section 12, or by using the
-            unsubscribe option in any reminder or review-request email.
+            Grievance Officer at the address in section 12, or by replying to
+            any reminder or review-request email and asking us to stop. We will
+            then stop sending you those emails.
           </p>
           <p className="mt-2">
             Withdrawing consent does not affect anything we lawfully did with
@@ -255,9 +315,11 @@ export default function PrivacyPage() {
               from you under its own privacy policy.
             </li>
             <li>
-              <span className="font-medium">Google</span> — only if you choose to
-              sign in with a Google account, in which case Google shares your
-              name, email address and profile photo with us.
+              <span className="font-medium">Google</span> — if you choose to
+              sign in with a Google account, Google shares your name, email
+              address and profile photo with us, and learns that you signed in
+              to our service. Google also provides the map on our Contact page
+              (see section 7).
             </li>
             <li>
               <span className="font-medium">Resend</span> — to deliver
@@ -265,9 +327,15 @@ export default function PrivacyPage() {
               content.
             </li>
             <li>
-              <span className="font-medium">Cloudinary</span> — to host images
-              and documents, including any profile photo you upload and our
-              product images and technical data sheets.
+              <span className="font-medium">Cloudinary</span> — to host images,
+              videos and documents, including any profile photo you upload and
+              our product images, product videos and technical data sheets.
+            </li>
+            <li>
+              <span className="font-medium">Hosting and infrastructure
+              providers</span> — Vercel serves the website, Render runs our
+              server, and Supabase hosts our database. All of the data in this
+              policy is stored with, and passes through, these providers.
             </li>
             <li>
               <span className="font-medium">Delivery and logistics partners</span>{" "}
@@ -281,6 +349,12 @@ export default function PrivacyPage() {
               establish or defend legal claims.
             </li>
           </ul>
+          <p className="mt-2">
+            If you tap the WhatsApp button on our site, WhatsApp opens with a
+            prefilled message to our business number. Nothing is sent until you
+            send it, and from then on WhatsApp&apos;s own privacy policy applies
+            to the conversation. We will see the number you write from.
+          </p>
         </section>
 
         <section>
@@ -299,14 +373,33 @@ export default function PrivacyPage() {
 
         <section>
           <h2 className="text-base font-semibold text-ink-800">
-            7. Cookies
+            7. Cookies and Similar Storage
           </h2>
           <p className="mt-2">
-            We use a small number of strictly necessary cookies. These hold your
-            sign-in tokens, are marked HttpOnly so they cannot be read by
-            scripts in your browser, and exist only to keep you securely signed
-            in and to protect against request forgery. Your cart contents are
-            also held so your basket survives a page refresh.
+            <span className="font-medium">Cookies.</span> We use a small number
+            of strictly necessary cookies. These hold your sign-in tokens, are
+            marked HttpOnly so they cannot be read by scripts in your browser,
+            and exist only to keep you securely signed in and to protect
+            against request forgery.
+          </p>
+          <p className="mt-2">
+            <span className="font-medium">Storage on your device.</span> We also
+            keep three things in your browser&apos;s (or the App&apos;s) local
+            storage: your chosen language, your chosen light or dark theme, and,
+            if you browse without signing in, the items in your basket, so that
+            it survives a page refresh. This never leaves your device until you
+            sign in and check out. It stays until you clear your browser data,
+            clear the App&apos;s storage or uninstall the App.
+          </p>
+          <p className="mt-2">
+            <span className="font-medium">Content from Google.</span> The
+            sign-in and registration pages load Google&apos;s sign-in button on
+            the website, and our Contact page shows a Google Map. Loading either
+            causes your browser to contact Google, which can see your IP address
+            and that you visited that page, and may set its own cookies under
+            Google&apos;s privacy policy. We do not control this. In the App,
+            Google sign-in uses your phone&apos;s Google account picker instead
+            of Google&apos;s web button.
           </p>
           <p className="mt-2">
             We do not use advertising cookies, third-party analytics, tracking
@@ -333,7 +426,8 @@ export default function PrivacyPage() {
             No method of transmission or storage is completely secure. You are
             responsible for keeping your password confidential and for any
             activity under your account, and should tell us immediately if you
-            believe it has been compromised.
+            believe it has been compromised. Install the App only from a source
+            we publish, and keep your phone&apos;s screen lock on.
           </p>
         </section>
 
@@ -387,7 +481,8 @@ export default function PrivacyPage() {
             <li>
               have your personal data erased where it is no longer needed for the
               purpose it was collected for, and where we are not required by law
-              to keep it;
+              to keep it — to ask for your account to be closed and its data
+              erased, contact our Grievance Officer below;
             </li>
             <li>
               nominate another individual to exercise these rights on your behalf
@@ -424,12 +519,13 @@ export default function PrivacyPage() {
             11. Children
           </h2>
           <p className="mt-2">
-            This website is intended for people aged 18 and over, and we do not
-            knowingly collect the personal data of children. Under the DPDP Act,
-            processing a child&apos;s data requires verifiable parental consent,
-            and tracking or targeted advertising directed at children is
-            prohibited — we do neither. If you believe a child has given us
-            personal data, contact our Grievance Officer and we will delete it.
+            This website and the App are intended for people aged 18 and over,
+            and we do not knowingly collect the personal data of children. Under
+            the DPDP Act, processing a child&apos;s data requires verifiable
+            parental consent, and tracking or targeted advertising directed at
+            children is prohibited — we do neither. If you believe a child has
+            given us personal data, contact our Grievance Officer and we will
+            delete it.
           </p>
         </section>
 
@@ -487,8 +583,8 @@ export default function PrivacyPage() {
             updated&quot; date at the top will always show when it last changed,
             and where a change materially affects how we use your data, we will
             notify you by email or through a notice on the website. Continuing to
-            use the site after a change takes effect means you accept the updated
-            policy.
+            use the website or the App after a change takes effect means you
+            accept the updated policy.
           </p>
           <p className="mt-2">
             This policy should be read together with our{" "}
