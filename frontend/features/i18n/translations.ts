@@ -857,6 +857,12 @@ export const translations = {
     hi: "Google से साइन इन नहीं हो पाया",
     mr: "Google ने साइन इन झाले नाही",
   },
+  // Shown only inside the mobile app, where Google's own web button can't run.
+  "auth.continueWithGoogle": {
+    en: "Continue with Google",
+    hi: "Google के साथ जारी रखें",
+    mr: "Google सह पुढे जा",
+  },
   "auth.googleOnlyTitle": {
     en: "This account signs in with Google",
     hi: "इस अकाउंट में Google से साइन इन होता है",
