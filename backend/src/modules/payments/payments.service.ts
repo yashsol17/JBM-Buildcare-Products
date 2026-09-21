@@ -81,16 +81,68 @@ export const createRazorpayOrder = async (
    VERIFY (client-side callback path)
 =========================================================== */
 
+/**
+ * Tells the people who fulfil orders that one has just been paid — admins, and
+ * managers who've been granted MANAGE_ORDERS. Fired on payment (not when the
+ * order is first created) so abandoned checkouts don't ping anyone.
+ *
+ * Best-effort like every other notification: it swallows its own errors, since
+ * a payment that has already succeeded must never be reported as failed just
+ * because the notice couldn't be written.
+ */
+export const notifyStaffOfPaidOrder = async (orderId: string) => {
+  try {
+    const order = await prisma.order.findUnique({
+      where: { id: orderId },
+      include: { user: { select: { firstName: true, lastName: true } } },
+    });
+
+    if (!order) return;
+
+    const staff = await prisma.user.findMany({
+      where: {
+        isActive: true,
+        deletedAt: null,
+        OR: [
+          { role: "ADMIN" },
+          { role: "MANAGER", permissions: { has: "MANAGE_ORDERS" } },
+        ],
+      },
+      select: { id: true, role: true },
+    });
+
+    if (staff.length === 0) return;
+
+    const customer = `${order.user.firstName} ${order.user.lastName}`.trim();
+    const amount = Number(order.total).toLocaleString("en-IN", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+
+    await prisma.notification.createMany({
+      data: staff.map((member) => ({
+        userId: member.id,
+        type: "ORDER_STATUS" as const,
+        title: "New order received",
+        message: `${customer} paid for order ${order.orderNumber} (₹${amount}).`,
+        link: `${member.role === "ADMIN" ? "/admin" : "/manager"}/orders`,
+      })),
+    });
+  } catch (err) {
+    console.error("Failed to create new-order notifications:", err);
+  }
+};
+
 const markPaymentSuccessAndConfirmOrder = async (
   paymentId: string,
   orderId: string,
   providerPaymentId: string
 ) => {
-  await prisma.$transaction(async (tx) => {
+  const newlyPaid = await prisma.$transaction(async (tx) => {
     const payment = await tx.payment.findUnique({ where: { id: paymentId } });
 
     if (!payment || payment.status === PaymentStatus.SUCCESS) {
-      return; // already processed — idempotent no-op
+      return false; // already processed — idempotent no-op
     }
 
     await tx.payment.update({
@@ -106,7 +158,14 @@ const markPaymentSuccessAndConfirmOrder = async (
         data: { status: OrderStatus.CONFIRMED },
       });
     }
+
+    return true;
   });
+
+  // Only the call that actually flipped the payment to SUCCESS notifies. The
+  // browser callback and Razorpay's webhook both land here for the same
+  // payment, and the loser of that race must not send a second notice.
+  if (newlyPaid) await notifyStaffOfPaidOrder(orderId);
 };
 
 export const verifyPayment = async (
