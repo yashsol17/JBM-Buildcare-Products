@@ -49,6 +49,9 @@ export const createProductSchema = z.object({
   hsnCode: hsnCodeSchema.optional(),
   categoryId: z.string().uuid("Invalid category"),
   status: productStatusSchema.optional().default("DRAFT"),
+  /// "Most Loved" position — lower numbers appear first. null removes the
+  /// product from Most Loved; leaving it out changes nothing.
+  featuredRank: z.number().int().min(0).max(9999).nullable().optional(),
   variants: z.array(variantSchema).min(1, "At least one variant is required"),
 });
 
@@ -63,6 +66,9 @@ export const updateProductSchema = z.object({
   hsnCode: hsnCodeSchema.optional(),
   categoryId: z.string().uuid().optional(),
   status: productStatusSchema.optional(),
+  /// "Most Loved" position — lower numbers appear first. null removes the
+  /// product from Most Loved; leaving it out changes nothing.
+  featuredRank: z.number().int().min(0).max(9999).nullable().optional(),
 });
 
 export const createVariantSchema = variantSchema;
