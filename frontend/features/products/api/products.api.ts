@@ -58,6 +58,8 @@ export interface CreateProductInput {
   hsnCode?: string;
   categoryId: string;
   status?: string;
+  /** "Most Loved" position, lower first. On update, null removes it. */
+  featuredRank?: number | null;
   variants: VariantInput[];
 }
 

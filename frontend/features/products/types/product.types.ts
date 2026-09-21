@@ -64,6 +64,8 @@ export interface Product {
   descriptionMr: string | null;
   /** Sold on request — no direct purchase, quote instead. */
   enquiryOnly: boolean;
+  /** "Most Loved" position, lower first; null means not in Most Loved. */
+  featuredRank: number | null;
   datasheetUrl: string | null;
   hsnCode: string | null;
   status: ProductStatus;

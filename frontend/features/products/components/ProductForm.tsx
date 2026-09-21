@@ -82,6 +82,10 @@ export default function ProductForm({
     product?.categoryId ?? categories[0]?.id ?? ""
   );
   const [status, setStatus] = useState(product?.status ?? "DRAFT");
+  // Kept as text so the box can be empty (= not in Most Loved).
+  const [featuredRank, setFeaturedRank] = useState(
+    product?.featuredRank != null ? String(product.featuredRank) : ""
+  );
   const [variants, setVariants] = useState<VariantRow[]>([emptyVariant()]);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -105,6 +109,13 @@ export default function ProductForm({
       return;
     }
 
+    const rankText = featuredRank.trim();
+    const rank = rankText === "" ? null : Number(rankText);
+    if (rank !== null && (!Number.isInteger(rank) || rank < 0 || rank > 9999)) {
+      setError("Most Loved position must be a whole number from 0 to 9999");
+      return;
+    }
+
     setSubmitting(true);
     onSubmittingChange?.(true);
 
@@ -119,6 +130,7 @@ export default function ProductForm({
           hsnCode: hsnCode || undefined,
           categoryId,
           status,
+          featuredRank: rank ?? undefined,
           variants: variants.map((v) => {
             const discount = v.discountValue ? Number(v.discountValue) : null;
             return {
@@ -188,6 +200,8 @@ export default function ProductForm({
           hsnCode,
           categoryId,
           status,
+          // null (not undefined) so emptying the box takes it out of Most Loved.
+          featuredRank: rank,
         });
         onSaved(res.data.product);
       }
@@ -323,6 +337,29 @@ export default function ProductForm({
           <option value="ACTIVE">Active (visible to customers)</option>
           <option value="ARCHIVED">Archived</option>
         </select>
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="featuredRank">Most Loved position (optional)</Label>
+        <Input
+          id="featuredRank"
+          type="number"
+          inputMode="numeric"
+          min={0}
+          max={9999}
+          step={1}
+          value={featuredRank}
+          onChange={(e) => setFeaturedRank(e.target.value)}
+          placeholder="e.g. 2"
+          className="h-11 w-full max-w-xs rounded-xl"
+        />
+        <p className="text-xs text-ink-400">
+          Shows this product in the Most Loved list on the Products page. Lower
+          numbers come first (0 is the very top, then 1, 2, 3…). Leave it empty
+          to keep the product out of Most Loved. The product must also be
+          Active to appear. If two products share a number, the newer one is
+          shown first.
+        </p>
       </div>
 
       {mode === "create" && (
