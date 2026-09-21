@@ -15,8 +15,83 @@ import { WebView, type WebViewNavigation } from "react-native-webview";
 
 // The whole app is the live website: anything changed on the site shows up
 // here straight away, with no new app release.
-const SITE_URL = "https://jbm-buildcare-products-frontend.vercel.app/";
+//
+// This has to be the real domain, not the *.vercel.app address: the API only
+// allows requests from https://www.jbmbuildcare.com (CORS), so on any other
+// address the page loads but every product/data request is blocked. Using
+// the real domain also puts site and API (api.jbmbuildcare.com) on the same
+// registrable domain, so login cookies are first-party.
+const SITE_URL = "https://www.jbmbuildcare.com/";
 const SITE_HOST = new URL(SITE_URL).host;
+
+// Safety net for a page that ever sticks out past the right edge. The site
+// paints the root element brand blue (so the area under the footer isn't
+// white); if content overflows, Android zooms the whole page OUT to fit it and
+// the strip beyond the shrunken page shows that blue as a column down the
+// right side. (The header overflow that caused it in practice is fixed on the
+// site itself; this stops any future one from doing the same.)
+//
+// Injected at document start:
+//  - pins the viewport (no zoom-out below 1x, no pinch zoom);
+//  - `overflow-x: clip` on html/body, which unlike `hidden` removes overflow
+//    from the scrollable area and doesn't turn <body> into a scroll container
+//    (so sticky headers keep working).
+// The site's own scripts replace the <head> while hydrating, taking the meta
+// tag and style with them, so the script watches the whole document and
+// re-applies itself. Checked against the live site in headless Edge.
+const FIT_SCREEN_JS = `
+  (function () {
+    if (window.__jbmFit) return;
+    window.__jbmFit = true;
+
+    var CONTENT = "width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no";
+    var CSS = "html,body{overflow-x:clip !important;max-width:100% !important;}";
+
+    function apply() {
+      var head = document.head;
+      if (!head) return;
+
+      var meta = head.querySelector('meta[name="viewport"]');
+      if (!meta) {
+        meta = document.createElement("meta");
+        meta.setAttribute("name", "viewport");
+        head.appendChild(meta);
+      }
+      if (meta.getAttribute("content") !== CONTENT) meta.setAttribute("content", CONTENT);
+
+      if (!document.getElementById("jbm-fit-style")) {
+        var style = document.createElement("style");
+        style.id = "jbm-fit-style";
+        style.appendChild(document.createTextNode(CSS));
+        head.appendChild(style);
+      }
+    }
+
+    var queued = false;
+    function schedule() {
+      if (queued) return;
+      queued = true;
+      setTimeout(function () {
+        queued = false;
+        apply();
+      }, 0);
+    }
+
+    // The site's own scripts replace the head while hydrating (and re-render
+    // it later), taking the meta tag and style with it, so a watcher on the
+    // original head isn't enough. Watch the whole document, re-reading
+    // document.head each time; the work per pass is two lookups, coalesced
+    // to one per tick.
+    apply();
+    new MutationObserver(schedule).observe(document, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["content"],
+    });
+  })();
+  true;
+`;
 
 const BRAND = "#214B8F";
 
@@ -109,6 +184,14 @@ function Shell() {
         sharedCookiesEnabled
         thirdPartyCookiesEnabled
         pullToRefreshEnabled
+        // Honour the page's own viewport rules (turning this off makes
+        // Android ignore them and pick its own shrink-to-fit), and keep
+        // text at the site's designed size regardless of the phone's font
+        // setting, which otherwise widens the header past the screen.
+        scalesPageToFit
+        textZoom={100}
+        setBuiltInZoomControls={false}
+        injectedJavaScriptBeforeContentLoaded={FIT_SCREEN_JS}
         // Payment pages may call window.open; keep those inside this window.
         setSupportMultipleWindows={false}
         allowsBackForwardNavigationGestures
