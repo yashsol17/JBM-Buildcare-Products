@@ -141,7 +141,9 @@ const isExternal = (url: string): boolean => {
 
   if (!scheme) return false;
   // tel:, mailto:, whatsapp:, upi:, intent:, geo:, market:, sms: … all belong to other apps.
-  if (scheme !== "http" && scheme !== "https") return scheme !== "about" && scheme !== "data" && scheme !== "blob";
+  if (scheme !== "http" && scheme !== "https") {
+    return !["about", "data", "blob", "javascript"].includes(scheme);
+  }
 
   try {
     const { host, pathname } = new URL(url);
@@ -257,6 +259,13 @@ function Shell() {
         sharedCookiesEnabled
         thirdPartyCookiesEnabled
         pullToRefreshEnabled
+        // Send EVERY link through onShouldStartLoadWithRequest below. By
+        // default the library only lets http(s) through to it and, for any
+        // other scheme (tel:, mailto:, upi:), asks Linking.canOpenURL first —
+        // which on Android 11+ answers "no" for schemes the app hasn't
+        // declared in its manifest, so call and email links did nothing.
+        // Our handler opens them with Linking.openURL directly.
+        originWhitelist={["*"]}
         // Honour the page's own viewport rules (turning this off makes
         // Android ignore them and pick its own shrink-to-fit), and keep
         // text at the site's designed size regardless of the phone's font
