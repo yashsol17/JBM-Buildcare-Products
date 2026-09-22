@@ -13,6 +13,7 @@ interface SendEmailInput {
    *  person-to-person mail looks, and helps a message read as personal. */
   text?: string;
   replyTo?: string;
+  attachments?: { filename: string; content: Buffer }[];
 }
 
 /**
@@ -35,6 +36,7 @@ export const sendEmail = async ({
   html,
   text,
   replyTo,
+  attachments,
 }: SendEmailInput) => {
   const { error } = await resend.emails.send({
     from: config.email.from,
@@ -43,6 +45,7 @@ export const sendEmail = async ({
     html,
     ...(text ? { text } : {}),
     ...(replyTo ? { replyTo: headerSafe(replyTo) } : {}),
+    ...(attachments ? { attachments } : {}),
   });
 
   if (error) {

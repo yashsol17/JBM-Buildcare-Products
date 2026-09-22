@@ -16,6 +16,7 @@ import {
   listPendingReviewRequests,
   sendCartReminder,
   sendReviewRequest,
+  setVipOverride,
 } from "./crm.controller.js";
 
 const router = Router();
@@ -33,6 +34,12 @@ router.get(
   authenticate,
   requirePermission("MANAGE_CRM"),
   getCustomerProfile
+);
+router.patch(
+  "/customers/:id/vip",
+  authenticate,
+  requirePermission("MANAGE_CRM"),
+  setVipOverride
 );
 
 router.get(

@@ -39,18 +39,31 @@ interface CustomerStatsRow {
   total_orders: number;
   total_spend: Prisma.Decimal;
   last_order_at: Date | null;
+  vip_override: boolean | null;
 }
 
 /**
  * Rule-based segmentation (not ML) — see crm.constants.ts for the thresholds
- * and the priority order they're evaluated in.
+ * and the priority order they're evaluated in. A staff-set override on the
+ * customer takes precedence over the spend rule in both directions: true
+ * pins VIP on regardless of spend, false keeps a big-spend customer out of
+ * VIP. Every other segment stays fully automatic — the override only ever
+ * touches the VIP line.
  */
 const classifySegment = (
-  row: { total_orders: number; total_spend: Prisma.Decimal | number; last_order_at: Date | null },
+  row: {
+    total_orders: number;
+    total_spend: Prisma.Decimal | number;
+    last_order_at: Date | null;
+    vip_override?: boolean | null;
+  },
   cutoff: Date
 ): CustomerSegment => {
   if (row.total_orders === 0) return "NO_ORDERS";
-  if (Number(row.total_spend) >= VIP_MIN_LIFETIME_SPEND) return "VIP";
+  if (row.vip_override === true) return "VIP";
+  if (row.vip_override !== false && Number(row.total_spend) >= VIP_MIN_LIFETIME_SPEND) {
+    return "VIP";
+  }
   if (row.last_order_at && row.last_order_at < cutoff) return "AT_RISK";
   if (row.total_orders === 1) return "NEW";
   return "REGULAR";
@@ -64,6 +77,7 @@ const getAllCustomerStats = async (): Promise<CustomerStatsRow[]> => {
       u."lastName" AS "lastName",
       u.email,
       u.phone,
+      u."vipOverride" AS vip_override,
       COUNT(o.id)::int AS total_orders,
       COALESCE(SUM(o.total), 0) AS total_spend,
       MAX(o."createdAt") AS last_order_at
@@ -98,6 +112,7 @@ export const listCustomers = async (query: ListCustomersQuery) => {
         : new Prisma.Decimal(0),
     lastOrderAt: row.last_order_at,
     segment: classifySegment(row, cutoff),
+    vipOverride: row.vip_override,
   }));
 
   if (query.segment) {
@@ -137,6 +152,7 @@ export const getCustomerProfile = async (userId: string) => {
       phone: true,
       role: true,
       createdAt: true,
+      vipOverride: true,
     },
   });
 
@@ -179,12 +195,37 @@ export const getCustomerProfile = async (userId: string) => {
     avgOrderValue: totalOrders > 0 ? totalSpend.div(totalOrders) : new Prisma.Decimal(0),
     lastOrderAt,
     segment: classifySegment(
-      { total_orders: totalOrders, total_spend: totalSpend, last_order_at: lastOrderAt },
+      {
+        total_orders: totalOrders,
+        total_spend: totalSpend,
+        last_order_at: lastOrderAt,
+        vip_override: user.vipOverride,
+      },
       atRiskCutoff()
     ),
+    vipOverride: user.vipOverride,
     orders,
     reviews,
   };
+};
+
+/**
+ * Staff sets, or clears, the manual VIP flag on a customer. null restores
+ * fully automatic segmentation.
+ */
+export const setVipOverride = async (userId: string, vipOverride: boolean | null) => {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { id: true, role: true },
+  });
+
+  if (!user || user.role !== "USER") {
+    throw new AppError("Customer not found", 404, "CUSTOMER_NOT_FOUND");
+  }
+
+  await prisma.user.update({ where: { id: userId }, data: { vipOverride } });
+
+  return getCustomerProfile(userId);
 };
 
 /* ===========================================================
@@ -465,6 +506,7 @@ export const getOverview = async () => {
   const activityCounts: Record<CrmActivityAction, number> = {
     CART_REMINDER_SENT: 0,
     REVIEW_REQUEST_SENT: 0,
+    QUOTATION_SENT: 0,
   };
   for (const row of activityThisWeek) {
     activityCounts[row.action] = row._count;

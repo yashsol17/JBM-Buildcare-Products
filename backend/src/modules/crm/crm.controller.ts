@@ -7,6 +7,7 @@ import {
   activityLogQuerySchema,
   crossSellQuerySchema,
   listCustomersQuerySchema,
+  setVipOverrideSchema,
 } from "./crm.validation.js";
 import * as crmService from "./crm.service.js";
 
@@ -19,6 +20,17 @@ export const listCustomers = asyncHandler(async (req: Request, res: Response) =>
 export const getCustomerProfile = asyncHandler(
   async (req: Request, res: Response) => {
     const profile = await crmService.getCustomerProfile(req.params.id as string);
+    return res.status(200).json({ success: true, data: { profile } });
+  }
+);
+
+export const setVipOverride = asyncHandler(
+  async (req: Request, res: Response) => {
+    const data = setVipOverrideSchema.parse(req.body);
+    const profile = await crmService.setVipOverride(
+      req.params.id as string,
+      data.vipOverride
+    );
     return res.status(200).json({ success: true, data: { profile } });
   }
 );

@@ -59,6 +59,13 @@ model User {
 
   isActive Boolean @default(true)
 
+  /// Manual override of the CRM's automatic VIP segment, set by staff from a
+  /// customer's profile. Null (the default) leaves segmentation automatic —
+  /// spend-based, as it's always been. true pins VIP on regardless of spend;
+  /// false excludes the customer from VIP even if their spend qualifies. Every
+  /// other segment (At Risk, New, Regular, No Orders) stays fully automatic.
+  vipOverride Boolean?
+
   lastLoginAt DateTime?
 
   deletedAt DateTime?
@@ -75,14 +82,16 @@ model User {
   rawMaterialMovements  RawMaterialMovement[]
   productBatches        ProductBatch[]
   reviews               Review[]
-  crmActivityActedOn    CrmActivityLog[]    @relation("CrmActivityActor")
-  crmActivityAsCustomer CrmActivityLog[]    @relation("CrmActivityCustomer")
-  leadsAssigned         Lead[]              @relation("LeadAssignee")
-  leadsCreated          Lead[]              @relation("LeadCreatedBy")
-  leadsConvertedTo      Lead[]              @relation("LeadConvertedUser")
-  tasksAssigned         Task[]              @relation("TaskAssignee")
-  tasksCreated          Task[]              @relation("TaskCreatedBy")
-  tasksAsCustomer       Task[]              @relation("TaskCustomer")
+  crmActivityActedOn    CrmActivityLog[]      @relation("CrmActivityActor")
+  crmActivityAsCustomer CrmActivityLog[]      @relation("CrmActivityCustomer")
+  leadsAssigned         Lead[]                @relation("LeadAssignee")
+  leadsCreated          Lead[]                @relation("LeadCreatedBy")
+  leadsConvertedTo      Lead[]                @relation("LeadConvertedUser")
+  tasksAssigned         Task[]                @relation("TaskAssignee")
+  tasksCreated          Task[]                @relation("TaskCreatedBy")
+  tasksAsCustomer       Task[]                @relation("TaskCustomer")
+  quotationsAsCustomer  Quotation[]           @relation("QuotationCustomer")
+  quotationsCreated     Quotation[]           @relation("QuotationCreatedBy")
   notifications         Notification[]
 
   createdAt DateTime @default(now())
@@ -172,12 +181,12 @@ model Category {
 }
 
 model Product {
-  id            String        @id @default(uuid())
-  name          String
-  slug          String        @unique
-  description   String?
-  datasheetUrl  String?
-  status        ProductStatus @default(DRAFT)
+  id           String        @id @default(uuid())
+  name         String
+  slug         String        @unique
+  description  String?
+  datasheetUrl String?
+  status       ProductStatus @default(DRAFT)
 
   /// Translated product descriptions. Null means "not translated yet", and
   /// the storefront falls back to the English `description` rather than
@@ -343,7 +352,7 @@ model RawMaterial {
   unit UnitType
   /// Optional — unlike a product variant's SKU, a raw material isn't sold,
   /// so an internal code is a convenience, not a requirement.
-  sku  String? @unique
+  sku  String?  @unique
 
   stock             Int  @default(0)
   lowStockThreshold Int?
@@ -420,6 +429,7 @@ model ProductBatch {
 enum CrmActivityAction {
   CART_REMINDER_SENT
   REVIEW_REQUEST_SENT
+  QUOTATION_SENT
 }
 
 /// Audit trail of customer-facing actions a Sales Manager takes (Admin's
@@ -500,7 +510,8 @@ model Lead {
   createdById String?
   createdBy   User?   @relation("LeadCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
 
-  tasks Task[]
+  tasks      Task[]
+  quotations Quotation[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -580,8 +591,8 @@ model ProductVideo {
   productId String
   product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
 
-  url      String
-  publicId String
+  url       String
+  publicId  String
   /// A still frame Cloudinary derives from the video, for thumbnails and as
   /// the player's poster before it plays.
   posterUrl String
@@ -705,9 +716,12 @@ model Order {
   /// Set once, the moment status transitions to DELIVERED — distinct from
   /// `updatedAt`, which also moves on unrelated edits (e.g. a note change).
   /// Anchors the post-purchase review-request timing.
-  deliveredAt         DateTime?
-  reviewRequestSentAt DateTime?
-  review              Review?
+  deliveredAt            DateTime?
+  reviewRequestSentAt    DateTime?
+  review                 Review?
+  /// Set only for an order created by converting an accepted Quotation —
+  /// the opposite side of Quotation.convertedOrder.
+  convertedFromQuotation Quotation?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -833,6 +847,113 @@ model QuoteRequestItem {
 
   @@index([quoteRequestId])
   @@map("quote_request_items")
+}
+
+/// Distinct from QuoteRequest above (a customer's own "quote me my cart"
+/// ask). A Quotation is a formal, priced document staff build and send OUT
+/// to a customer or lead — the B2B quotation workflow: draft it, send it,
+/// track whether it's been viewed, and convert an accepted one into an
+/// order.
+enum QuotationStatus {
+  DRAFT
+  SENT
+  VIEWED
+  ACCEPTED
+  REJECTED
+  EXPIRED
+}
+
+model Quotation {
+  id              String @id @default(uuid())
+  quotationNumber String @unique
+
+  /// Snapshotted contact details, not read live off the customer/lead record —
+  /// a quotation is a document; editing a customer's profile later must not
+  /// silently rewrite a quote already sent. The links below are only for
+  /// traceability (and for `convertToOrder`, which needs a real account).
+  customerName String
+  companyName  String?
+  contactPhone String?
+  contactEmail String?
+  gstin        String?
+
+  shippingLine1      String?
+  shippingLine2      String?
+  shippingCity       String?
+  shippingState      String?
+  shippingPostalCode String?
+  shippingCountry    String?
+
+  customerId String?
+  customer   User?   @relation("QuotationCustomer", fields: [customerId], references: [id], onDelete: SetNull)
+  leadId     String?
+  lead       Lead?   @relation(fields: [leadId], references: [id], onDelete: SetNull)
+
+  status QuotationStatus @default(DRAFT)
+
+  /// After this date the quotation is treated as expired if it hasn't been
+  /// accepted or rejected yet — checked lazily (on read), not by a cron job.
+  validUntil DateTime?
+  notes      String?
+
+  /// Every money field here is GST-inclusive, matching how the storefront's
+  /// own catalogue prices work (see products) and how the tax invoice
+  /// extracts GST out of the total rather than adding it on top.
+  subtotal        Decimal @db.Decimal(10, 2)
+  transportCharge Decimal @default(0) @db.Decimal(10, 2)
+  total           Decimal @db.Decimal(10, 2)
+
+  items QuotationItem[]
+
+  createdById String
+  createdBy   User   @relation("QuotationCreatedBy", fields: [createdById], references: [id])
+
+  /// Lets the customer open a read-only view of this exact quotation without
+  /// signing in — the same "possession of the link is the access control"
+  /// pattern as an order confirmation link, just for a document sent before
+  /// any account activity exists.
+  viewToken String @unique @default(uuid())
+
+  sentAt          DateTime?
+  viewedAt        DateTime?
+  respondedAt     DateTime?
+  rejectionReason String?
+
+  convertedOrderId String? @unique
+  convertedOrder   Order?  @relation(fields: [convertedOrderId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+  @@index([customerId])
+  @@index([leadId])
+  @@index([createdAt])
+  @@map("quotations")
+}
+
+model QuotationItem {
+  id String @id @default(uuid())
+
+  quotationId String
+  quotation   Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+
+  productName  String
+  variantLabel String?
+  sku          String?
+
+  quantity        Int
+  /// GST-inclusive unit rate, exactly as entered on the quotation.
+  rate            Decimal @db.Decimal(10, 2)
+  /// Whole-number percent off `rate` for this line only ("Product-wise
+  /// discount"). 0 means no discount.
+  discountPercent Int     @default(0)
+  lineTotal       Decimal @db.Decimal(10, 2)
+
+  position Int @default(0)
+
+  @@index([quotationId])
+  @@map("quotation_items")
 }
 
 enum NotificationType {

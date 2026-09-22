@@ -23,7 +23,13 @@ export const crossSellQuerySchema = z.object({
   limit: z.coerce.number().int().positive().max(12).optional().default(4),
 });
 
+/// null restores automatic segmentation.
+export const setVipOverrideSchema = z.object({
+  vipOverride: z.boolean().nullable(),
+});
+
 export type CustomerSegment = z.infer<typeof customerSegmentSchema>;
 export type ListCustomersQuery = z.infer<typeof listCustomersQuerySchema>;
 export type ActivityLogQuery = z.infer<typeof activityLogQuerySchema>;
 export type CrossSellQuery = z.infer<typeof crossSellQuerySchema>;
+export type SetVipOverrideInput = z.infer<typeof setVipOverrideSchema>;

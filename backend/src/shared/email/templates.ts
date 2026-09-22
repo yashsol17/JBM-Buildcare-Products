@@ -221,3 +221,31 @@ export const staffInviteEmail = (
   `,
     "If you weren't expecting this, please contact your administrator."
   );
+
+export const quotationEmail = (data: {
+  customerName: string;
+  quotationNumber: string;
+  total: string;
+  validUntil: Date | null;
+  viewUrl: string;
+}) =>
+  wrapper(`
+    <p style="color:#334155;font-size:15px;">Hi ${escapeHtml(data.customerName)},</p>
+    <p style="color:#334155;font-size:15px;">
+      Please find attached your quotation <strong>${escapeHtml(data.quotationNumber)}</strong> from JBM Buildcare Products.
+    </p>
+    <div style="font-size:24px;font-weight:700;color:#214B8F;background:#eff4fb;border-radius:12px;padding:16px;text-align:center;margin:16px 0;">
+      ₹${data.total}
+    </div>
+    <a href="${data.viewUrl}" style="display:inline-block;margin:0 0 16px;background:#214B8F;color:#ffffff;text-decoration:none;padding:12px 24px;border-radius:10px;font-weight:600;">
+      View Quotation
+    </a>
+    ${
+      data.validUntil
+        ? `<p style="color:#334155;font-size:14px;">This quotation is valid until ${data.validUntil.toLocaleDateString("en-IN")}.</p>`
+        : ""
+    }
+    <p style="color:#334155;font-size:14px;">
+      Reply to this email, or call us on +91 85303 86363, if you have any questions or would like to proceed.
+    </p>
+  `);
