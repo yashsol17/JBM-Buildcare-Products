@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CheckSquare, UserPlus } from "lucide-react";
+import { CheckSquare, FileText, UserPlus } from "lucide-react";
 
 import PermissionGate from "@/features/auth/components/PermissionGate";
 import BackToDashboard from "@/features/staff/components/BackToDashboard";
@@ -31,6 +31,9 @@ export default function ManagerCrmPage() {
               </Link>
               <Link href="/manager/crm/tasks" className={crmLinkClass}>
                 <CheckSquare className="h-4 w-4" /> My Tasks
+              </Link>
+              <Link href="/manager/crm/quotations" className={crmLinkClass}>
+                <FileText className="h-4 w-4" /> Quotations
               </Link>
             </div>
           </div>
