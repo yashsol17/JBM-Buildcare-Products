@@ -11,6 +11,8 @@ export interface CustomerSummary {
   avgOrderValue: string;
   lastOrderAt: string | null;
   segment: CustomerSegment;
+  /** Staff-set VIP override: true pins VIP on, false keeps it off, null is automatic. */
+  vipOverride: boolean | null;
 }
 
 export interface CustomerOrderSummary {
@@ -42,6 +44,8 @@ export interface CustomerProfile {
   avgOrderValue: string;
   lastOrderAt: string | null;
   segment: CustomerSegment;
+  /** Staff-set VIP override: true pins VIP on, false keeps it off, null is automatic. */
+  vipOverride: boolean | null;
   orders: CustomerOrderSummary[];
   reviews: CustomerReview[];
 }

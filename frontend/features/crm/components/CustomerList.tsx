@@ -1,15 +1,82 @@
 "use client";
 
 import { Fragment, useEffect, useState } from "react";
-import { ChevronDown, ChevronUp, Search, Star, Users } from "lucide-react";
+import { ChevronDown, ChevronUp, Pin, Search, Star, Users } from "lucide-react";
 
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { ApiError } from "@/lib/api";
 import { formatPrice } from "@/features/products/utils/format";
-import { getCustomerProfile, listCustomers } from "../api/crm.api";
+import { getCustomerProfile, listCustomers, setVipOverride } from "../api/crm.api";
 import { CustomerProfile, CustomerSegment, CustomerSummary } from "../types/crm.types";
 import { SpinnerBlock } from "@/components/ui/spinner";
+
+/**
+ * VIP is the one segment staff can override — a big customer worth treating
+ * as VIP before their spend crosses the threshold, or the reverse. Every
+ * other segment stays fully automatic.
+ */
+function VipStatusControl({
+  profile,
+  onChange,
+  saving,
+}: {
+  profile: CustomerProfile;
+  onChange: (value: boolean | null) => void;
+  saving: boolean;
+}) {
+  const { vipOverride, totalOrders, segment } = profile;
+
+  return (
+    <div
+      className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-ink-200 bg-surface px-3 py-2.5"
+      onClick={(e) => e.stopPropagation()}
+    >
+      <p className="text-xs font-medium uppercase tracking-wide text-ink-400">VIP status</p>
+      <p className="text-sm text-ink-600">
+        {vipOverride === true
+          ? "Set to VIP by staff, regardless of spend."
+          : vipOverride === false
+            ? "Kept out of VIP by staff, regardless of spend."
+            : totalOrders === 0
+              ? "Automatic — can't be VIP with no orders yet."
+              : `Automatic — based on lifetime spend (currently ${segment === "VIP" ? "VIP" : "not VIP"}).`}
+      </p>
+      <div className="ml-auto flex flex-wrap gap-2">
+        {vipOverride !== true && (
+          <button
+            type="button"
+            disabled={saving || totalOrders === 0}
+            onClick={() => onChange(true)}
+            className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-medium text-blue-700 hover:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            Mark as VIP
+          </button>
+        )}
+        {vipOverride !== false && (
+          <button
+            type="button"
+            disabled={saving}
+            onClick={() => onChange(false)}
+            className="rounded-lg border border-ink-200 px-3 py-1.5 text-xs font-medium text-ink-600 hover:bg-ink-50 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            Exclude from VIP
+          </button>
+        )}
+        {vipOverride !== null && (
+          <button
+            type="button"
+            disabled={saving}
+            onClick={() => onChange(null)}
+            className="rounded-lg border border-ink-200 px-3 py-1.5 text-xs font-medium text-ink-600 hover:bg-ink-50 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            Reset to automatic
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
 
 const SEGMENT_LABELS: Record<CustomerSegment, string> = {
   VIP: "VIP",
@@ -47,6 +114,8 @@ export default function CustomerList() {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [profiles, setProfiles] = useState<Record<string, CustomerProfile>>({});
   const [profileLoading, setProfileLoading] = useState(false);
+  const [vipSavingId, setVipSavingId] = useState<string | null>(null);
+  const [vipError, setVipError] = useState<string | null>(null);
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -85,6 +154,25 @@ export default function CustomerList() {
       } finally {
         setProfileLoading(false);
       }
+    }
+  };
+
+  const handleSetVip = async (id: string, value: boolean | null) => {
+    setVipSavingId(id);
+    setVipError(null);
+    try {
+      const res = await setVipOverride(id, value);
+      const profile = res.data.profile;
+      setProfiles((prev) => ({ ...prev, [id]: profile }));
+      setCustomers((prev) =>
+        prev.map((c) =>
+          c.id === id ? { ...c, segment: profile.segment, vipOverride: profile.vipOverride } : c
+        )
+      );
+    } catch (err) {
+      setVipError(err instanceof ApiError ? err.message : "Could not update VIP status");
+    } finally {
+      setVipSavingId(null);
     }
   };
 
@@ -163,10 +251,23 @@ export default function CustomerList() {
                         </p>
                       </td>
                       <td className="whitespace-nowrap px-4 py-2">
-                        <span
-                          className={`rounded-full px-2 py-0.5 text-xs font-medium ${SEGMENT_STYLES[c.segment]}`}
-                        >
-                          {SEGMENT_LABELS[c.segment]}
+                        <span className="inline-flex items-center gap-1">
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-xs font-medium ${SEGMENT_STYLES[c.segment]}`}
+                          >
+                            {SEGMENT_LABELS[c.segment]}
+                          </span>
+                          {c.vipOverride !== null && (
+                            <span
+                              title={
+                                c.vipOverride
+                                  ? "VIP set manually by staff"
+                                  : "Kept out of VIP manually by staff"
+                              }
+                            >
+                              <Pin className="h-3 w-3 text-ink-400" />
+                            </span>
+                          )}
                         </span>
                       </td>
                       <td className="whitespace-nowrap px-4 py-2 text-ink-600">
@@ -195,7 +296,16 @@ export default function CustomerList() {
                           {profileLoading && !profiles[c.id] ? (
                             <p className="text-sm text-ink-400">Loading order history...</p>
                           ) : profiles[c.id] ? (
-                            <div className="grid gap-4 sm:grid-cols-2">
+                            <>
+                              <VipStatusControl
+                                profile={profiles[c.id]}
+                                saving={vipSavingId === c.id}
+                                onChange={(value) => handleSetVip(c.id, value)}
+                              />
+                              {vipError && (
+                                <p className="mb-3 text-sm text-destructive">{vipError}</p>
+                              )}
+                              <div className="grid gap-4 sm:grid-cols-2">
                               <div>
                                 <p className="text-xs font-medium uppercase tracking-wide text-ink-400">
                                   Order History
@@ -262,7 +372,8 @@ export default function CustomerList() {
                                   </ul>
                                 )}
                               </div>
-                            </div>
+                              </div>
+                            </>
                           ) : (
                             <p className="text-sm text-destructive">
                               Could not load order history.

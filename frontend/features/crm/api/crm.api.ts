@@ -40,6 +40,13 @@ export const getCustomerProfile = (id: string) =>
     `/crm/customers/${id}`
   );
 
+/** true pins VIP on, false keeps it off regardless of spend, null restores automatic segmentation. */
+export const setVipOverride = (id: string, vipOverride: boolean | null) =>
+  api.patch<{ success: boolean; data: { profile: CustomerProfile } }>(
+    `/crm/customers/${id}/vip`,
+    { vipOverride }
+  );
+
 export const listAbandonedCarts = () =>
   api.get<{ success: boolean; data: { carts: AbandonedCart[] } }>(
     "/crm/abandoned-carts"
