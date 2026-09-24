@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useState } from "react";
+import Link from "next/link";
 import { ChevronDown, ChevronUp, Pin, Search, Star, Users } from "lucide-react";
 
 import { Card } from "@/components/ui/card";
@@ -103,7 +104,12 @@ const SEGMENT_FILTERS: (CustomerSegment | "ALL")[] = [
   "NO_ORDERS",
 ];
 
-export default function CustomerList() {
+interface CustomerListProps {
+  /** "/admin" or "/manager" — links out to the full Customer 360° profile page. */
+  base?: string;
+}
+
+export default function CustomerList({ base = "/admin" }: CustomerListProps) {
   const [customers, setCustomers] = useState<CustomerSummary[]>([]);
   const [total, setTotal] = useState(0);
   const [search, setSearch] = useState("");
@@ -297,6 +303,15 @@ export default function CustomerList() {
                             <p className="text-sm text-ink-400">Loading order history...</p>
                           ) : profiles[c.id] ? (
                             <>
+                              <div className="mb-3 flex justify-end">
+                                <Link
+                                  href={`${base}/crm/customers/${c.id}`}
+                                  onClick={(e) => e.stopPropagation()}
+                                  className="text-sm font-medium text-brand hover:underline"
+                                >
+                                  Open full Customer 360° profile →
+                                </Link>
+                              </div>
                               <VipStatusControl
                                 profile={profiles[c.id]}
                                 saving={vipSavingId === c.id}

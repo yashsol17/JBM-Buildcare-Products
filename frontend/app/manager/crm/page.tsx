@@ -39,7 +39,7 @@ export default function ManagerCrmPage() {
           </div>
 
           <CrmOverviewCards />
-          <CustomerList />
+          <CustomerList base="/manager" />
           <AbandonedCartsPanel />
           <ReviewRequestsPanel />
         </div>

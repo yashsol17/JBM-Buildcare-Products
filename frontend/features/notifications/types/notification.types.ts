@@ -1,4 +1,8 @@
-export type NotificationType = "ORDER_STATUS" | "LEAD_ASSIGNED" | "TASK_ASSIGNED";
+export type NotificationType =
+  | "ORDER_STATUS"
+  | "LEAD_ASSIGNED"
+  | "TASK_ASSIGNED"
+  | "CUSTOMER_ASSIGNED";
 
 export interface AppNotification {
   id: string;

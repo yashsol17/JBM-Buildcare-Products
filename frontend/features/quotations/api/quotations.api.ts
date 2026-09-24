@@ -13,6 +13,7 @@ const buildQuery = (params: object) => {
 export interface ListQuotationsParams {
   status?: QuotationStatus;
   search?: string;
+  customerId?: string;
   page?: number;
   limit?: number;
 }
