@@ -382,6 +382,7 @@ export default function CustomerProfilePage({ base }: CustomerProfilePageProps) 
       <CustomerComplaints
         customerId={customerId}
         orders={customer.orders}
+        managers={managers}
         complaints={customer.complaints}
         onChange={(complaints) => setCustomer({ ...customer, complaints })}
       />

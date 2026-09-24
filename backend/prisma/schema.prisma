@@ -89,36 +89,38 @@ model User {
 
   deletedAt DateTime?
 
-  emailVerifications    EmailVerification[]
-  passwordResets        PasswordReset[]
-  sessions              Session[]
-  products              Product[]
-  addresses             Address[]
-  cart                  Cart?
-  orders                Order[]
-  quoteRequests         QuoteRequest[]
-  stockMovements        StockMovement[]
-  rawMaterialMovements  RawMaterialMovement[]
-  productBatches        ProductBatch[]
-  reviews               Review[]
-  crmActivityActedOn    CrmActivityLog[]           @relation("CrmActivityActor")
-  crmActivityAsCustomer CrmActivityLog[]           @relation("CrmActivityCustomer")
-  leadsAssigned         Lead[]                     @relation("LeadAssignee")
-  leadsCreated          Lead[]                     @relation("LeadCreatedBy")
-  leadsConvertedTo      Lead[]                     @relation("LeadConvertedUser")
-  tasksAssigned         Task[]                     @relation("TaskAssignee")
-  tasksCreated          Task[]                     @relation("TaskCreatedBy")
-  tasksAsCustomer       Task[]                     @relation("TaskCustomer")
-  quotationsAsCustomer  Quotation[]                @relation("QuotationCustomer")
-  quotationsCreated     Quotation[]                @relation("QuotationCreatedBy")
-  notifications         Notification[]
-  preferredProducts     CustomerPreferredProduct[]
-  documents             CustomerDocument[]         @relation("CustomerDocumentOwner")
-  documentsUploaded     CustomerDocument[]         @relation("CustomerDocumentUploadedBy")
-  notesAsCustomer       CustomerNote[]             @relation("CustomerNoteCustomer")
-  notesWritten          CustomerNote[]             @relation("CustomerNoteAuthor")
-  complaintsAsCustomer  Complaint[]                @relation("ComplaintCustomer")
-  complaintsCreated     Complaint[]                @relation("ComplaintCreatedBy")
+  emailVerifications           EmailVerification[]
+  passwordResets               PasswordReset[]
+  sessions                     Session[]
+  products                     Product[]
+  addresses                    Address[]
+  cart                         Cart?
+  orders                       Order[]
+  quoteRequests                QuoteRequest[]
+  stockMovements               StockMovement[]
+  rawMaterialMovements         RawMaterialMovement[]
+  productBatches               ProductBatch[]
+  reviews                      Review[]
+  crmActivityActedOn           CrmActivityLog[]           @relation("CrmActivityActor")
+  crmActivityAsCustomer        CrmActivityLog[]           @relation("CrmActivityCustomer")
+  leadsAssigned                Lead[]                     @relation("LeadAssignee")
+  leadsCreated                 Lead[]                     @relation("LeadCreatedBy")
+  leadsConvertedTo             Lead[]                     @relation("LeadConvertedUser")
+  tasksAssigned                Task[]                     @relation("TaskAssignee")
+  tasksCreated                 Task[]                     @relation("TaskCreatedBy")
+  tasksAsCustomer              Task[]                     @relation("TaskCustomer")
+  quotationsAsCustomer         Quotation[]                @relation("QuotationCustomer")
+  quotationsCreated            Quotation[]                @relation("QuotationCreatedBy")
+  notifications                Notification[]
+  preferredProducts            CustomerPreferredProduct[]
+  documents                    CustomerDocument[]         @relation("CustomerDocumentOwner")
+  documentsUploaded            CustomerDocument[]         @relation("CustomerDocumentUploadedBy")
+  notesAsCustomer              CustomerNote[]             @relation("CustomerNoteCustomer")
+  notesWritten                 CustomerNote[]             @relation("CustomerNoteAuthor")
+  complaintsAsCustomer         Complaint[]                @relation("ComplaintCustomer")
+  complaintsCreated            Complaint[]                @relation("ComplaintCreatedBy")
+  complaintsAssigned           Complaint[]                @relation("ComplaintAssignee")
+  complaintAttachmentsUploaded ComplaintAttachment[]      @relation("ComplaintAttachmentUploadedBy")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -204,36 +206,93 @@ model CustomerNote {
 
 enum ComplaintStatus {
   OPEN
+  ASSIGNED
   IN_PROGRESS
+  WAITING_FOR_CUSTOMER
   RESOLVED
   CLOSED
+}
+
+enum ComplaintCategory {
+  PRODUCT_QUALITY
+  DAMAGED_DELIVERY
+  MISSING_ITEMS
+  INCORRECT_PRODUCT
+  PAYMENT_ISSUE
+  TECHNICAL_QUERY
+  OTHER
+}
+
+enum ComplaintPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
 }
 
 model Complaint {
   id String @id @default(uuid())
 
   customerId String
-  customer   User    @relation("ComplaintCustomer", fields: [customerId], references: [id], onDelete: Cascade)
+  customer   User     @relation("ComplaintCustomer", fields: [customerId], references: [id], onDelete: Cascade)
   /// Optional — a complaint is often about a specific order, but not always
   /// (e.g. a general service complaint).
   orderId    String?
-  order      Order?  @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  order      Order?   @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  /// Optional — which catalogue item the complaint concerns, independent of
+  /// which order (if any) it's linked to; a product-quality complaint often
+  /// names the product before anyone has found the order number.
+  productId  String?
+  product    Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
 
   subject     String
   description String
-  status      ComplaintStatus @default(OPEN)
+  category    ComplaintCategory @default(OTHER)
+  priority    ComplaintPriority @default(MEDIUM)
+  status      ComplaintStatus   @default(OPEN)
   resolution  String?
   resolvedAt  DateTime?
 
+  /// The staff member actually working the ticket — set when it's picked up,
+  /// distinct from createdById (whoever logged it, often a different person
+  /// who took the call).
+  assignedToId String?
+  assignedTo   User?   @relation("ComplaintAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+
   createdById String?
   createdBy   User?   @relation("ComplaintCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  attachments ComplaintAttachment[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([customerId])
   @@index([status])
+  @@index([assignedToId])
   @@map("complaints")
+}
+
+/// A photo or document attached to a complaint — e.g. a picture of a
+/// damaged bag. Separate from CustomerDocument, which lives on the
+/// customer's account generally rather than one specific ticket.
+model ComplaintAttachment {
+  id String @id @default(uuid())
+
+  complaintId String
+  complaint   Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+
+  url      String
+  publicId String
+  fileType String
+
+  uploadedById String?
+  uploadedBy   User?   @relation("ComplaintAttachmentUploadedBy", fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+
+  @@index([complaintId])
+  @@map("complaint_attachments")
 }
 
 model EmailVerification {
@@ -361,6 +420,7 @@ model Product {
   images               ProductImage[]
   videos               ProductVideo[]
   preferredByCustomers CustomerPreferredProduct[]
+  complaints           Complaint[]
 
   createdById String
   createdBy   User   @relation(fields: [createdById], references: [id])
@@ -1096,6 +1156,7 @@ enum NotificationType {
   LEAD_ASSIGNED
   TASK_ASSIGNED
   CUSTOMER_ASSIGNED
+  COMPLAINT_ASSIGNED
 }
 
 model Notification {

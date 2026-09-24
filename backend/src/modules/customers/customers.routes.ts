@@ -5,11 +5,13 @@ import { requirePermission } from "../../middlewares/requirePermission.js";
 import { documentUpload } from "../../middlewares/upload.js";
 
 import {
+  addComplaintAttachment,
   addDocument,
   addNote,
   addPreferredProduct,
   createComplaint,
   getCustomer360,
+  removeComplaintAttachment,
   removeDocument,
   removeNote,
   removePreferredProduct,
@@ -35,5 +37,11 @@ router.delete("/:id/notes/:noteId", removeNote);
 
 router.post("/:id/complaints", createComplaint);
 router.patch("/complaints/:complaintId", updateComplaint);
+router.post(
+  "/complaints/:complaintId/attachments",
+  documentUpload.single("file"),
+  addComplaintAttachment
+);
+router.delete("/complaints/:complaintId/attachments/:attachmentId", removeComplaintAttachment);
 
 export default router;

@@ -27,17 +27,47 @@ export const createNoteSchema = z.object({
   note: freeTextSchema(2000, 1),
 });
 
+export const complaintCategorySchema = z.enum([
+  "PRODUCT_QUALITY",
+  "DAMAGED_DELIVERY",
+  "MISSING_ITEMS",
+  "INCORRECT_PRODUCT",
+  "PAYMENT_ISSUE",
+  "TECHNICAL_QUERY",
+  "OTHER",
+]);
+
+export const complaintPrioritySchema = z.enum(["LOW", "MEDIUM", "HIGH", "URGENT"]);
+
+export const complaintStatusSchema = z.enum([
+  "OPEN",
+  "ASSIGNED",
+  "IN_PROGRESS",
+  "WAITING_FOR_CUSTOMER",
+  "RESOLVED",
+  "CLOSED",
+]);
+
 export const createComplaintSchema = z.object({
   orderId: z.string().uuid().optional(),
+  productId: z.string().uuid().optional(),
   subject: freeTextSchema(200, 2),
   description: freeTextSchema(2000, 1),
+  category: complaintCategorySchema.optional().default("OTHER"),
+  priority: complaintPrioritySchema.optional().default("MEDIUM"),
 });
 
-export const complaintStatusSchema = z.enum(["OPEN", "IN_PROGRESS", "RESOLVED", "CLOSED"]);
-
+/// A single flexible PATCH — a ticket's status, priority, category,
+/// linked product and assignee all get edited from the same panel, so one
+/// endpoint that takes whichever fields changed is simpler than five
+/// single-purpose ones. Everything is optional; only what's sent changes.
 export const updateComplaintSchema = z.object({
-  status: complaintStatusSchema,
-  resolution: freeTextSchema(2000).optional(),
+  status: complaintStatusSchema.optional(),
+  category: complaintCategorySchema.optional(),
+  priority: complaintPrioritySchema.optional(),
+  productId: z.string().uuid().nullable().optional(),
+  assignedToId: z.string().uuid().nullable().optional(),
+  resolution: freeTextSchema(2000).nullable().optional(),
 });
 
 export const documentUploadMetaSchema = z.object({

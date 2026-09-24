@@ -1,7 +1,22 @@
 import { CustomerOrderSummary, CustomerReview, CustomerSegment } from "@/features/crm/types/crm.types";
 
 export type BusinessType = "CONTRACTOR" | "BUILDER" | "DEALER" | "RETAILER" | "INDIVIDUAL";
-export type ComplaintStatus = "OPEN" | "IN_PROGRESS" | "RESOLVED" | "CLOSED";
+export type ComplaintStatus =
+  | "OPEN"
+  | "ASSIGNED"
+  | "IN_PROGRESS"
+  | "WAITING_FOR_CUSTOMER"
+  | "RESOLVED"
+  | "CLOSED";
+export type ComplaintCategory =
+  | "PRODUCT_QUALITY"
+  | "DAMAGED_DELIVERY"
+  | "MISSING_ITEMS"
+  | "INCORRECT_PRODUCT"
+  | "PAYMENT_ISSUE"
+  | "TECHNICAL_QUERY"
+  | "OTHER";
+export type ComplaintPriority = "LOW" | "MEDIUM" | "HIGH" | "URGENT";
 
 interface StaffPerson {
   id: string;
@@ -32,15 +47,27 @@ export interface CustomerNote {
   createdAt: string;
 }
 
+export interface ComplaintAttachment {
+  id: string;
+  url: string;
+  fileType: string;
+  createdAt: string;
+}
+
 export interface Complaint {
   id: string;
   subject: string;
   description: string;
+  category: ComplaintCategory;
+  priority: ComplaintPriority;
   status: ComplaintStatus;
   resolution: string | null;
   resolvedAt: string | null;
   order: { id: string; orderNumber: string } | null;
+  product: { id: string; name: string; slug: string } | null;
   createdBy: StaffPerson | null;
+  assignedTo: StaffPerson | null;
+  attachments: ComplaintAttachment[];
   createdAt: string;
 }
 

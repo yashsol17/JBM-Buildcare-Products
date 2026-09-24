@@ -94,3 +94,23 @@ export const updateComplaint = asyncHandler(async (req: Request, res: Response) 
   const complaint = await customersService.updateComplaint(req.params.complaintId as string, data);
   return res.status(200).json({ success: true, data: { complaint } });
 });
+
+export const addComplaintAttachment = asyncHandler(async (req: Request, res: Response) => {
+  if (!req.file) {
+    throw new AppError("No file provided", 400, "NO_FILE");
+  }
+  const attachment = await customersService.addComplaintAttachment(
+    req.params.complaintId as string,
+    req.file,
+    req.user!.id
+  );
+  return res.status(201).json({ success: true, data: { attachment } });
+});
+
+export const removeComplaintAttachment = asyncHandler(async (req: Request, res: Response) => {
+  const result = await customersService.removeComplaintAttachment(
+    req.params.complaintId as string,
+    req.params.attachmentId as string
+  );
+  return res.status(200).json(result);
+});

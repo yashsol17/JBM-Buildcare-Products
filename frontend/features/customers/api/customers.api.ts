@@ -2,6 +2,9 @@ import { api } from "@/lib/api";
 import {
   BusinessProfileInput,
   Complaint,
+  ComplaintAttachment,
+  ComplaintCategory,
+  ComplaintPriority,
   ComplaintStatus,
   Customer360,
   CustomerDocument,
@@ -50,15 +53,46 @@ export const addCustomerNote = (id: string, note: string) =>
 export const removeCustomerNote = (id: string, noteId: string) =>
   api.del<{ success: boolean; message: string }>(`/customers/${id}/notes/${noteId}`);
 
-export const createComplaint = (id: string, subject: string, description: string, orderId?: string) =>
-  api.post<{ success: boolean; data: { complaint: Complaint } }>(`/customers/${id}/complaints`, {
-    subject,
-    description,
-    orderId,
-  });
+export interface CreateComplaintInput {
+  subject: string;
+  description: string;
+  orderId?: string;
+  productId?: string;
+  category?: ComplaintCategory;
+  priority?: ComplaintPriority;
+}
 
-export const updateComplaint = (complaintId: string, status: ComplaintStatus, resolution?: string) =>
+export const createComplaint = (id: string, data: CreateComplaintInput) =>
+  api.post<{ success: boolean; data: { complaint: Complaint } }>(
+    `/customers/${id}/complaints`,
+    data
+  );
+
+export interface UpdateComplaintInput {
+  status?: ComplaintStatus;
+  category?: ComplaintCategory;
+  priority?: ComplaintPriority;
+  productId?: string | null;
+  assignedToId?: string | null;
+  resolution?: string | null;
+}
+
+export const updateComplaint = (complaintId: string, data: UpdateComplaintInput) =>
   api.patch<{ success: boolean; data: { complaint: Complaint } }>(
     `/customers/complaints/${complaintId}`,
-    { status, resolution }
+    data
+  );
+
+export const addComplaintAttachment = (complaintId: string, file: File) => {
+  const formData = new FormData();
+  formData.append("file", file);
+  return api.upload<{ success: boolean; data: { attachment: ComplaintAttachment } }>(
+    `/customers/complaints/${complaintId}/attachments`,
+    formData
+  );
+};
+
+export const removeComplaintAttachment = (complaintId: string, attachmentId: string) =>
+  api.del<{ success: boolean; message: string }>(
+    `/customers/complaints/${complaintId}/attachments/${attachmentId}`
   );

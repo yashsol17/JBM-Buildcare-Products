@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
 
+import { Prisma } from "@prisma/client";
+
 import { prisma } from "../../database/prisma.js";
 import { AppError } from "../../shared/errors/AppError.js";
 import { deleteRawFile, uploadRawFile } from "../../shared/cloudinary/cloudinary.client.js";
@@ -26,6 +28,14 @@ const getCustomerOr404 = async (id: string) => {
   }
   return user;
 };
+
+const COMPLAINT_INCLUDE = {
+  order: { select: { id: true, orderNumber: true } },
+  product: { select: { id: true, name: true, slug: true } },
+  createdBy: { select: { id: true, firstName: true, lastName: true } },
+  assignedTo: { select: { id: true, firstName: true, lastName: true } },
+  attachments: { orderBy: { createdAt: "desc" as const } },
+} satisfies Prisma.ComplaintInclude;
 
 /* ===========================================================
    BUSINESS PROFILE
@@ -130,10 +140,7 @@ export const getCustomer360 = async (id: string) => {
     }),
     prisma.complaint.findMany({
       where: { customerId: id },
-      include: {
-        order: { select: { id: true, orderNumber: true } },
-        createdBy: { select: { id: true, firstName: true, lastName: true } },
-      },
+      include: COMPLAINT_INCLUDE,
       orderBy: { createdAt: "desc" },
     }),
   ]);
@@ -281,38 +288,142 @@ export const createComplaint = async (id: string, data: CreateComplaintInput, ac
     }
   }
 
+  if (data.productId) {
+    const product = await prisma.product.findUnique({
+      where: { id: data.productId },
+      select: { id: true },
+    });
+    if (!product) throw new AppError("Product not found", 404, "PRODUCT_NOT_FOUND");
+  }
+
   return prisma.complaint.create({
     data: {
       customerId: id,
       orderId: data.orderId,
+      productId: data.productId,
       subject: data.subject,
       description: data.description,
+      category: data.category,
+      priority: data.priority,
       createdById: actor.id,
     },
-    include: {
-      order: { select: { id: true, orderNumber: true } },
-      createdBy: { select: { id: true, firstName: true, lastName: true } },
-    },
+    include: COMPLAINT_INCLUDE,
   });
 };
 
+const getComplaintOr404 = async (complaintId: string) => {
+  const complaint = await prisma.complaint.findUnique({ where: { id: complaintId } });
+  if (!complaint) throw new AppError("Complaint not found", 404, "COMPLAINT_NOT_FOUND");
+  return complaint;
+};
+
 export const updateComplaint = async (complaintId: string, data: UpdateComplaintInput) => {
-  const existing = await prisma.complaint.findUnique({ where: { id: complaintId } });
-  if (!existing) throw new AppError("Complaint not found", 404, "COMPLAINT_NOT_FOUND");
+  const existing = await getComplaintOr404(complaintId);
+
+  if (data.assignedToId) {
+    const staff = await prisma.user.findUnique({
+      where: { id: data.assignedToId },
+      select: { role: true, isActive: true },
+    });
+    if (!staff || staff.role === "USER" || !staff.isActive) {
+      throw new AppError(
+        "Choose an active Admin or Manager to assign this ticket to",
+        400,
+        "INVALID_ASSIGNEE"
+      );
+    }
+  }
+
+  if (data.productId) {
+    const product = await prisma.product.findUnique({
+      where: { id: data.productId },
+      select: { id: true },
+    });
+    if (!product) throw new AppError("Product not found", 404, "PRODUCT_NOT_FOUND");
+  }
 
   const resolvedNow =
     (data.status === "RESOLVED" || data.status === "CLOSED") && !existing.resolvedAt;
 
-  return prisma.complaint.update({
+  // Assigning someone bumps a fresh OPEN ticket to ASSIGNED automatically —
+  // a ticket doesn't stay "Open" once someone is actually working it, and
+  // staff shouldn't have to set both fields by hand every time.
+  const autoAssignedStatus =
+    data.assignedToId &&
+    data.assignedToId !== existing.assignedToId &&
+    !data.status &&
+    existing.status === "OPEN"
+      ? "ASSIGNED"
+      : undefined;
+
+  const updated = await prisma.complaint.update({
     where: { id: complaintId },
     data: {
-      status: data.status,
+      status: data.status ?? autoAssignedStatus,
+      category: data.category,
+      priority: data.priority,
+      productId: data.productId,
+      assignedToId: data.assignedToId,
       resolution: data.resolution,
       ...(resolvedNow ? { resolvedAt: new Date() } : {}),
     },
-    include: {
-      order: { select: { id: true, orderNumber: true } },
-      createdBy: { select: { id: true, firstName: true, lastName: true } },
+    include: COMPLAINT_INCLUDE,
+  });
+
+  if (data.assignedToId && data.assignedToId !== existing.assignedToId) {
+    try {
+      const base = await getStaffBasePath(data.assignedToId);
+      await createNotification({
+        userId: data.assignedToId,
+        type: "COMPLAINT_ASSIGNED",
+        title: "A complaint was assigned to you",
+        message: `"${updated.subject}" needs your attention.`,
+        link: `${base}/crm/customers/${updated.customerId}`,
+      });
+    } catch (err) {
+      console.error("Failed to create complaint-assigned notification:", err);
+    }
+  }
+
+  return updated;
+};
+
+/* ===========================================================
+   COMPLAINT ATTACHMENTS (photos of a damaged item, etc.)
+=========================================================== */
+
+export const addComplaintAttachment = async (
+  complaintId: string,
+  file: Express.Multer.File,
+  uploaderId: string
+) => {
+  await getComplaintOr404(complaintId);
+
+  const { url, publicId } = await uploadRawFile(
+    file.buffer,
+    "jbm-buildcare/complaint-attachments",
+    `${complaintId}-${randomUUID()}`
+  );
+
+  return prisma.complaintAttachment.create({
+    data: {
+      complaintId,
+      url,
+      publicId,
+      fileType: file.mimetype,
+      uploadedById: uploaderId,
     },
   });
+};
+
+export const removeComplaintAttachment = async (complaintId: string, attachmentId: string) => {
+  const attachment = await prisma.complaintAttachment.findUnique({ where: { id: attachmentId } });
+  if (!attachment || attachment.complaintId !== complaintId) {
+    throw new AppError("Attachment not found", 404, "ATTACHMENT_NOT_FOUND");
+  }
+
+  await deleteRawFile(attachment.publicId);
+  await prisma.complaintAttachment.delete({ where: { id: attachmentId } });
+
+  return { success: true, message: "Attachment deleted" };
 };
