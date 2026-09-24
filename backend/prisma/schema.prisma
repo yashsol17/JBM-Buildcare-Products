@@ -66,6 +66,25 @@ model User {
   /// other segment (At Risk, New, Regular, No Orders) stays fully automatic.
   vipOverride Boolean?
 
+  /// The fields below are the "Business Customer Profile" — only meaningful
+  /// for a USER account, filled in by staff from that customer's profile.
+  /// All optional: a walk-in individual buyer needs none of this, a
+  /// contractor with a running account fills it in once and it stays.
+  companyName  String?
+  gstin        String?
+  businessType BusinessType?
+  /// Free text on purpose ("15 days credit", "Advance only", "30 days from
+  /// invoice") — real terms vary too much between customers for a fixed enum.
+  paymentTerms String?
+
+  /// The Sales Manager permanently responsible for this account, distinct
+  /// from Lead.assignedTo (which only matters pre-conversion, before this
+  /// User even exists). Self-relation: an Admin or Manager can be assigned
+  /// customers; a customer is never assigned one of their own.
+  assignedManagerId String?
+  assignedManager   User?   @relation("CustomerAssignedManager", fields: [assignedManagerId], references: [id], onDelete: SetNull)
+  managedCustomers  User[]  @relation("CustomerAssignedManager")
+
   lastLoginAt DateTime?
 
   deletedAt DateTime?
@@ -82,17 +101,24 @@ model User {
   rawMaterialMovements  RawMaterialMovement[]
   productBatches        ProductBatch[]
   reviews               Review[]
-  crmActivityActedOn    CrmActivityLog[]      @relation("CrmActivityActor")
-  crmActivityAsCustomer CrmActivityLog[]      @relation("CrmActivityCustomer")
-  leadsAssigned         Lead[]                @relation("LeadAssignee")
-  leadsCreated          Lead[]                @relation("LeadCreatedBy")
-  leadsConvertedTo      Lead[]                @relation("LeadConvertedUser")
-  tasksAssigned         Task[]                @relation("TaskAssignee")
-  tasksCreated          Task[]                @relation("TaskCreatedBy")
-  tasksAsCustomer       Task[]                @relation("TaskCustomer")
-  quotationsAsCustomer  Quotation[]           @relation("QuotationCustomer")
-  quotationsCreated     Quotation[]           @relation("QuotationCreatedBy")
+  crmActivityActedOn    CrmActivityLog[]           @relation("CrmActivityActor")
+  crmActivityAsCustomer CrmActivityLog[]           @relation("CrmActivityCustomer")
+  leadsAssigned         Lead[]                     @relation("LeadAssignee")
+  leadsCreated          Lead[]                     @relation("LeadCreatedBy")
+  leadsConvertedTo      Lead[]                     @relation("LeadConvertedUser")
+  tasksAssigned         Task[]                     @relation("TaskAssignee")
+  tasksCreated          Task[]                     @relation("TaskCreatedBy")
+  tasksAsCustomer       Task[]                     @relation("TaskCustomer")
+  quotationsAsCustomer  Quotation[]                @relation("QuotationCustomer")
+  quotationsCreated     Quotation[]                @relation("QuotationCreatedBy")
   notifications         Notification[]
+  preferredProducts     CustomerPreferredProduct[]
+  documents             CustomerDocument[]         @relation("CustomerDocumentOwner")
+  documentsUploaded     CustomerDocument[]         @relation("CustomerDocumentUploadedBy")
+  notesAsCustomer       CustomerNote[]             @relation("CustomerNoteCustomer")
+  notesWritten          CustomerNote[]             @relation("CustomerNoteAuthor")
+  complaintsAsCustomer  Complaint[]                @relation("ComplaintCustomer")
+  complaintsCreated     Complaint[]                @relation("ComplaintCreatedBy")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -100,7 +126,114 @@ model User {
   @@index([role])
   @@index([emailVerified])
   @@index([isActive])
+  @@index([assignedManagerId])
   @@map("users")
+}
+
+enum BusinessType {
+  CONTRACTOR
+  BUILDER
+  DEALER
+  RETAILER
+  INDIVIDUAL
+}
+
+/// A product a customer regularly orders, picked from the real catalogue —
+/// shown on their Customer 360° profile so whoever's on the call already
+/// knows what they usually buy.
+model CustomerPreferredProduct {
+  id String @id @default(uuid())
+
+  customerId String
+  customer   User    @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  productId  String
+  product    Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@unique([customerId, productId])
+  @@index([customerId])
+  @@map("customer_preferred_products")
+}
+
+/// A file kept against a customer's account — a GST certificate, signed PO,
+/// ID proof. Separate from a product's technical data sheet (which lives on
+/// Product) — this is per-customer, and there can be several.
+model CustomerDocument {
+  id String @id @default(uuid())
+
+  customerId String
+  customer   User   @relation("CustomerDocumentOwner", fields: [customerId], references: [id], onDelete: Cascade)
+
+  label    String
+  url      String
+  publicId String
+  /// The uploaded file's mime type, so the profile can show a sensible icon
+  /// without guessing from the URL.
+  fileType String
+
+  uploadedById String?
+  uploadedBy   User?   @relation("CustomerDocumentUploadedBy", fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+
+  @@index([customerId])
+  @@map("customer_documents")
+}
+
+/// A free-form logged contact — "called about the Wakad order, will confirm
+/// Monday". Alongside the CRM activity log (which only records specific
+/// system actions like a reminder or quotation being sent), this is how a
+/// Sales Manager's own calls and visits show up in a customer's history.
+model CustomerNote {
+  id String @id @default(uuid())
+
+  customerId String
+  customer   User   @relation("CustomerNoteCustomer", fields: [customerId], references: [id], onDelete: Cascade)
+  authorId   String
+  author     User   @relation("CustomerNoteAuthor", fields: [authorId], references: [id])
+
+  note String
+
+  createdAt DateTime @default(now())
+
+  @@index([customerId])
+  @@index([createdAt])
+  @@map("customer_notes")
+}
+
+enum ComplaintStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+model Complaint {
+  id String @id @default(uuid())
+
+  customerId String
+  customer   User    @relation("ComplaintCustomer", fields: [customerId], references: [id], onDelete: Cascade)
+  /// Optional — a complaint is often about a specific order, but not always
+  /// (e.g. a general service complaint).
+  orderId    String?
+  order      Order?  @relation(fields: [orderId], references: [id], onDelete: SetNull)
+
+  subject     String
+  description String
+  status      ComplaintStatus @default(OPEN)
+  resolution  String?
+  resolvedAt  DateTime?
+
+  createdById String?
+  createdBy   User?   @relation("ComplaintCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([customerId])
+  @@index([status])
+  @@map("complaints")
 }
 
 model EmailVerification {
@@ -224,9 +357,10 @@ model Product {
   categoryId String
   category   Category @relation(fields: [categoryId], references: [id])
 
-  variants ProductVariant[]
-  images   ProductImage[]
-  videos   ProductVideo[]
+  variants             ProductVariant[]
+  images               ProductImage[]
+  videos               ProductVideo[]
+  preferredByCustomers CustomerPreferredProduct[]
 
   createdById String
   createdBy   User   @relation(fields: [createdById], references: [id])
@@ -722,6 +856,7 @@ model Order {
   /// Set only for an order created by converting an accepted Quotation —
   /// the opposite side of Quotation.convertedOrder.
   convertedFromQuotation Quotation?
+  complaints             Complaint[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -960,6 +1095,7 @@ enum NotificationType {
   ORDER_STATUS
   LEAD_ASSIGNED
   TASK_ASSIGNED
+  CUSTOMER_ASSIGNED
 }
 
 model Notification {

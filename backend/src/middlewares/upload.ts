@@ -72,6 +72,32 @@ export const pdfUpload = multer({
   },
 });
 
+const MAX_DOCUMENT_SIZE_BYTES = 10 * 1024 * 1024;
+
+// A customer document (GST certificate, signed PO, ID proof) is either a
+// scanned image or a PDF — never a raw Office file, which the datasheet
+// upload doesn't need to worry about but this one, coming from a phone
+// camera roll or a scanner, realistically does.
+const ALLOWED_DOCUMENT_MIME_TYPES = new Set([
+  "application/pdf",
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+]);
+
+export const documentUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: MAX_DOCUMENT_SIZE_BYTES },
+  fileFilter: (req, file, cb) => {
+    if (!ALLOWED_DOCUMENT_MIME_TYPES.has(file.mimetype)) {
+      cb(new AppError("Only PDF, JPEG, PNG or WEBP files are allowed", 400, "INVALID_FILE_TYPE"));
+      return;
+    }
+
+    cb(null, true);
+  },
+});
+
 const MAX_CSV_SIZE_BYTES = 2 * 1024 * 1024;
 
 // Browsers send varying mime types for .csv depending on OS/app of origin —
