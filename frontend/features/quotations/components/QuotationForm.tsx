@@ -1,18 +1,21 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Plus, Search, Trash2, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { ApiError } from "@/lib/api";
-import { formatPrice } from "@/features/products/utils/format";
+import { describeApiError } from "@/lib/api";
+import { formatPrice, formatVariantOption, getEffectivePrice } from "@/features/products/utils/format";
 import { listCustomers } from "@/features/crm/api/crm.api";
 import { CustomerSummary } from "@/features/crm/types/crm.types";
 import { listLeads } from "@/features/leads/api/leads.api";
 import { Lead } from "@/features/leads/types/lead.types";
+import { listProducts } from "@/features/products/api/products.api";
+import { Product } from "@/features/products/types/product.types";
 import { createQuotation, updateQuotation } from "../api/quotations.api";
 import { Quotation, QuotationInput, QuotationItemInput } from "../types/quotation.types";
 
@@ -42,6 +45,107 @@ const lineTotal = (row: ItemRow) =>
   Math.round(row.quantity * row.rate * (1 - (row.discountPercent ?? 0) / 100) * 100) / 100;
 
 const GST_RATE = 0.18;
+
+/**
+ * A plain text field for the product name would let a size/rate be typed
+ * against a product that doesn't match anything in the catalogue at all —
+ * this suggests real products as the name is typed, closest match first,
+ * so "hac" surfaces "Dolphin Hackplast Guard" rather than a growing list in
+ * whatever order the database happens to return.
+ */
+function ProductNameField({
+  value,
+  onChange,
+  onSelectProduct,
+}: {
+  value: string;
+  onChange: (name: string) => void;
+  onSelectProduct: (product: Product) => void;
+}) {
+  const [suggestions, setSuggestions] = useState<Product[]>([]);
+  const [open, setOpen] = useState(false);
+  const [menuRect, setMenuRect] = useState<{ top: number; left: number; width: number } | null>(null);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const term = value.trim();
+    if (term.length < 2) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setSuggestions([]);
+      return;
+    }
+    const timeout = setTimeout(() => {
+      listProducts({ search: term, limit: 8 })
+        .then((res) => {
+          const lower = term.toLowerCase();
+          // Products whose name starts with what was typed read as the
+          // closer match, so they come first regardless of the order the
+          // API returned them in.
+          const sorted = [...res.items].sort((a, b) => {
+            const aStarts = a.name.toLowerCase().startsWith(lower) ? 0 : 1;
+            const bStarts = b.name.toLowerCase().startsWith(lower) ? 0 : 1;
+            return aStarts - bStarts || a.name.length - b.name.length;
+          });
+          setSuggestions(sorted);
+        })
+        .catch(() => setSuggestions([]));
+    }, 250);
+    return () => clearTimeout(timeout);
+  }, [value]);
+
+  const openMenu = () => {
+    const rect = wrapperRef.current?.getBoundingClientRect();
+    if (rect) setMenuRect({ top: rect.bottom, left: rect.left, width: Math.max(rect.width, 220) });
+    setOpen(true);
+  };
+
+  return (
+    <div ref={wrapperRef} className="relative">
+      <Input
+        value={value}
+        onChange={(e) => {
+          onChange(e.target.value);
+          openMenu();
+        }}
+        onFocus={openMenu}
+        onBlur={() => setTimeout(() => setOpen(false), 150)}
+        placeholder="Product / description"
+        className="h-9 rounded-lg"
+      />
+      {/* Portalled to <body> and positioned in viewport coordinates — the
+          item table scrolls horizontally (overflow-x-auto), and per the CSS
+          overflow spec that silently forces overflow-y to auto too, which
+          would otherwise clip a plain absolutely-positioned dropdown right
+          under the table's edge. */}
+      {open && suggestions.length > 0 && menuRect && typeof document !== "undefined" &&
+        createPortal(
+          <div
+            className="fixed z-50 max-h-56 overflow-y-auto rounded-lg border border-ink-200 bg-surface shadow-lg"
+            style={{ top: menuRect.top + 4, left: menuRect.left, width: menuRect.width }}
+          >
+            {suggestions.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                // Mousedown, not click — click fires after the input's blur has
+                // already closed this dropdown, so the button would vanish
+                // before the click could ever land on it.
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  onSelectProduct(p);
+                  setOpen(false);
+                }}
+                className="block w-full px-3 py-2 text-left text-sm text-ink-800 hover:bg-ink-50"
+              >
+                {p.name}
+              </button>
+            ))}
+          </div>,
+          document.body
+        )}
+    </div>
+  );
+}
 
 /** "Existing customer" and "existing lead" both just prefill the contact
  *  fields below — everything on a quotation is a self-contained snapshot,
@@ -77,6 +181,7 @@ export default function QuotationForm({ mode, quotation, onSaved, onCancel }: Qu
   const [validUntil, setValidUntil] = useState(
     quotation?.validUntil ? quotation.validUntil.slice(0, 10) : ""
   );
+  const [creditPeriod, setCreditPeriod] = useState(quotation?.creditPeriod ?? "");
   const [notes, setNotes] = useState(quotation?.notes ?? "");
   const [transportCharge, setTransportCharge] = useState(
     quotation?.transportCharge ? String(Number(quotation.transportCharge)) : "0"
@@ -147,6 +252,23 @@ export default function QuotationForm({ mode, quotation, onSaved, onCancel }: Qu
   const removeRow = (key: number) =>
     setItems((rows) => (rows.length > 1 ? rows.filter((r) => r.key !== key) : rows));
 
+  /** Picking a suggested product fills in its size, SKU and current rate from
+   *  its cheapest active variant — staff can still edit any of it afterward
+   *  (a quotation is a snapshot, not a live link to the catalogue). */
+  const pickProductForRow = (key: number, product: Product) => {
+    const pool = product.variants.filter((v) => v.isActive);
+    const variant = [...(pool.length ? pool : product.variants)].sort(
+      (a, b) => parseFloat(a.price) - parseFloat(b.price)
+    )[0];
+
+    updateRow(key, {
+      productName: product.name,
+      variantLabel: variant ? formatVariantOption(variant) : "",
+      sku: variant?.sku ?? "",
+      rate: variant ? getEffectivePrice(variant.price, variant.discountPercent, variant.discountAmount) : 0,
+    });
+  };
+
   const subtotal = items.reduce((sum, r) => sum + lineTotal(r), 0);
   const transport = Number(transportCharge) || 0;
   const total = Math.round((subtotal + transport) * 100) / 100;
@@ -178,6 +300,7 @@ export default function QuotationForm({ mode, quotation, onSaved, onCancel }: Qu
       shippingPostalCode: shippingPostalCode || undefined,
       shippingCountry: "India",
       validUntil: validUntil ? new Date(validUntil).toISOString() : undefined,
+      creditPeriod: creditPeriod || undefined,
       notes: notes || undefined,
       transportCharge: transport,
       items: validItems.map((r) => ({
@@ -198,7 +321,7 @@ export default function QuotationForm({ mode, quotation, onSaved, onCancel }: Qu
           : await updateQuotation(quotation!.id, payload);
       onSaved(res.data.quotation);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not save quotation");
+      setError(describeApiError(err, "Could not save quotation"));
     } finally {
       setSubmitting(false);
     }
@@ -206,9 +329,6 @@ export default function QuotationForm({ mode, quotation, onSaved, onCancel }: Qu
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
-      {error && (
-        <p className="rounded-lg bg-destructive/10 px-4 py-2 text-sm text-destructive">{error}</p>
-      )}
 
       {/* -------- Who it's for -------- */}
       <div className="space-y-3">
@@ -226,7 +346,7 @@ export default function QuotationForm({ mode, quotation, onSaved, onCancel }: Qu
                   setLeadId("");
                 }
               }}
-              className={`rounded-lg border px-3 py-1.5 text-sm font-medium ${
+              className={`min-h-11 rounded-lg border px-4 py-2.5 text-sm font-medium ${
                 contactSource === src
                   ? "border-brand bg-brand-solid/10 text-brand"
                   : "border-ink-200 text-ink-600 hover:bg-ink-50"
@@ -296,7 +416,7 @@ export default function QuotationForm({ mode, quotation, onSaved, onCancel }: Qu
                 setCustomerId("");
                 setLeadId("");
               }}
-              className="inline-flex items-center gap-0.5 text-brand hover:underline"
+              className="inline-flex min-h-11 items-center gap-1 px-2 text-brand hover:underline"
             >
               <X className="h-3 w-3" /> unlink
             </button>
@@ -364,6 +484,16 @@ export default function QuotationForm({ mode, quotation, onSaved, onCancel }: Qu
             className="h-11 rounded-xl"
           />
         </div>
+        <div className="space-y-2">
+          <Label htmlFor="q-credit">Credit Period (optional)</Label>
+          <Input
+            id="q-credit"
+            value={creditPeriod}
+            onChange={(e) => setCreditPeriod(e.target.value)}
+            placeholder="e.g. 30 days credit"
+            className="h-11 rounded-xl"
+          />
+        </div>
       </div>
 
       {/* -------- Delivery address (needed later to convert to an order) -------- */}
@@ -410,8 +540,8 @@ export default function QuotationForm({ mode, quotation, onSaved, onCancel }: Qu
           <Button
             type="button"
             variant="outline"
-            size="sm"
             onClick={() => setItems((rows) => [...rows, emptyRow()])}
+            className="h-11 rounded-xl px-4"
           >
             <Plus className="mr-1 h-4 w-4" /> Add item
           </Button>
@@ -434,11 +564,10 @@ export default function QuotationForm({ mode, quotation, onSaved, onCancel }: Qu
               {items.map((row) => (
                 <tr key={row.key} className="border-t border-ink-100">
                   <td className="px-3 py-2">
-                    <Input
+                    <ProductNameField
                       value={row.productName}
-                      onChange={(e) => updateRow(row.key, { productName: e.target.value })}
-                      placeholder="Product / description"
-                      className="h-9 rounded-lg"
+                      onChange={(name) => updateRow(row.key, { productName: name })}
+                      onSelectProduct={(product) => pickProductForRow(row.key, product)}
                     />
                   </td>
                   <td className="px-3 py-2">
@@ -495,7 +624,7 @@ export default function QuotationForm({ mode, quotation, onSaved, onCancel }: Qu
                     <button
                       type="button"
                       onClick={() => removeRow(row.key)}
-                      className="text-ink-400 hover:text-destructive"
+                      className="flex h-11 w-11 items-center justify-center text-ink-400 hover:text-destructive"
                       aria-label="Remove item"
                     >
                       <Trash2 className="h-4 w-4" />
@@ -554,12 +683,22 @@ export default function QuotationForm({ mode, quotation, onSaved, onCancel }: Qu
         </div>
       </div>
 
-      <div className="flex gap-3">
-        <Button type="submit" disabled={submitting} className="rounded-xl bg-brand-solid hover:bg-brand-solid-hover">
-          {submitting ? "Saving..." : mode === "create" ? "Save Draft" : "Save Changes"}
-        </Button>
-        <Button type="button" variant="outline" onClick={onCancel} className="rounded-xl">
+      {error && (
+        <p className="text-right text-sm text-destructive" role="alert">
+          {error}
+        </p>
+      )}
+
+      <div className="flex justify-end gap-3">
+        <Button type="button" variant="outline" onClick={onCancel} className="h-11 rounded-xl px-6">
           Cancel
+        </Button>
+        <Button
+          type="submit"
+          disabled={submitting}
+          className="h-11 rounded-xl bg-brand-solid px-6 hover:bg-brand-solid-hover"
+        >
+          {submitting ? "Saving..." : mode === "create" ? "Save Draft" : "Save Changes"}
         </Button>
       </div>
     </form>

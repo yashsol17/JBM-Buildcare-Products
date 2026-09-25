@@ -145,7 +145,7 @@ export default function QuotationsWorkspace() {
         </div>
         <Button
           onClick={() => setView("create")}
-          className="rounded-xl bg-brand-solid hover:bg-brand-solid-hover"
+          className="h-11 rounded-xl bg-brand-solid px-4 hover:bg-brand-solid-hover"
         >
           <Plus className="mr-1.5 h-4 w-4" /> New Quotation
         </Button>
@@ -161,7 +161,7 @@ export default function QuotationsWorkspace() {
         <select
           value={status}
           onChange={(e) => setStatus(e.target.value as QuotationStatus | "ALL")}
-          className="rounded-lg border border-ink-200 px-3 py-2 text-sm text-ink-700"
+          className="h-11 rounded-lg border border-ink-200 px-3 text-sm text-ink-700"
         >
           {STATUS_FILTERS.map((s) => (
             <option key={s} value={s}>

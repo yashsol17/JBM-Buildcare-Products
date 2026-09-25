@@ -8,13 +8,40 @@ export const API_BASE_URL =
 export class ApiError extends Error {
   status: number;
   code?: string;
+  /** Per-field messages from a failed Zod validation (see errorHandler.ts on
+   *  the backend) — e.g. { contactPhone: ["Enter a 10-digit mobile number"] }.
+   *  Undefined for anything that isn't a validation failure. */
+  fieldErrors?: Record<string, string[]>;
 
-  constructor(message: string, status: number, code?: string) {
+  constructor(
+    message: string,
+    status: number,
+    code?: string,
+    fieldErrors?: Record<string, string[]>
+  ) {
     super(message);
     this.status = status;
     this.code = code;
+    this.fieldErrors = fieldErrors;
   }
 }
+
+/**
+ * "Validation failed" alone doesn't tell anyone what to fix. Where the
+ * backend rejected the request for a specific field reason, this surfaces
+ * that reason instead of the generic message; every other kind of error
+ * (a 404, a business-rule AppError) still just shows its own message.
+ */
+export const describeApiError = (err: unknown, fallback = "Something went wrong"): string => {
+  if (err instanceof ApiError) {
+    if (err.fieldErrors) {
+      const messages = Object.values(err.fieldErrors).flat().filter(Boolean);
+      if (messages.length > 0) return messages.join(" ");
+    }
+    return err.message || fallback;
+  }
+  return fallback;
+};
 
 interface RequestOptions {
   method?: "GET" | "POST" | "PATCH" | "DELETE";
@@ -56,7 +83,8 @@ async function handleResponse<T>(res: Response): Promise<T> {
     throw new ApiError(
       body.message ?? "Something went wrong",
       res.status,
-      body.code
+      body.code,
+      body.errors
     );
   }
 

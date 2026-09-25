@@ -150,13 +150,13 @@ export default function QuotationDetail({
         <div className="flex flex-wrap gap-2">
           {quotation.status === "DRAFT" && (
             <>
-              <Button variant="outline" onClick={onEdit} className="rounded-xl">
+              <Button variant="outline" onClick={onEdit} className="h-11 rounded-xl px-4">
                 <Pencil className="mr-1.5 h-4 w-4" /> Edit
               </Button>
               <Button
                 onClick={handleSend}
                 disabled={busy}
-                className="rounded-xl bg-brand-solid hover:bg-brand-solid-hover"
+                className="h-11 rounded-xl bg-brand-solid px-4 hover:bg-brand-solid-hover"
               >
                 <Send className="mr-1.5 h-4 w-4" /> Send
               </Button>
@@ -164,7 +164,7 @@ export default function QuotationDetail({
                 variant="outline"
                 onClick={handleDelete}
                 disabled={busy}
-                className="rounded-xl text-destructive hover:bg-destructive/10"
+                className="h-11 rounded-xl px-4 text-destructive hover:bg-destructive/10"
               >
                 <Trash2 className="mr-1.5 h-4 w-4" /> Delete
               </Button>
@@ -174,13 +174,13 @@ export default function QuotationDetail({
           {quotation.status !== "DRAFT" && (
             <>
               <a href={getQuotationPdfUrl(quotation.id)} target="_blank" rel="noopener noreferrer">
-                <Button variant="outline" className="rounded-xl">
+                <Button variant="outline" className="h-11 rounded-xl px-4">
                   <Download className="mr-1.5 h-4 w-4" /> PDF
                 </Button>
               </a>
               {whatsappHref && (
                 <a href={whatsappHref} target="_blank" rel="noopener noreferrer">
-                  <Button variant="outline" className="rounded-xl">
+                  <Button variant="outline" className="h-11 rounded-xl px-4">
                     <MessageCircle className="mr-1.5 h-4 w-4" /> WhatsApp
                   </Button>
                 </a>
@@ -193,7 +193,7 @@ export default function QuotationDetail({
               <Button
                 onClick={() => handleStatus("ACCEPTED")}
                 disabled={busy}
-                className="rounded-xl bg-green-600 text-white hover:bg-green-700"
+                className="h-11 rounded-xl bg-green-600 px-4 text-white hover:bg-green-700"
               >
                 Mark Accepted
               </Button>
@@ -201,7 +201,7 @@ export default function QuotationDetail({
                 variant="outline"
                 onClick={() => setShowRejectBox((v) => !v)}
                 disabled={busy}
-                className="rounded-xl text-destructive hover:bg-destructive/10"
+                className="h-11 rounded-xl px-4 text-destructive hover:bg-destructive/10"
               >
                 Mark Rejected
               </Button>
@@ -212,7 +212,7 @@ export default function QuotationDetail({
             <Button
               onClick={handleConvert}
               disabled={busy || !canConvert}
-              className="rounded-xl bg-brand-solid hover:bg-brand-solid-hover"
+              className="h-11 rounded-xl bg-brand-solid px-4 hover:bg-brand-solid-hover"
               title={!canConvert ? "Needs a linked customer account and a full delivery address" : undefined}
             >
               <ShoppingCart className="mr-1.5 h-4 w-4" /> Convert to Order
@@ -228,13 +228,13 @@ export default function QuotationDetail({
             <input
               value={rejectReason}
               onChange={(e) => setRejectReason(e.target.value)}
-              className="h-10 flex-1 rounded-lg border border-ink-200 px-3 text-sm"
+              className="h-11 flex-1 rounded-lg border border-ink-200 px-3 text-sm"
               placeholder="e.g. Price too high"
             />
             <Button
               onClick={() => handleStatus("REJECTED", rejectReason || undefined)}
               disabled={busy}
-              className="rounded-lg bg-destructive text-white hover:bg-destructive/90"
+              className="h-11 rounded-lg bg-destructive px-4 text-white hover:bg-destructive/90"
             >
               Confirm
             </Button>
@@ -312,6 +312,12 @@ export default function QuotationDetail({
               <div className="flex justify-between">
                 <dt className="text-ink-500">Valid until</dt>
                 <dd className="text-ink-700">{new Date(quotation.validUntil).toLocaleDateString()}</dd>
+              </div>
+            )}
+            {quotation.creditPeriod && (
+              <div className="flex justify-between">
+                <dt className="text-ink-500">Credit period</dt>
+                <dd className="text-ink-700">{quotation.creditPeriod}</dd>
               </div>
             )}
             {quotation.respondedAt && (

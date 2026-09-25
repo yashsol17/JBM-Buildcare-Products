@@ -110,6 +110,11 @@ export default function PublicQuotationPage() {
             Valid until <span className="font-medium text-ink-700">{new Date(quotation.validUntil).toLocaleDateString()}</span>
           </p>
         )}
+        {quotation.creditPeriod && (
+          <p className="mt-1 text-sm text-ink-500">
+            Credit period: <span className="font-medium text-ink-700">{quotation.creditPeriod}</span>
+          </p>
+        )}
 
         <div className="mt-6 overflow-x-auto rounded-xl border border-ink-200">
           <table className="w-full min-w-[500px] text-sm">

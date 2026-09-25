@@ -59,6 +59,7 @@ export interface Quotation {
 
   status: QuotationStatus;
   validUntil: string | null;
+  creditPeriod: string | null;
   notes: string | null;
 
   subtotal: string;
@@ -97,6 +98,7 @@ export interface QuotationInput {
   shippingPostalCode?: string;
   shippingCountry?: string;
   validUntil?: string;
+  creditPeriod?: string;
   notes?: string;
   transportCharge?: number;
   items: QuotationItemInput[];
