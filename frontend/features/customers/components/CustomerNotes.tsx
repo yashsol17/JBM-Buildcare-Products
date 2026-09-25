@@ -77,7 +77,7 @@ export default function CustomerNotes({ customerId, notes, onChange }: Props) {
       {notes.length === 0 ? (
         <p className="mt-3 text-sm text-ink-400">No calls or visits logged yet.</p>
       ) : (
-        <ul className="mt-3 space-y-3">
+        <ul className="mt-3 max-h-[260px] space-y-3 overflow-y-auto pr-1 sm:max-h-[400px]">
           {notes.map((n) => (
             <li key={n.id} className="border-t border-ink-100 pt-3 first:border-t-0 first:pt-0">
               <div className="flex items-start justify-between gap-3">

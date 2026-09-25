@@ -77,7 +77,7 @@ export default function CustomerPreferredProducts({ customerId, preferredProduct
       {preferredProducts.length === 0 ? (
         <p className="mt-2 text-sm text-ink-400">No preferred products recorded yet.</p>
       ) : (
-        <ul className="mt-2 flex flex-wrap gap-2">
+        <ul className="mt-2 flex max-h-[160px] flex-wrap gap-2 overflow-y-auto pr-1 sm:max-h-[220px]">
           {preferredProducts.map((p) => (
             <li
               key={p.id}

@@ -307,7 +307,7 @@ export default function CustomerList({ base = "/admin" }: CustomerListProps) {
                                 <Link
                                   href={`${base}/crm/customers/${c.id}`}
                                   onClick={(e) => e.stopPropagation()}
-                                  className="text-sm font-medium text-brand hover:underline"
+                                  className="inline-flex min-h-11 items-center rounded-lg border border-brand px-4 py-2 text-sm font-medium text-brand hover:bg-brand-solid/10"
                                 >
                                   Open full Customer 360° profile →
                                 </Link>
@@ -328,7 +328,7 @@ export default function CustomerList({ base = "/admin" }: CustomerListProps) {
                                 {profiles[c.id].orders.length === 0 ? (
                                   <p className="mt-1 text-sm text-ink-400">No orders yet.</p>
                                 ) : (
-                                  <ul className="mt-2 space-y-1">
+                                  <ul className="mt-2 max-h-[220px] space-y-1 overflow-y-auto pr-1 sm:max-h-[340px]">
                                     {profiles[c.id].orders.map((o) => (
                                       <li
                                         key={o.id}
@@ -359,7 +359,7 @@ export default function CustomerList({ base = "/admin" }: CustomerListProps) {
                                     No reviews submitted yet.
                                   </p>
                                 ) : (
-                                  <ul className="mt-2 space-y-2">
+                                  <ul className="mt-2 max-h-[220px] space-y-2 overflow-y-auto pr-1 sm:max-h-[340px]">
                                     {profiles[c.id].reviews.map((r) => (
                                       <li key={r.id} className="text-sm text-ink-600">
                                         <div className="flex items-center justify-between">

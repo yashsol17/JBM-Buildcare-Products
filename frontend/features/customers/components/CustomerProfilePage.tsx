@@ -278,7 +278,7 @@ export default function CustomerProfilePage({ base }: CustomerProfilePageProps) 
           {customer.orders.length === 0 ? (
             <p className="mt-2 text-sm text-ink-400">No orders yet.</p>
           ) : (
-            <ul className="mt-2 space-y-1.5">
+            <ul className="mt-2 max-h-[220px] space-y-1.5 overflow-y-auto pr-1 sm:max-h-[340px]">
               {customer.orders.map((o) => (
                 <li key={o.id} className="flex items-center justify-between text-sm">
                   <span className="text-ink-700">
@@ -306,7 +306,7 @@ export default function CustomerProfilePage({ base }: CustomerProfilePageProps) 
           ) : quotations.length === 0 ? (
             <p className="mt-2 text-sm text-ink-400">No quotations for this customer yet.</p>
           ) : (
-            <ul className="mt-2 space-y-1.5">
+            <ul className="mt-2 max-h-[220px] space-y-1.5 overflow-y-auto pr-1 sm:max-h-[340px]">
               {quotations.map((q) => (
                 <li key={q.id} className="flex items-center justify-between text-sm">
                   <span className="text-ink-700">{q.quotationNumber}</span>
@@ -331,7 +331,7 @@ export default function CustomerProfilePage({ base }: CustomerProfilePageProps) 
           ) : tasks.length === 0 ? (
             <p className="mt-2 text-sm text-ink-400">No follow-up tasks linked to this customer.</p>
           ) : (
-            <ul className="mt-2 space-y-1.5">
+            <ul className="mt-2 max-h-[220px] space-y-1.5 overflow-y-auto pr-1 sm:max-h-[340px]">
               {tasks.map((t) => (
                 <li key={t.id} className="flex items-center justify-between text-sm">
                   <span className={t.status === "DONE" ? "text-ink-400 line-through" : "text-ink-700"}>
@@ -349,7 +349,7 @@ export default function CustomerProfilePage({ base }: CustomerProfilePageProps) 
           {customer.reviews.length === 0 ? (
             <p className="mt-2 text-sm text-ink-400">No reviews submitted yet.</p>
           ) : (
-            <ul className="mt-2 space-y-2">
+            <ul className="mt-2 max-h-[220px] space-y-2 overflow-y-auto pr-1 sm:max-h-[340px]">
               {customer.reviews.map((r) => (
                 <li key={r.id} className="text-sm text-ink-600">
                   <div className="flex items-center justify-between">

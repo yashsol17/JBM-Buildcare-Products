@@ -271,7 +271,7 @@ export default function CustomerComplaints({ customerId, orders, managers, compl
       {complaints.length === 0 ? (
         <p className="mt-3 text-sm text-ink-400">No complaints logged.</p>
       ) : (
-        <ul className="mt-3 space-y-3">
+        <ul className="mt-3 max-h-[400px] space-y-3 overflow-y-auto pr-1 sm:max-h-[560px]">
           {complaints.map((c) => (
             <ComplaintRow key={c.id} complaint={c} managers={managers} onStatusChange={handleStatusChange} onPatch={patchComplaint} onAttachmentsChange={(attachments) => onChange(complaints.map((x) => (x.id === c.id ? { ...x, attachments } : x)))} />
           ))}

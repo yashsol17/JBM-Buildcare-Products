@@ -64,7 +64,7 @@ export default function CustomerDocuments({ customerId, documents, onChange }: P
       {documents.length === 0 ? (
         <p className="mt-2 text-sm text-ink-400">No documents on file yet.</p>
       ) : (
-        <ul className="mt-2 space-y-2">
+        <ul className="mt-2 max-h-[220px] space-y-2 overflow-y-auto pr-1 sm:max-h-[320px]">
           {documents.map((d) => (
             <li
               key={d.id}
