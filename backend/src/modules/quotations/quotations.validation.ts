@@ -51,6 +51,7 @@ const quotationBodySchema = z.object({
   shippingCountry: freeTextSchema(100).optional(),
 
   validUntil: z.coerce.date().optional(),
+  creditPeriod: freeTextSchema(100).optional(),
   notes: freeTextSchema(2000).optional(),
   transportCharge: z.coerce.number().nonnegative().optional().default(0),
 

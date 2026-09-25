@@ -1088,8 +1088,12 @@ model Quotation {
 
   /// After this date the quotation is treated as expired if it hasn't been
   /// accepted or rejected yet — checked lazily (on read), not by a cron job.
-  validUntil DateTime?
-  notes      String?
+  validUntil   DateTime?
+  /// Free text on purpose, same reasoning as User.paymentTerms — this quote's
+  /// own credit terms ("15 days credit", "Advance only"), which can differ
+  /// from whatever standing terms the customer's account has on file.
+  creditPeriod String?
+  notes        String?
 
   /// Every money field here is GST-inclusive, matching how the storefront's
   /// own catalogue prices work (see products) and how the tax invoice

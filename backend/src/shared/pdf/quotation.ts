@@ -70,6 +70,7 @@ interface QuotationForPdf {
   shippingPostalCode: string | null;
   notes: string | null;
   validUntil: Date | null;
+  creditPeriod: string | null;
   subtotal: { toString(): string };
   transportCharge: { toString(): string };
   total: { toString(): string };
@@ -152,7 +153,7 @@ export const buildQuotationPdf = (quotation: QuotationForPdf): PDFKit.PDFDocumen
   /* ---------------- Customer + meta block ---------------- */
 
   const META_TOP = 158;
-  const META_H = 90;
+  const META_H = quotation.creditPeriod ? 116 : 90;
   box(LEFT, META_TOP, WIDTH, META_H);
   line(LEFT + WIDTH * 0.6, META_TOP, LEFT + WIDTH * 0.6, META_TOP + META_H);
 
@@ -207,6 +208,9 @@ export const buildQuotationPdf = (quotation: QuotationForPdf): PDFKit.PDFDocumen
     META_TOP + 36
   );
   metaRow("Status", STATUS_LABELS[quotation.status], META_TOP + 62);
+  if (quotation.creditPeriod) {
+    metaRow("Credit Period", quotation.creditPeriod, META_TOP + 88);
+  }
 
   /* ---------------- Items table ---------------- */
 
