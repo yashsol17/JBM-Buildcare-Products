@@ -77,6 +77,23 @@ export default function StorefrontHeader() {
     return () => document.removeEventListener("mousedown", handlePointerDown);
   }, [cartOpen]);
 
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    // Same "treat trigger + panel as one unit" matching used for the cart
+    // above, so a tap on the hamburger button itself (which toggles menuOpen
+    // separately) isn't double-counted as an outside click that reopens it.
+    const handlePointerDown = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (!target?.closest("[data-mobile-menu-root]")) {
+        setMenuOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handlePointerDown);
+    return () => document.removeEventListener("mousedown", handlePointerDown);
+  }, [menuOpen]);
+
   // Closes this flyout when another one (notifications, or this same menu
   // from elsewhere) is about to open, so only one is ever visible.
   useEffect(() => {
@@ -289,6 +306,7 @@ export default function StorefrontHeader() {
 
             <button
               type="button"
+              data-mobile-menu-root
               onClick={() => {
                 const next = !menuOpen;
                 if (next) window.dispatchEvent(new Event(CLOSE_FLYOUTS_EVENT));
@@ -304,7 +322,10 @@ export default function StorefrontHeader() {
 
         {/* Mobile dropdown panel */}
         {menuOpen && (
-          <nav className="relative z-10 border-t border-ink-200/60 px-4 pb-4 pt-2 md:hidden">
+          <nav
+            data-mobile-menu-root
+            className="relative z-10 border-t border-ink-200/60 px-4 pb-4 pt-2 md:hidden"
+          >
             <div className="flex flex-col gap-1">
               {navLinks}
 
