@@ -363,6 +363,10 @@ export default function QuotationForm({ mode, quotation, onSaved, onCancel }: Qu
             <Input
               value={pickerSearch}
               onChange={(e) => setPickerSearch(e.target.value)}
+              onBlur={() => setTimeout(() => {
+                setCustomerResults([]);
+                setLeadResults([]);
+              }, 150)}
               placeholder={
                 contactSource === "customer"
                   ? "Search customer by name or email..."

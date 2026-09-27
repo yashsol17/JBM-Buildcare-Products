@@ -230,6 +230,7 @@ export default function CustomerComplaints({ customerId, orders, managers, compl
                 <Input
                   value={productSearch}
                   onChange={(e) => setProductSearch(e.target.value)}
+                  onBlur={() => setTimeout(() => setProductResults([]), 150)}
                   placeholder="Link a product (optional)..."
                   className="h-9 rounded-lg pl-8 text-sm"
                 />

@@ -103,6 +103,7 @@ export default function CustomerPreferredProducts({ customerId, preferredProduct
         <Input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
+          onBlur={() => setTimeout(() => setResults([]), 150)}
           placeholder="Search catalogue to add a product..."
           className="pl-9"
         />
