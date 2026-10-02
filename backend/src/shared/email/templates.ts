@@ -201,6 +201,26 @@ export const reviewRequestEmail = (data: {
     <p style="color:#334155;font-size:14px;">It only takes a minute, and it helps us a lot.</p>
   `);
 
+export const newOrderEmail = (data: {
+  customerName: string;
+  orderNumber: string;
+  amount: string;
+  ordersUrl: string;
+}) =>
+  wrapper(
+    `
+    <p style="color:#334155;font-size:15px;">New order for ${escapeHtml(data.customerName)}.</p>
+    <table style="width:100%;font-size:14px;color:#334155;margin:12px 0;">
+      <tr><td style="padding:4px 0;font-weight:600;width:100px;">Order</td><td>${escapeHtml(data.orderNumber)}</td></tr>
+      <tr><td style="padding:4px 0;font-weight:600;">Amount</td><td>₹${data.amount}</td></tr>
+    </table>
+    <a href="${data.ordersUrl}" style="display:inline-block;margin:8px 0 0;background:#214B8F;color:#ffffff;text-decoration:none;padding:12px 24px;border-radius:10px;font-weight:600;">
+      View Order
+    </a>
+  `,
+    "This order is ready to fulfil."
+  );
+
 export const staffInviteEmail = (
   firstName: string,
   role: "ADMIN" | "MANAGER",

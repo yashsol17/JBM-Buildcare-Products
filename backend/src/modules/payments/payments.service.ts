@@ -7,7 +7,7 @@ import { config } from "../../config/env.js";
 import { AppError } from "../../shared/errors/AppError.js";
 import { secureCompareHex } from "../../utils/crypto.js";
 import { sendEmail } from "../../shared/email/resend.client.js";
-import { refundConfirmedEmail } from "../../shared/email/templates.js";
+import { newOrderEmail, refundConfirmedEmail } from "../../shared/email/templates.js";
 
 import {
   CreateRazorpayOrderInput,
@@ -108,7 +108,7 @@ export const notifyStaffOfPaidOrder = async (orderId: string) => {
           { role: "MANAGER", permissions: { has: "MANAGE_ORDERS" } },
         ],
       },
-      select: { id: true, role: true },
+      select: { id: true, role: true, email: true },
     });
 
     if (staff.length === 0) return;
@@ -128,8 +128,26 @@ export const notifyStaffOfPaidOrder = async (orderId: string) => {
         link: `${member.role === "ADMIN" ? "/admin" : "/manager"}/orders`,
       })),
     });
+
+    // Email alongside the in-app notification — the in-app one only surfaces
+    // while someone has the dashboard open, and a paid order needs attention
+    // even if no one is looking at it right now.
+    await Promise.all(
+      staff.map((member) =>
+        sendEmail({
+          to: member.email,
+          subject: `New order ${order.orderNumber} — ₹${amount}`,
+          html: newOrderEmail({
+            customerName: customer || "a customer",
+            orderNumber: order.orderNumber,
+            amount,
+            ordersUrl: `${config.frontend.url}/${member.role === "ADMIN" ? "admin" : "manager"}/orders?status=CONFIRMED`,
+          }),
+        }).catch((err) => console.error(`Failed to email ${member.email} about new order:`, err))
+      )
+    );
   } catch (err) {
-    console.error("Failed to create new-order notifications:", err);
+    console.error("Failed to notify staff of new order:", err);
   }
 };
 

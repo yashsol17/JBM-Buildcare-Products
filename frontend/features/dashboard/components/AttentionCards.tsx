@@ -228,43 +228,63 @@ export default function AttentionCards({ base }: AttentionCardsProps) {
           // A zero isn't a problem, so it drops the alarm colour and reads as
           // resolved — same layout, so the row never jumps as numbers change.
           const Icon = clear ? CheckCircle2 : metric.icon;
+          // "Ready to fulfil" is where paid orders land, waiting to be shipped
+          // — the thing staff need to see first — so it gets a visibly bigger
+          // card instead of blending in with the rest of the attention grid.
+          const emphasized = metric.key === "to-fulfil";
 
           return (
             <Link
               key={metric.key}
               href={metric.href}
               aria-label={`${t(metric.label)}: ${metric.value}. ${t(metric.hint)}.`}
-              className="group rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-brand/40"
+              className={`group rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-brand/40 ${
+                emphasized ? "sm:col-span-2 lg:col-span-1 lg:row-span-2" : ""
+              }`}
             >
               {/* flex-row and the spacing override are deliberate: Card's own
                   base is `flex flex-col` with a 1rem gap, which would keep the
                   contents stacked and the card tall. */}
-              <Card className="h-full flex-row items-center rounded-xl border border-ink-200 px-3.5 transition-shadow group-hover:shadow-md [--card-spacing:0.75rem]">
+              <Card
+                className={`h-full flex-row items-center rounded-xl border transition-shadow group-hover:shadow-md [--card-spacing:0.75rem] ${
+                  emphasized
+                    ? "border-brand/30 bg-brand-solid/[0.04] px-5 py-5 lg:flex-col lg:items-start lg:justify-center lg:gap-3"
+                    : "border-ink-200 px-3.5"
+                }`}
+              >
                 <span
-                  className={`inline-flex shrink-0 rounded-lg p-2 ${
+                  className={`inline-flex shrink-0 rounded-lg ${emphasized ? "p-3" : "p-2"} ${
                     clear ? CLEAR_STYLE : TONE_STYLES[metric.tone]
                   }`}
                 >
-                  <Icon className="h-4 w-4" />
+                  <Icon className={emphasized ? "h-6 w-6" : "h-4 w-4"} />
                 </span>
 
                 <div className="min-w-0 flex-1">
                   <p className="flex items-baseline gap-1.5">
                     <span
-                      className={`text-xl font-bold tabular-nums ${
+                      className={`font-bold tabular-nums ${emphasized ? "text-3xl" : "text-xl"} ${
                         clear ? "text-ink-400" : "text-ink-800"
                       }`}
                     >
                       {metric.value}
                     </span>
-                    <span className="truncate text-sm font-medium text-ink-700">
+                    <span
+                      className={`truncate font-medium text-ink-700 ${emphasized ? "text-base" : "text-sm"}`}
+                    >
                       {t(metric.label)}
                     </span>
                   </p>
-                  <p className="truncate text-xs text-ink-400">{t(metric.hint)}</p>
+                  <p className={`truncate text-ink-400 ${emphasized ? "text-sm" : "text-xs"}`}>
+                    {t(metric.hint)}
+                  </p>
                 </div>
 
-                <ArrowRight className="h-4 w-4 shrink-0 text-ink-300 transition-transform group-hover:translate-x-0.5 group-hover:text-brand" />
+                <ArrowRight
+                  className={`shrink-0 text-ink-300 transition-transform group-hover:translate-x-0.5 group-hover:text-brand ${
+                    emphasized ? "hidden h-4 w-4 lg:block" : "h-4 w-4"
+                  }`}
+                />
               </Card>
             </Link>
           );
