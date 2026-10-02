@@ -1,10 +1,14 @@
 import { StatusBar } from "expo-status-bar";
+import Constants from "expo-constants";
+import * as Device from "expo-device";
+import * as Notifications from "expo-notifications";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   BackHandler,
   Image,
   Linking,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -135,6 +139,56 @@ const EXTERNAL_HOSTS = [
   "www.linkedin.com",
 ];
 
+// Staff (admin/manager) notifications — new orders, and a reminder if one
+// sits unfulfilled too long. Foreground display is on, since this app has no
+// in-page toast of its own and a staff member looking at some other screen
+// should still see it land.
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldShowBanner: true,
+    shouldShowList: true,
+    shouldPlaySound: true,
+    shouldSetBadge: false,
+  }),
+});
+
+/**
+ * Obtains this device's Expo push token, asking for notification permission
+ * first if it hasn't been granted or denied yet. Returns null on a simulator
+ * (no push capability), if permission is refused, or if anything about the
+ * request fails — the app works fine without it, just without that one
+ * device getting pushed to.
+ */
+async function registerForPushNotificationsAsync(): Promise<string | null> {
+  if (!Device.isDevice) return null;
+
+  if (Platform.OS === "android") {
+    await Notifications.setNotificationChannelAsync("default", {
+      name: "default",
+      importance: Notifications.AndroidImportance.HIGH,
+      lightColor: BRAND,
+    });
+  }
+
+  const existing = await Notifications.getPermissionsAsync();
+  let status = existing.status;
+  if (status !== "granted") {
+    status = (await Notifications.requestPermissionsAsync()).status;
+  }
+  if (status !== "granted") return null;
+
+  const projectId =
+    Constants.expoConfig?.extra?.eas?.projectId ?? Constants.easConfig?.projectId;
+  if (!projectId) return null;
+
+  try {
+    const { data } = await Notifications.getExpoPushTokenAsync({ projectId });
+    return data;
+  } catch {
+    return null;
+  }
+}
+
 const isExternal = (url: string): boolean => {
   const match = /^([a-z][a-z0-9+.-]*):/i.exec(url);
   const scheme = match?.[1].toLowerCase();
@@ -178,11 +232,7 @@ function Shell() {
   }, []);
 
   const currentUrl = useRef(SITE_URL);
-
-  const onNavigationStateChange = useCallback((nav: WebViewNavigation) => {
-    canGoBack.current = nav.canGoBack;
-    currentUrl.current = nav.url;
-  }, []);
+  const pushToken = useRef<string | null>(null);
 
   const isOurSite = (url: string) => {
     try {
@@ -192,15 +242,41 @@ function Shell() {
     }
   };
 
-  // Only our own pages may ask for, or receive, a Google token: the WebView
-  // also loads bank and payment pages, and none of those should be able to
-  // trigger a sign-in or read the result.
-  const replyToPage = useCallback((detail: Record<string, unknown>) => {
+  // Only our own pages may receive data pushed from the native side: the
+  // WebView also loads bank and payment pages, and none of those should be
+  // able to read a sign-in result or a push token meant for our backend.
+  const sendEventToPage = useCallback((name: string, detail: Record<string, unknown>) => {
     if (!isOurSite(currentUrl.current)) return;
     webRef.current?.injectJavaScript(
-      `window.dispatchEvent(new CustomEvent("jbm-google-result", { detail: ${JSON.stringify(detail)} })); true;`
+      `window.dispatchEvent(new CustomEvent(${JSON.stringify(name)}, { detail: ${JSON.stringify(detail)} })); true;`
     );
   }, []);
+
+  const onNavigationStateChange = useCallback(
+    (nav: WebViewNavigation) => {
+      canGoBack.current = nav.canGoBack;
+      currentUrl.current = nav.url;
+      // Re-sent on every page load of our own site (the page-side registrar
+      // ignores a repeat of the same token), so it reaches the backend as
+      // soon as someone's actually logged in, whichever order the login and
+      // the token request happen to finish in.
+      if (pushToken.current) sendEventToPage("jbm-push-token", { token: pushToken.current });
+    },
+    [sendEventToPage]
+  );
+
+  const replyToPage = useCallback(
+    (detail: Record<string, unknown>) => sendEventToPage("jbm-google-result", detail),
+    [sendEventToPage]
+  );
+
+  // Obtained once per app launch.
+  useEffect(() => {
+    registerForPushNotificationsAsync().then((token) => {
+      pushToken.current = token;
+      if (token) sendEventToPage("jbm-push-token", { token });
+    });
+  }, [sendEventToPage]);
 
   const onMessage = useCallback(
     async (event: WebViewMessageEvent) => {

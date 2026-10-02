@@ -121,6 +121,7 @@ model User {
   complaintsCreated            Complaint[]                @relation("ComplaintCreatedBy")
   complaintsAssigned           Complaint[]                @relation("ComplaintAssignee")
   complaintAttachmentsUploaded ComplaintAttachment[]      @relation("ComplaintAttachmentUploadedBy")
+  pushTokens                   PushToken[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -138,6 +139,23 @@ enum BusinessType {
   DEALER
   RETAILER
   INDIVIDUAL
+}
+
+/// A device's Expo push token, registered by the Android app after a staff
+/// member signs in. One user can hold several (phone + tablet, or a reinstall
+/// that got a new token before the old one expired naturally).
+model PushToken {
+  id String @id @default(uuid())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  token String @unique
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@map("push_tokens")
 }
 
 /// A product a customer regularly orders, picked from the real catalogue —
@@ -912,6 +930,11 @@ model Order {
   /// Anchors the post-purchase review-request timing.
   deliveredAt            DateTime?
   reviewRequestSentAt    DateTime?
+  /// Set once a follow-up "still waiting to be fulfilled" push reminder has
+  /// gone out, so the reminder job never nags staff about the same order
+  /// twice. Only meaningful while status is CONFIRMED; left null forever for
+  /// an order that gets fulfilled before the reminder window elapses.
+  fulfilReminderSentAt   DateTime?
   review                 Review?
   /// Set only for an order created by converting an accepted Quotation —
   /// the opposite side of Quotation.convertedOrder.

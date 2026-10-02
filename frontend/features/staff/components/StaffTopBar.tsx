@@ -8,6 +8,7 @@ import GlobalSearch from "@/features/search/components/GlobalSearch";
 import ThemeToggle from "@/features/theme/components/ThemeToggle";
 import LanguageToggle from "@/features/i18n/components/LanguageToggle";
 import { useT } from "@/features/i18n/context/LanguageContext";
+import PushTokenRegistrar from "@/features/push/components/PushTokenRegistrar";
 
 interface StaffTopBarProps {
   dashboardHref: "/manager" | "/admin";
@@ -24,7 +25,9 @@ export default function StaffTopBar({ dashboardHref }: StaffTopBarProps) {
   const t = useT();
 
   return (
-    <header className="sticky top-0 z-20 border-b border-ink-200 bg-surface/95 backdrop-blur">
+    <>
+      <PushTokenRegistrar />
+      <header className="sticky top-0 z-20 border-b border-ink-200 bg-surface/95 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-2">
         <Link
           href={dashboardHref}
@@ -40,6 +43,7 @@ export default function StaffTopBar({ dashboardHref }: StaffTopBarProps) {
           <NotificationBell />
         </div>
       </div>
-    </header>
+      </header>
+    </>
   );
 }

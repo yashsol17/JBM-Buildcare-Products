@@ -8,6 +8,8 @@ import { AppError } from "../../shared/errors/AppError.js";
 import { secureCompareHex } from "../../utils/crypto.js";
 import { sendEmail } from "../../shared/email/resend.client.js";
 import { newOrderEmail, refundConfirmedEmail } from "../../shared/email/templates.js";
+import { sendPushToUsers } from "../../shared/push/expo.js";
+import { listOrderStaff } from "../../shared/staff/orderStaff.js";
 
 import {
   CreateRazorpayOrderInput,
@@ -99,17 +101,7 @@ export const notifyStaffOfPaidOrder = async (orderId: string) => {
 
     if (!order) return;
 
-    const staff = await prisma.user.findMany({
-      where: {
-        isActive: true,
-        deletedAt: null,
-        OR: [
-          { role: "ADMIN" },
-          { role: "MANAGER", permissions: { has: "MANAGE_ORDERS" } },
-        ],
-      },
-      select: { id: true, role: true, email: true },
-    });
+    const staff = await listOrderStaff();
 
     if (staff.length === 0) return;
 
@@ -145,6 +137,15 @@ export const notifyStaffOfPaidOrder = async (orderId: string) => {
           }),
         }).catch((err) => console.error(`Failed to email ${member.email} about new order:`, err))
       )
+    );
+
+    await sendPushToUsers(
+      staff.map((m) => m.id),
+      {
+        title: "New order received",
+        body: `${customer || "A customer"} paid for order ${order.orderNumber} (₹${amount}).`,
+        link: "/orders",
+      }
     );
   } catch (err) {
     console.error("Failed to notify staff of new order:", err);
