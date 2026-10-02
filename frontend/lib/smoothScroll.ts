@@ -2,22 +2,16 @@ const easeInOutCubic = (t: number) =>
   t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
 /**
- * Scrolls the page so `el` sits at the top (respecting its scroll-margin, so
- * a sticky header doesn't cover it), easing in and out over roughly a second.
+ * Eases the page from its current scroll position to whatever `targetNow()`
+ * reports, re-read on every frame since the target can move while scrolling
+ * (the mobile menu collapsing, an image finishing loading).
  *
  * The browser's own `behavior: "smooth"` is fast and its speed can't be
  * tuned, so this drives the scroll itself. It stops the moment the visitor
  * scrolls, touches or presses a key, and jumps straight there for anyone who
  * has asked their device to reduce motion.
  */
-export function smoothScrollToElement(el: HTMLElement) {
-  const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
-  // Read fresh on every use: the element can move while we scroll (the mobile
-  // menu collapsing, an image finishing loading), and a target measured once
-  // at the start would then land in the wrong place.
-  const targetNow = () =>
-    Math.max(0, el.getBoundingClientRect().top + window.scrollY - margin);
-
+function animateScrollTo(targetNow: () => number) {
   const startY = window.scrollY;
   const distance = targetNow() - startY;
 
@@ -52,4 +46,19 @@ export function smoothScrollToElement(el: HTMLElement) {
     else stop();
   };
   requestAnimationFrame(step);
+}
+
+/** Scrolls the page so `el` sits at the top (respecting its scroll-margin, so
+ *  a sticky header doesn't cover it), easing in and out over roughly a second. */
+export function smoothScrollToElement(el: HTMLElement) {
+  const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+  animateScrollTo(() =>
+    Math.max(0, el.getBoundingClientRect().top + window.scrollY - margin)
+  );
+}
+
+/** Same easing as smoothScrollToElement, for returning to the very top of the
+ *  page — e.g. the header logo, which otherwise jumps instantly. */
+export function smoothScrollToTop() {
+  animateScrollTo(() => 0);
 }

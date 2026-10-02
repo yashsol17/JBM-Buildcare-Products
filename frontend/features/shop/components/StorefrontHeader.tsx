@@ -27,7 +27,7 @@ import BrandLogo from "@/components/ui/brand-logo";
 import Tooltip from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { CLOSE_FLYOUTS_EVENT } from "@/lib/uiEvents";
-import { smoothScrollToElement } from "@/lib/smoothScroll";
+import { smoothScrollToElement, smoothScrollToTop } from "@/lib/smoothScroll";
 
 // The transparent border on the inactive state matters: it reserves the same
 // 1px the active outline occupies, so marking a tab active can't nudge the
@@ -146,6 +146,18 @@ export default function StorefrontHeader() {
     smoothScrollToElement(target);
   };
 
+  // The logo links to "/", which immediately redirects to "/products" — from
+  // the catalogue itself that round trip just snaps the page back to the top
+  // with no animation. Easing straight there instead matches the same glide
+  // the "Products" nav link already does in the other direction.
+  const handleLogoClick = (e: React.MouseEvent) => {
+    setMenuOpen(false);
+    if (pathname !== "/products") return;
+
+    e.preventDefault();
+    smoothScrollToTop();
+  };
+
   const navLinks = (
     <>
       <Link
@@ -229,7 +241,7 @@ export default function StorefrontHeader() {
               phone, and a non-shrinking logo pushed the icons out past the
               screen edge (which also made mobile browsers zoom the page out).
               Letting it wrap to two lines gives the room back. */}
-          <Link href="/" className="min-w-0 shrink sm:shrink-0">
+          <Link href="/" onClick={handleLogoClick} className="min-w-0 shrink sm:shrink-0">
             {/* Shows the wordmark on mobile too, just smaller — not as an h1,
                 since each page already has its own heading and a second one
                 here would compete with it for SEO/accessibility purposes.
