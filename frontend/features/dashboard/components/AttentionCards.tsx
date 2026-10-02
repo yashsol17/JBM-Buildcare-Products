@@ -108,15 +108,6 @@ export default function AttentionCards({ base }: AttentionCardsProps) {
 
       if (canOrders) {
         next.push({
-          key: "awaiting-payment",
-          label: "attention.awaitingPayment",
-          hint: "attention.awaitingPaymentHint",
-          value: awaitingPayment,
-          href: `${base}/orders?status=PENDING_PAYMENT`,
-          icon: Clock,
-          tone: "warn",
-        });
-        next.push({
           key: "to-fulfil",
           label: "attention.readyToFulfil",
           hint: "attention.readyToFulfilHint",
@@ -124,6 +115,15 @@ export default function AttentionCards({ base }: AttentionCardsProps) {
           href: `${base}/orders?status=CONFIRMED`,
           icon: ArrowRight,
           tone: "info",
+        });
+        next.push({
+          key: "awaiting-payment",
+          label: "attention.awaitingPayment",
+          hint: "attention.awaitingPaymentHint",
+          value: awaitingPayment,
+          href: `${base}/orders?status=PENDING_PAYMENT`,
+          icon: Clock,
+          tone: "warn",
         });
       }
 
