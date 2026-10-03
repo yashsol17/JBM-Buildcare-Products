@@ -82,6 +82,7 @@ export default function ProductForm({
     product?.categoryId ?? categories[0]?.id ?? ""
   );
   const [status, setStatus] = useState(product?.status ?? "DRAFT");
+  const [enquiryOnly, setEnquiryOnly] = useState(product?.enquiryOnly ?? false);
   // Kept as text so the box can be empty (= not in Most Loved).
   const [featuredRank, setFeaturedRank] = useState(
     product?.featuredRank != null ? String(product.featuredRank) : ""
@@ -131,6 +132,7 @@ export default function ProductForm({
           categoryId,
           status,
           featuredRank: rank ?? undefined,
+          enquiryOnly,
           variants: variants.map((v) => {
             const discount = v.discountValue ? Number(v.discountValue) : null;
             return {
@@ -202,6 +204,7 @@ export default function ProductForm({
           status,
           // null (not undefined) so emptying the box takes it out of Most Loved.
           featuredRank: rank,
+          enquiryOnly,
         });
         onSaved(res.data.product);
       }
@@ -337,6 +340,25 @@ export default function ProductForm({
           <option value="ACTIVE">Active (visible to customers)</option>
           <option value="ARCHIVED">Archived</option>
         </select>
+      </div>
+
+      <div className="flex items-start gap-2.5 rounded-xl border border-ink-200 p-3.5">
+        <input
+          id="enquiryOnly"
+          type="checkbox"
+          checked={enquiryOnly}
+          onChange={(e) => setEnquiryOnly(e.target.checked)}
+          className="mt-0.5 h-4 w-4 rounded border-ink-300"
+        />
+        <label htmlFor="enquiryOnly" className="text-sm">
+          <span className="font-medium text-ink-800">Price on request</span>
+          <p className="mt-0.5 text-xs text-ink-400">
+            Replaces &quot;Add to Cart&quot; with &quot;Request a Quote&quot; on the product
+            page, and blocks checkout for this product even if a client sends
+            it directly. Use this when there&apos;s no fixed rate yet, or the
+            price depends on grade/quantity and has to be confirmed per order.
+          </p>
+        </label>
       </div>
 
       <div className="space-y-2">

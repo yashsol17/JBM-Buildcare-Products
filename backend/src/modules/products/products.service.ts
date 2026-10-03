@@ -169,6 +169,7 @@ export const createProduct = async (
       hsnCode: data.hsnCode || undefined,
       status: data.status as ProductStatus,
       featuredRank: data.featuredRank ?? undefined,
+      enquiryOnly: data.enquiryOnly ?? undefined,
       categoryId: data.categoryId,
       createdById: userId,
       variants: {

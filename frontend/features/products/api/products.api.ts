@@ -60,6 +60,9 @@ export interface CreateProductInput {
   status?: string;
   /** "Most Loved" position, lower first. On update, null removes it. */
   featuredRank?: number | null;
+  /** True hides "Add to Cart" in favour of "Request a Quote" — for an item
+   *  with no fixed rate, or one that has to be confirmed per order. */
+  enquiryOnly?: boolean;
   variants: VariantInput[];
 }
 
