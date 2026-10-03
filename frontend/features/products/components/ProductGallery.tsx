@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, Package, Play } from "lucide-react";
 
+import { normalizeProductImage } from "@/lib/cloudinaryTransform";
 import { ProductImage, ProductVideo } from "../types/product.types";
 
 type MediaItem =
@@ -87,7 +88,7 @@ export default function ProductGallery({
           </video>
         ) : (
           <Image
-            src={active.url}
+            src={normalizeProductImage(active.url)}
             alt={name}
             fill
             sizes="(max-width: 768px) 100vw, 50vw"

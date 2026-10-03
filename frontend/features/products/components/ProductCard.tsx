@@ -6,6 +6,7 @@ import { Package } from "lucide-react";
 
 import { Card } from "@/components/ui/card";
 import { useLanguage } from "@/features/i18n/context/LanguageContext";
+import { normalizeProductImage } from "@/lib/cloudinaryTransform";
 import { Product } from "../types/product.types";
 import { formatPrice, getEffectivePrice } from "../utils/format";
 import DiscountedPrice from "./DiscountedPrice";
@@ -38,7 +39,7 @@ export default function ProductCard({ product }: ProductCardProps) {
         <div className="relative aspect-square w-full bg-ink-50">
           {primaryImage ? (
             <Image
-              src={primaryImage.url}
+              src={normalizeProductImage(primaryImage.url)}
               alt={product.name}
               fill
               sizes="(max-width: 640px) 50vw, 25vw"
