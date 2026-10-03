@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Pencil, Plus, Search, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { ApiError } from "@/lib/api";
 import {
   deleteProduct,
@@ -38,6 +39,7 @@ export default function ProductManager() {
   const [savingProduct, setSavingProduct] = useState(false);
   // Set when a new product was created but some chosen photos/videos failed.
   const [createNotice, setCreateNotice] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
 
   const refresh = () => {
     setLoading(true);
@@ -209,9 +211,18 @@ export default function ProductManager() {
     );
   }
 
+  const term = search.trim().toLowerCase();
+  const visibleProducts = term
+    ? products.filter(
+        (p) =>
+          p.name.toLowerCase().includes(term) ||
+          p.category.name.toLowerCase().includes(term)
+      )
+    : products;
+
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold text-brand">Products</h1>
         <Button
           onClick={() => setView("create")}
@@ -227,10 +238,24 @@ export default function ProductManager() {
         </p>
       )}
 
+      {!loading && products.length > 0 && (
+        <div className="relative mb-4 max-w-sm">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
+          <Input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search by product or category..."
+            className="h-11 rounded-xl pl-9"
+          />
+        </div>
+      )}
+
       {loading ? (
         <SpinnerBlock />
       ) : products.length === 0 ? (
         <p className="text-ink-400">No products yet.</p>
+      ) : visibleProducts.length === 0 ? (
+        <p className="text-ink-400">No products match &quot;{search.trim()}&quot;.</p>
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-ink-200">
           <table className="w-full min-w-[640px] text-sm">
@@ -244,7 +269,7 @@ export default function ProductManager() {
               </tr>
             </thead>
             <tbody>
-              {products.map((product) => (
+              {visibleProducts.map((product) => (
                 <tr key={product.id} className="border-t border-ink-100">
                   <td className="whitespace-nowrap px-4 py-3 font-medium text-ink-800">
                     {product.name}
