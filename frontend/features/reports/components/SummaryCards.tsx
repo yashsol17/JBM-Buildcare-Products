@@ -63,12 +63,12 @@ export default function SummaryCards() {
       {cards.map((card) => (
         <Card
           key={card.label}
-          className="rounded-2xl border border-ink-200 p-5"
+          className="rounded-2xl border border-ink-200/70 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-shadow hover:shadow-[0_6px_16px_-10px_rgba(15,23,42,0.2)]"
         >
           <div className={`inline-flex rounded-xl p-2 ${card.style}`}>
             <card.icon className="h-5 w-5" />
           </div>
-          <p className="mt-3 text-2xl font-bold text-ink-800">{card.value}</p>
+          <p className="mt-3 text-2xl font-bold tracking-tight text-ink-800">{card.value}</p>
           <p className="text-sm text-ink-500">{card.label}</p>
         </Card>
       ))}

@@ -27,22 +27,23 @@ export default function StaffTopBar({ dashboardHref }: StaffTopBarProps) {
   return (
     <>
       <PushTokenRegistrar />
-      <header className="sticky top-0 z-20 border-b border-ink-200 bg-surface/95 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-2">
-        <Link
-          href={dashboardHref}
-          className="flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-medium text-ink-500 hover:bg-ink-100 hover:text-brand"
-        >
-          <LayoutDashboard className="h-3.5 w-3.5" /> {t("staff.dashboard")}
-        </Link>
+      <header className="sticky top-0 z-20 border-b border-ink-200/70 bg-surface/95 shadow-[0_1px_3px_rgba(15,23,42,0.04)] backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-2.5">
+          <Link
+            href={dashboardHref}
+            className="flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-medium text-ink-500 transition-colors hover:bg-brand-subtle hover:text-brand"
+          >
+            <LayoutDashboard className="h-3.5 w-3.5" /> {t("staff.dashboard")}
+          </Link>
 
-        <div className="flex items-center gap-2">
-          <GlobalSearch />
-          <LanguageToggle />
-          <ThemeToggle />
-          <NotificationBell />
+          <div className="flex items-center gap-1">
+            <GlobalSearch />
+            <LanguageToggle />
+            <ThemeToggle />
+            <span className="mx-1 h-5 w-px bg-ink-200" aria-hidden />
+            <NotificationBell />
+          </div>
         </div>
-      </div>
       </header>
     </>
   );

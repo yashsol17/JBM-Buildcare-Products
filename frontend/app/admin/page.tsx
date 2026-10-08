@@ -116,15 +116,16 @@ export default function AdminDashboardPage() {
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-10">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-ink-200/70 bg-gradient-to-br from-brand-subtle/60 via-surface to-surface px-6 py-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
         <div className="flex items-center gap-4">
           <BrandLogo size="lg" markOnly priority />
           <div>
-            <h1 className="text-[clamp(1.5rem,2vw+1rem,2rem)] font-bold text-brand">
+            <h1 className="text-[clamp(1.5rem,2vw+1rem,2rem)] font-bold tracking-tight text-brand">
               {t(greetingKey())}, {user?.firstName}
             </h1>
-            <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-ink-500">
-              <span className="rounded-full bg-brand-solid/[0.08] px-2 py-0.5 text-xs font-semibold text-brand">
+            <div className="mt-1.5 flex flex-wrap items-center gap-2 text-sm text-ink-500">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-brand/15 bg-surface px-2.5 py-0.5 text-xs font-semibold text-brand">
+                <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden />
                 {t(user?.role === "ADMIN" ? "staff.roleAdmin" : "staff.roleManager")}
               </span>
               <span>
@@ -149,20 +150,20 @@ export default function AdminDashboardPage() {
       <section aria-labelledby="workspace-heading" className="mt-10">
         <h2
           id="workspace-heading"
-          className="mb-3 text-sm font-semibold uppercase tracking-wide text-ink-500"
+          className="mb-3 text-xs font-semibold uppercase tracking-[0.08em] text-ink-400"
         >
           {t("staff.yourWorkspace")}
         </h2>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
           {LINKS.map((link) => (
             <Link
               key={link.href}
               href={link.href}
               className="group rounded-2xl outline-none focus-visible:ring-3 focus-visible:ring-brand/40"
             >
-              <Card className="flex h-full items-start gap-4 rounded-2xl border border-ink-200 p-5 transition-shadow group-hover:shadow-md">
-                <span className="inline-flex shrink-0 rounded-xl bg-brand-solid/[0.08] p-2.5 text-brand">
+              <Card className="flex h-full items-start gap-4 rounded-2xl border border-ink-200/70 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all group-hover:-translate-y-0.5 group-hover:border-brand/25 group-hover:shadow-[0_8px_20px_-8px_rgba(33,75,143,0.25)]">
+                <span className="inline-flex shrink-0 rounded-xl bg-brand-subtle p-2.5 text-brand transition-colors group-hover:bg-brand-subtle-strong">
                   <link.icon className="h-5 w-5" />
                 </span>
                 <div className="min-w-0">
@@ -183,7 +184,7 @@ export default function AdminDashboardPage() {
       <section aria-labelledby="reports-heading" className="mt-10">
         <h2
           id="reports-heading"
-          className="mb-3 text-sm font-semibold uppercase tracking-wide text-ink-500"
+          className="mb-3 text-xs font-semibold uppercase tracking-[0.08em] text-ink-400"
         >
           {t("staff.businessOverview")}
         </h2>

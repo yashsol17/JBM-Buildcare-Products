@@ -188,7 +188,7 @@ export default function AttentionCards({ base }: AttentionCardsProps) {
         {Array.from({ length: 6 }).map((_, i) => (
           <Card
             key={i}
-            className="flex-row items-center rounded-xl border border-ink-200 px-3.5 [--card-spacing:0.75rem]"
+            className="flex-row items-center rounded-xl border border-ink-200/70 px-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] [--card-spacing:0.75rem]"
           >
             <Skeleton className="h-8 w-8 shrink-0 rounded-lg" />
             <div className="flex-1">
@@ -208,7 +208,7 @@ export default function AttentionCards({ base }: AttentionCardsProps) {
       <div className="mb-3 flex items-baseline justify-between gap-3">
         <h2
           id="attention-heading"
-          className="text-sm font-semibold uppercase tracking-wide text-ink-500"
+          className="text-xs font-semibold uppercase tracking-[0.08em] text-ink-400"
         >
           {t("search.needsAttention")}
         </h2>
@@ -246,10 +246,10 @@ export default function AttentionCards({ base }: AttentionCardsProps) {
                   base is `flex flex-col` with a 1rem gap, which would keep the
                   contents stacked and the card tall. */}
               <Card
-                className={`h-full flex-row items-center rounded-xl border transition-shadow group-hover:shadow-md [--card-spacing:0.75rem] ${
+                className={`h-full flex-row items-center rounded-xl border shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all group-hover:-translate-y-0.5 group-hover:shadow-[0_6px_16px_-10px_rgba(15,23,42,0.2)] [--card-spacing:0.75rem] ${
                   emphasized
                     ? "border-brand/30 bg-brand-solid/[0.04] px-5 py-5 lg:flex-col lg:items-start lg:justify-center lg:gap-3"
-                    : "border-ink-200 px-3.5"
+                    : "border-ink-200/70 px-3.5"
                 }`}
               >
                 <span
