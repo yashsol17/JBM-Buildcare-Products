@@ -72,7 +72,7 @@ export default function WorkspaceNav({ links }: WorkspaceNavProps) {
         <Link
           key={link.href}
           href={link.href}
-          className="group relative flex items-center gap-3.5 rounded-2xl px-3.5 py-3.5 outline-none transition-colors hover:bg-brand-subtle/60 focus-visible:bg-brand-subtle focus-visible:ring-3 focus-visible:ring-brand/40"
+          className="workspace-row group relative flex items-center gap-3.5 rounded-2xl px-3.5 py-3.5 outline-none focus-visible:ring-3 focus-visible:ring-brand/40"
         >
           <span className="inline-flex shrink-0 rounded-xl bg-brand-subtle p-2.5 text-brand transition-colors group-hover:bg-brand-subtle-strong">
             <link.icon className="h-5 w-5" />

@@ -326,3 +326,45 @@ html:has([data-storefront-footer]) {
     animation: none;
   }
 }
+
+/* ---------------------------------------------------------------------
+   Workspace nav row — a soft brand-tinted band that sweeps left to right
+   while a row is hovered/focused, instead of a flat static highlight.
+   Idle position parks the gradient fully off the left edge (transparent at
+   both ends of the gradient means the loop restart at 100% -> 0% is
+   invisible, so "infinite" never shows a jump-cut).
+--------------------------------------------------------------------- */
+@keyframes workspace-row-sweep {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.workspace-row {
+  background-image: linear-gradient(
+    90deg,
+    transparent,
+    var(--brand-subtle-strong),
+    transparent
+  );
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  background-position: -200% 0;
+}
+
+.workspace-row:hover,
+.workspace-row:focus-visible {
+  animation: workspace-row-sweep 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workspace-row:hover,
+  .workspace-row:focus-visible {
+    animation: none;
+    background-position: 0 0;
+    background-size: 100% 100%;
+  }
+}
