@@ -136,20 +136,20 @@ export default function ProductsPage() {
             same blobs more saturated so it reads as an ambient glow against
             the near-black background instead of a wash against white. */}
         <div
-          className="hero-blob hero-blob-a -left-24 -top-28 h-80 w-80 bg-brand-solid/[0.14] dark:bg-brand-solid/[0.5]"
+          className="hero-blob hero-blob-a -left-24 -top-28 h-80 w-80 bg-brand-solid/[0.12] dark:bg-brand-solid/[0.42]"
           aria-hidden="true"
         />
         <div
-          className="hero-blob hero-blob-b -top-16 left-1/4 h-72 w-72 bg-[#2bb3c0]/[0.14] dark:bg-[#2bb3c0]/[0.45]"
+          className="hero-blob hero-blob-b -top-16 left-1/4 h-72 w-72 bg-[#2bb3c0]/[0.12] dark:bg-[#2bb3c0]/[0.38]"
           aria-hidden="true"
         />
         <div
-          className="hero-blob hero-blob-a right-10 -top-24 h-72 w-72 bg-brand-accent/[0.12] dark:bg-brand-accent/[0.4]"
+          className="hero-blob hero-blob-a right-10 -top-24 h-72 w-72 bg-brand-accent/[0.10] dark:bg-brand-accent/[0.34]"
           style={{ animationDelay: "-6s" }}
           aria-hidden="true"
         />
         <div
-          className="hero-blob hero-blob-b -right-20 -bottom-20 h-64 w-64 bg-[#7cb342]/[0.12] dark:bg-[#7cb342]/[0.35]"
+          className="hero-blob hero-blob-b -right-20 -bottom-20 h-64 w-64 bg-[#7cb342]/[0.10] dark:bg-[#7cb342]/[0.30]"
           style={{ animationDelay: "-11s" }}
           aria-hidden="true"
         />
