@@ -125,26 +125,28 @@ export default function ManagerDashboardPage() {
   return (
     <main className="mx-auto max-w-6xl px-4 py-10">
       {/* Header */}
-      <div className="relative overflow-hidden rounded-3xl border border-ink-200/70 bg-surface px-6 py-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+      <div className="relative overflow-hidden rounded-3xl border border-ink-200/70 bg-surface px-6 py-7 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
         {/* Soft, blurred color wash echoing the Dolphin mark's own palette
             (navy, magenta, green, cyan) — same compositor-only blob technique
-            as the storefront hero, just four hues instead of one so it reads
-            as a glass-tinted gradient rather than a flat brand wash. */}
+            as the storefront hero. Restrained in light mode (a quiet glass
+            tint); in dark mode the same blobs run much more saturated, the
+            way a bright blur reads as an ambient glow against near-black
+            instead of a wash against white. */}
         <div
-          className="hero-blob hero-blob-a -left-16 -top-20 h-56 w-56 bg-brand-solid/[0.14]"
+          className="hero-blob hero-blob-a -left-24 -top-28 h-80 w-80 bg-brand-solid/[0.14] dark:bg-brand-solid/[0.5]"
           aria-hidden="true"
         />
         <div
-          className="hero-blob hero-blob-b -top-10 left-1/4 h-48 w-48 bg-[#2bb3c0]/[0.14]"
+          className="hero-blob hero-blob-b -top-16 left-1/4 h-72 w-72 bg-[#2bb3c0]/[0.14] dark:bg-[#2bb3c0]/[0.45]"
           aria-hidden="true"
         />
         <div
-          className="hero-blob hero-blob-a right-10 -top-16 h-52 w-52 bg-brand-accent/[0.12]"
+          className="hero-blob hero-blob-a right-10 -top-24 h-72 w-72 bg-brand-accent/[0.12] dark:bg-brand-accent/[0.4]"
           style={{ animationDelay: "-6s" }}
           aria-hidden="true"
         />
         <div
-          className="hero-blob hero-blob-b -right-16 -bottom-16 h-48 w-48 bg-[#7cb342]/[0.12]"
+          className="hero-blob hero-blob-b -right-20 -bottom-20 h-64 w-64 bg-[#7cb342]/[0.12] dark:bg-[#7cb342]/[0.35]"
           style={{ animationDelay: "-11s" }}
           aria-hidden="true"
         />
