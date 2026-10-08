@@ -58,7 +58,7 @@ export default function WorkspaceNav({ links }: WorkspaceNavProps) {
   // "spot" complaint is that it read as a hard smudge; this keeps the glow
   // a faint tint even at its most visible.
   const setGlowVisible = (visible: boolean) => {
-    if (glowRef.current) glowRef.current.style.opacity = visible ? "0.35" : "0";
+    if (glowRef.current) glowRef.current.style.opacity = visible ? "0.25" : "0";
   };
 
   return (
