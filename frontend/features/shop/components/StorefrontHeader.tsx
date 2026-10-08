@@ -33,7 +33,7 @@ import { smoothScrollToElement, smoothScrollToTop } from "@/lib/smoothScroll";
 // 1px the active outline occupies, so marking a tab active can't nudge the
 // row of links sideways.
 const NAV_LINK_BASE =
-  "flex items-center gap-1 rounded-xl border px-3 py-3 text-base font-medium md:px-3 md:py-2 md:text-sm";
+  "flex shrink-0 items-center gap-1 whitespace-nowrap rounded-xl border px-3 py-3 text-base font-medium md:px-3 md:py-2 md:text-sm";
 
 // The current tab is the one place an accent earns its keep on every page:
 // exactly one element, and it answers "where am I?". Everything else in the
