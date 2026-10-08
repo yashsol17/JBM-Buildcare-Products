@@ -116,30 +116,55 @@ export default function AdminDashboardPage() {
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-10">
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-ink-200/70 bg-gradient-to-br from-brand-subtle/60 via-surface to-surface px-6 py-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-        <div className="flex items-center gap-4">
-          <BrandLogo size="lg" markOnly priority />
-          <div>
-            <h1 className="text-[clamp(1.5rem,2vw+1rem,2rem)] font-bold tracking-tight text-brand">
-              {t(greetingKey())}, {user?.firstName}
-            </h1>
-            <div className="mt-1.5 flex flex-wrap items-center gap-2 text-sm text-ink-500">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-brand/15 bg-surface px-2.5 py-0.5 text-xs font-semibold text-brand">
-                <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden />
-                {t(user?.role === "ADMIN" ? "staff.roleAdmin" : "staff.roleManager")}
-              </span>
-              <span>
-                {new Date().toLocaleDateString(dateLocale, {
-                  weekday: "long",
-                  day: "numeric",
-                  month: "long",
-                  year: "numeric",
-                })}
-              </span>
+      <div className="relative overflow-hidden rounded-3xl border border-ink-200/70 bg-surface px-6 py-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+        {/* Soft, blurred color wash echoing the Dolphin mark's own palette
+            (navy, magenta, green, cyan) — same compositor-only blob technique
+            as the storefront hero, just four hues instead of one so it reads
+            as a glass-tinted gradient rather than a flat brand wash. */}
+        <div
+          className="hero-blob hero-blob-a -left-16 -top-20 h-56 w-56 bg-brand-solid/[0.14]"
+          aria-hidden="true"
+        />
+        <div
+          className="hero-blob hero-blob-b -top-10 left-1/4 h-48 w-48 bg-[#2bb3c0]/[0.14]"
+          aria-hidden="true"
+        />
+        <div
+          className="hero-blob hero-blob-a right-10 -top-16 h-52 w-52 bg-brand-accent/[0.12]"
+          style={{ animationDelay: "-6s" }}
+          aria-hidden="true"
+        />
+        <div
+          className="hero-blob hero-blob-b -right-16 -bottom-16 h-48 w-48 bg-[#7cb342]/[0.12]"
+          style={{ animationDelay: "-11s" }}
+          aria-hidden="true"
+        />
+
+        <div className="relative flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <BrandLogo size="lg" markOnly priority />
+            <div>
+              <h1 className="text-[clamp(1.5rem,2vw+1rem,2rem)] font-bold tracking-tight text-brand">
+                {t(greetingKey())}, {user?.firstName}
+              </h1>
+              <div className="mt-1.5 flex flex-wrap items-center gap-2 text-sm text-ink-500">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-brand/15 bg-surface px-2.5 py-0.5 text-xs font-semibold text-brand">
+                  <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden />
+                  {t(user?.role === "ADMIN" ? "staff.roleAdmin" : "staff.roleManager")}
+                </span>
+                <span>
+                  {new Date().toLocaleDateString(dateLocale, {
+                    weekday: "long",
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric",
+                  })}
+                </span>
+              </div>
             </div>
           </div>
+          <LogoutButton />
         </div>
-        <LogoutButton />
       </div>
 
       {/* What actually needs doing, before the navigation to go do it. */}
