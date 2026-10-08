@@ -1,10 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import {
   Boxes,
   CheckSquare,
-  ChevronRight,
   ClipboardList,
   FileText,
   ShoppingBag,
@@ -12,10 +10,8 @@ import {
   Users,
   UserCog,
   UserPlus,
-  type LucideIcon,
 } from "lucide-react";
 
-import { Card } from "@/components/ui/card";
 import { useAuth } from "@/features/auth/context/AuthContext";
 import LogoutButton from "@/features/auth/components/LogoutButton";
 import BrandLogo from "@/components/ui/brand-logo";
@@ -23,17 +19,9 @@ import SummaryCards from "@/features/reports/components/SummaryCards";
 import TopProductsReport from "@/features/reports/components/TopProductsReport";
 import FrequentBuyersReport from "@/features/reports/components/FrequentBuyersReport";
 import AttentionCards from "@/features/dashboard/components/AttentionCards";
+import WorkspaceNav, { type WorkspaceLink } from "@/features/dashboard/components/WorkspaceNav";
 import { useLanguage } from "@/features/i18n/context/LanguageContext";
 import type { TranslationKey } from "@/features/i18n/translations";
-
-interface WorkspaceLink {
-  href: string;
-  /** Translation key, resolved in the component where the hook lives. */
-  label: TranslationKey;
-  /** Translation key. Says what the section is for, so the tile isn't just a bare noun. */
-  description: TranslationKey;
-  icon: LucideIcon;
-}
 
 // Admins hold every permission, so unlike the manager dashboard this list is
 // fixed rather than assembled per-account.
@@ -182,30 +170,7 @@ export default function AdminDashboardPage() {
           {t("staff.yourWorkspace")}
         </h2>
 
-        <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-          {LINKS.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="group rounded-2xl outline-none focus-visible:ring-3 focus-visible:ring-brand/40"
-            >
-              <Card className="flex h-full items-start gap-4 rounded-2xl border border-ink-200/70 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all group-hover:-translate-y-0.5 group-hover:border-brand/25 group-hover:shadow-[0_8px_20px_-8px_rgba(33,75,143,0.25)]">
-                <span className="inline-flex shrink-0 rounded-xl bg-brand-subtle p-2.5 text-brand transition-colors group-hover:bg-brand-subtle-strong">
-                  <link.icon className="h-5 w-5" />
-                </span>
-                <div className="min-w-0">
-                  <p className="flex items-center gap-1 font-semibold text-ink-800">
-                    {t(link.label)}
-                    <ChevronRight className="h-4 w-4 text-ink-300 transition-transform group-hover:translate-x-0.5 group-hover:text-brand" />
-                  </p>
-                  <p className="mt-0.5 text-sm text-ink-500">
-                    {t(link.description)}
-                  </p>
-                </div>
-              </Card>
-            </Link>
-          ))}
-        </div>
+        <WorkspaceNav links={LINKS} />
       </section>
 
       <section aria-labelledby="reports-heading" className="mt-10">
