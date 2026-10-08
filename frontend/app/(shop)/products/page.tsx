@@ -129,11 +129,35 @@ export default function ProductsPage() {
       <HeroBanner />
 
       <main id="our-products" className="mx-auto max-w-6xl scroll-mt-16 px-4 py-10">
-      <div className="rounded-3xl border border-ink-200/70 bg-surface p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-        <h1 className="text-3xl font-bold tracking-tight text-brand">{t("products.title")}</h1>
-        <p className="mt-2 text-ink-500">{t("products.subtitle")}</p>
+      <div className="relative overflow-hidden rounded-3xl border border-ink-200/70 bg-surface p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+        {/* Soft, blurred color wash echoing the Dolphin mark's own palette
+            (navy, magenta, green, cyan) — same technique as the admin
+            dashboard header. Restrained in light mode; dark mode runs the
+            same blobs more saturated so it reads as an ambient glow against
+            the near-black background instead of a wash against white. */}
+        <div
+          className="hero-blob hero-blob-a -left-24 -top-28 h-80 w-80 bg-brand-solid/[0.14] dark:bg-brand-solid/[0.5]"
+          aria-hidden="true"
+        />
+        <div
+          className="hero-blob hero-blob-b -top-16 left-1/4 h-72 w-72 bg-[#2bb3c0]/[0.14] dark:bg-[#2bb3c0]/[0.45]"
+          aria-hidden="true"
+        />
+        <div
+          className="hero-blob hero-blob-a right-10 -top-24 h-72 w-72 bg-brand-accent/[0.12] dark:bg-brand-accent/[0.4]"
+          style={{ animationDelay: "-6s" }}
+          aria-hidden="true"
+        />
+        <div
+          className="hero-blob hero-blob-b -right-20 -bottom-20 h-64 w-64 bg-[#7cb342]/[0.12] dark:bg-[#7cb342]/[0.35]"
+          style={{ animationDelay: "-11s" }}
+          aria-hidden="true"
+        />
 
-        <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <h1 className="relative text-3xl font-bold tracking-tight text-brand">{t("products.title")}</h1>
+        <p className="relative mt-2 text-ink-500">{t("products.subtitle")}</p>
+
+        <div className="relative mt-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex flex-wrap gap-2">
             <button
               onClick={() => {
