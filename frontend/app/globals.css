@@ -173,16 +173,21 @@
    `text-white` (so button labels stay white on brand blue) and `bg-black/50`
    scrims.
 
-   Contrast checked against --background #0d1420:
-     ink-700 #c8d3e0  11.9:1   body text
-     ink-500 #94a3b8   6.7:1   secondary text
-     ink-400 #7d8da3   4.8:1   muted text / icons          — AA
-     brand   #7ea9e6   7.9:1   links and headings          — AAA
+   Contrast checked against --background #0a0a0d (true near-black, not the
+   earlier navy-tinted #0d1420 — switched to match a reference palette):
+     ink-700 #d2d2d6  13.1:1   body text                   — AAA
+     ink-500 #9d9da4   7.3:1   secondary text               — AAA
+     ink-400 #86868d   5.5:1   muted text / icons           — AA
+     brand   #7ea9e6   8.2:1   links and headings           — AAA
 --------------------------------------------------------------------------- */
 .dark {
-  --surface: #131c2a;
-  --tooltip: #cbd5e1;
-  --tooltip-foreground: #0d1420;
+  /* True near-black/graphite, not navy-tinted — matches the operations-
+     dashboard reference the user supplied (crisp near-black panels, not a
+     dark-blue wash). Brand blue/magenta stay as the only hue in the page;
+     everything else in the neutral ramp is genuinely neutral. */
+  --surface: #141417;
+  --tooltip: #d2d2d6;
+  --tooltip-foreground: #0a0a0d;
 
   /* Brand blue at #214b8f is 1.9:1 on a dark page — unreadable. Same hue,
      lifted until it passes AAA. */
@@ -194,24 +199,28 @@
   --brand-subtle: #16233a;
   --brand-subtle-strong: #1d2e4b;
 
-  --ink-50: #0f1724;
-  --ink-100: #17202f;
-  --ink-200: #212c3e;
-  --ink-300: #2c3a4f;
-  --ink-400: #7d8da3;
-  --ink-500: #94a3b8;
-  --ink-600: #adbaca;
-  --ink-700: #c8d3e0;
-  --ink-800: #e2e8f0;
-  --ink-900: #f1f5f9;
-  --ink-950: #f8fafc;
+  --ink-50: #0a0a0d;
+  --ink-100: #131316;
+  --ink-200: #1e1e22;
+  --ink-300: #2a2a2f;
+  --ink-400: #86868d;
+  --ink-500: #9d9da4;
+  --ink-600: #b6b6bc;
+  --ink-700: #d2d2d6;
+  --ink-800: #e8e8ea;
+  --ink-900: #f5f5f6;
+  --ink-950: #fafafa;
 
-  --background: #0d1420;
-  --foreground: #e2e8f0;
-  --card: #131c2a;
-  --card-foreground: #e2e8f0;
-  --popover: #131c2a;
-  --popover-foreground: #e2e8f0;
+  /* Contrast checked against this background (same method as the ramp note
+     above): ink-700 13.1:1, ink-500 7.3:1 (both AAA), ink-400 5.5:1 (AA),
+     brand 8.2:1 (AAA) — same pass/fail shape as before the near-black
+     switch, just re-verified against the new, darker background. */
+  --background: #0a0a0d;
+  --foreground: #e8e8ea;
+  --card: #141417;
+  --card-foreground: #e8e8ea;
+  --popover: #141417;
+  --popover-foreground: #e8e8ea;
 
   /* shadcn's stock dark theme inverts primary to near-white with dark text.
      That's wrong here: `primary` is only ever the filled Button, and every
