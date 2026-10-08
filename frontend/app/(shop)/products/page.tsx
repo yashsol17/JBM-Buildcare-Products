@@ -129,104 +129,106 @@ export default function ProductsPage() {
       <HeroBanner />
 
       <main id="our-products" className="mx-auto max-w-6xl scroll-mt-16 px-4 py-10">
-      <h1 className="text-3xl font-bold text-brand">{t("products.title")}</h1>
-      <p className="mt-2 text-ink-500">{t("products.subtitle")}</p>
+      <div className="rounded-3xl border border-ink-200/70 bg-surface p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+        <h1 className="text-3xl font-bold tracking-tight text-brand">{t("products.title")}</h1>
+        <p className="mt-2 text-ink-500">{t("products.subtitle")}</p>
 
-      <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="flex flex-wrap gap-2">
-          <button
-            onClick={() => {
-              setView("most-loved");
-              setActiveCategory(undefined);
-            }}
-            className={cn(
-              "rounded-xl border px-4 py-1.5 text-sm font-medium transition-colors",
-              view === "most-loved"
-                ? "border-brand bg-brand-solid text-white"
-                : "border-ink-200 text-ink-600 hover:bg-ink-50"
-            )}
-          >
-            {t("products.mostLoved")}
-          </button>
-
-          <button
-            onClick={() => {
-              setView("all");
-              setActiveCategory(undefined);
-            }}
-            className={cn(
-              "rounded-xl border px-4 py-1.5 text-sm font-medium transition-colors",
-              view === "all"
-                ? "border-brand bg-brand-solid text-white"
-                : "border-ink-200 text-ink-600 hover:bg-ink-50"
-            )}
-          >
-            {t("products.all")}
-          </button>
-
-          {/* Every other category lives behind this menu instead of its own
-              pill — with 8 of them, showing all as pills pushed the search
-              box around and wrapped awkwardly on narrower screens. */}
-          <div ref={moreRef} className="relative">
+        <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div className="flex flex-wrap gap-2">
             <button
-              onClick={() => setMoreOpen((prev) => !prev)}
-              aria-haspopup="menu"
-              aria-expanded={moreOpen}
+              onClick={() => {
+                setView("most-loved");
+                setActiveCategory(undefined);
+              }}
               className={cn(
-                "flex items-center gap-1.5 rounded-xl border px-4 py-1.5 text-sm font-medium transition-colors",
-                view === "category"
-                  ? "border-brand bg-brand-solid text-white"
-                  : "border-ink-200 text-ink-600 hover:bg-ink-50"
+                "rounded-xl border px-4 py-1.5 text-sm font-medium shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all",
+                view === "most-loved"
+                  ? "border-brand bg-brand-solid text-white shadow-[0_4px_12px_-4px_rgba(33,75,143,0.4)]"
+                  : "border-ink-200/70 bg-surface text-ink-600 hover:border-brand/25 hover:bg-brand-subtle"
               )}
             >
-              <Menu className="h-4 w-4 shrink-0" />
-              <span>{view === "category" && selectedCategory ? selectedCategory.name : t("products.more")}</span>
-              <ChevronDown className="h-3.5 w-3.5 shrink-0" />
+              {t("products.mostLoved")}
             </button>
 
-            {moreOpen && (
-              <div
-                role="menu"
-                className="absolute left-0 top-full z-50 mt-2 min-w-48 overflow-hidden rounded-xl border border-ink-200 bg-surface py-1 shadow-lg"
-              >
-                {categories.map((cat) => {
-                  const active = view === "category" && activeCategory === cat.slug;
-                  return (
-                    <button
-                      key={cat.id}
-                      type="button"
-                      role="menuitemradio"
-                      aria-checked={active}
-                      onClick={() => {
-                        setView("category");
-                        setActiveCategory(cat.slug);
-                        setMoreOpen(false);
-                      }}
-                      className={cn(
-                        "flex w-full items-center gap-2 px-3 py-2 text-left text-sm transition-colors hover:bg-ink-100",
-                        active ? "font-semibold text-brand" : "text-ink-700"
-                      )}
-                    >
-                      <Check className={cn("h-4 w-4 shrink-0", active ? "opacity-100" : "opacity-0")} />
-                      <span>{cat.name}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        </div>
+            <button
+              onClick={() => {
+                setView("all");
+                setActiveCategory(undefined);
+              }}
+              className={cn(
+                "rounded-xl border px-4 py-1.5 text-sm font-medium shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all",
+                view === "all"
+                  ? "border-brand bg-brand-solid text-white shadow-[0_4px_12px_-4px_rgba(33,75,143,0.4)]"
+                  : "border-ink-200/70 bg-surface text-ink-600 hover:border-brand/25 hover:bg-brand-subtle"
+              )}
+            >
+              {t("products.all")}
+            </button>
 
-        <div className="relative shrink-0 sm:w-72">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
-          <Input
-            placeholder={t("products.searchPlaceholder")}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="h-10 rounded-xl pl-9 pr-10"
-          />
-          <div className="absolute right-1.5 top-1/2 -translate-y-1/2">
-            <VoiceSearchButton onTranscript={setSearch} />
+            {/* Every other category lives behind this menu instead of its own
+                pill — with 8 of them, showing all as pills pushed the search
+                box around and wrapped awkwardly on narrower screens. */}
+            <div ref={moreRef} className="relative">
+              <button
+                onClick={() => setMoreOpen((prev) => !prev)}
+                aria-haspopup="menu"
+                aria-expanded={moreOpen}
+                className={cn(
+                  "flex items-center gap-1.5 rounded-xl border px-4 py-1.5 text-sm font-medium shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all",
+                  view === "category"
+                    ? "border-brand bg-brand-solid text-white shadow-[0_4px_12px_-4px_rgba(33,75,143,0.4)]"
+                    : "border-ink-200/70 bg-surface text-ink-600 hover:border-brand/25 hover:bg-brand-subtle"
+                )}
+              >
+                <Menu className="h-4 w-4 shrink-0" />
+                <span>{view === "category" && selectedCategory ? selectedCategory.name : t("products.more")}</span>
+                <ChevronDown className="h-3.5 w-3.5 shrink-0" />
+              </button>
+
+              {moreOpen && (
+                <div
+                  role="menu"
+                  className="absolute left-0 top-full z-50 mt-2 min-w-48 overflow-hidden rounded-xl border border-ink-200/70 bg-surface py-1 shadow-lg"
+                >
+                  {categories.map((cat) => {
+                    const active = view === "category" && activeCategory === cat.slug;
+                    return (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        role="menuitemradio"
+                        aria-checked={active}
+                        onClick={() => {
+                          setView("category");
+                          setActiveCategory(cat.slug);
+                          setMoreOpen(false);
+                        }}
+                        className={cn(
+                          "flex w-full items-center gap-2 px-3 py-2 text-left text-sm transition-colors hover:bg-brand-subtle",
+                          active ? "font-semibold text-brand" : "text-ink-700"
+                        )}
+                      >
+                        <Check className={cn("h-4 w-4 shrink-0", active ? "opacity-100" : "opacity-0")} />
+                        <span>{cat.name}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="relative shrink-0 sm:w-72">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
+            <Input
+              placeholder={t("products.searchPlaceholder")}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="h-10 rounded-xl border-ink-200/70 pl-9 pr-10 shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
+            />
+            <div className="absolute right-1.5 top-1/2 -translate-y-1/2">
+              <VoiceSearchButton onTranscript={setSearch} />
+            </div>
           </div>
         </div>
       </div>
