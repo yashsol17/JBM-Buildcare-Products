@@ -21,7 +21,10 @@ interface WorkspaceNavProps {
   links: WorkspaceLink[];
 }
 
-const GLOW_SIZE = 320;
+// Bigger than the glow's visible footprint on purpose — the extra margin is
+// what the heavier blur needs to fully dissolve the circle's own edge
+// instead of leaving a visible rim.
+const GLOW_SIZE = 420;
 
 /**
  * One card holding a compact list of rows — icon, label, hint, chevron —
@@ -30,12 +33,13 @@ const GLOW_SIZE = 320;
  * admin dashboard), the same way a sidebar list outperforms a tile grid once
  * it holds more than three or four items.
  *
- * A soft blue glow trails the cursor within the card (not the whole page —
- * each move is measured against this card's own bounding box). The glow's
- * position is written straight to the DOM via a ref rather than through
- * React state, so tracking the mouse never triggers a re-render; the
- * "follows with a bit of lag" feel comes entirely from the CSS transition on
- * `transform`, not from throttling the input.
+ * A soft, multi-hue glow — the Dolphin mark's own palette (navy, cyan,
+ * magenta, green), not a flat brand-blue blob — trails the cursor within the
+ * card (not the whole page — each move is measured against this card's own
+ * bounding box). The glow's position is written straight to the DOM via a
+ * ref rather than through React state, so tracking the mouse never triggers
+ * a re-render; the "follows with a bit of lag" feel comes entirely from the
+ * CSS transition on `transform`, not from throttling the input.
  */
 export default function WorkspaceNav({ links }: WorkspaceNavProps) {
   const t = useT();
@@ -50,8 +54,11 @@ export default function WorkspaceNav({ links }: WorkspaceNavProps) {
     }
   };
 
+  // A lower peak opacity than a simple 0/1 toggle — the whole point of a
+  // "spot" complaint is that it read as a hard smudge; this keeps the glow
+  // a faint tint even at its most visible.
   const setGlowVisible = (visible: boolean) => {
-    if (glowRef.current) glowRef.current.style.opacity = visible ? "1" : "0";
+    if (glowRef.current) glowRef.current.style.opacity = visible ? "0.5" : "0";
   };
 
   return (
@@ -64,8 +71,14 @@ export default function WorkspaceNav({ links }: WorkspaceNavProps) {
       <div
         ref={glowRef}
         aria-hidden="true"
-        className="pointer-events-none absolute left-0 top-0 rounded-full bg-brand-solid/[0.16] opacity-0 blur-3xl transition-[transform,opacity] duration-300 ease-out motion-reduce:transition-none dark:bg-brand-solid/25"
-        style={{ width: GLOW_SIZE, height: GLOW_SIZE }}
+        className="pointer-events-none absolute left-0 top-0 rounded-full opacity-0 transition-[transform,opacity] duration-300 ease-out motion-reduce:transition-none"
+        style={{
+          width: GLOW_SIZE,
+          height: GLOW_SIZE,
+          filter: "blur(110px)",
+          background:
+            "conic-gradient(from 0deg, #214b8f, #2bb3c0, #c70f79, #7cb342, #214b8f)",
+        }}
       />
 
       {links.map((link) => (
