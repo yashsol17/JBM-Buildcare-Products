@@ -6,6 +6,7 @@ import { Bell, Check } from "lucide-react";
 
 import Tooltip from "@/components/ui/tooltip";
 import { useT } from "@/features/i18n/context/LanguageContext";
+import { useAuth } from "@/features/auth/context/AuthContext";
 import {
   listNotifications,
   markAllNotificationsRead,
@@ -31,6 +32,7 @@ const formatRelativeTime = (iso: string): string => {
 export default function NotificationBell() {
   const t = useT();
   const router = useRouter();
+  const { user } = useAuth();
   const rootRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
@@ -47,11 +49,24 @@ export default function NotificationBell() {
       });
   };
 
+  // Keyed on the signed-in user's id, not just mount: this component lives in
+  // the persistent header, so logging out and into a different account is a
+  // client-side transition, not a remount. Without this, whoever's now
+  // signed in would keep seeing the previous account's notifications —
+  // someone else's order details — until the next 45s poll happened to land.
   useEffect(() => {
+    if (!user) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setNotifications([]);
+      setUnreadCount(0);
+      return;
+    }
+
     refresh();
     const interval = setInterval(refresh, POLL_INTERVAL_MS);
     return () => clearInterval(interval);
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
 
   useEffect(() => {
     if (!open) return;
