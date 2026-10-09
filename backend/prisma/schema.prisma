@@ -122,6 +122,8 @@ model User {
   complaintsAssigned           Complaint[]                @relation("ComplaintAssignee")
   complaintAttachmentsUploaded ComplaintAttachment[]      @relation("ComplaintAttachmentUploadedBy")
   pushTokens                   PushToken[]
+  customerDiscounts            CustomerDiscount[]         @relation("CustomerDiscounts")
+  customerDiscountsCreated     CustomerDiscount[]         @relation("CustomerDiscountCreatedBy")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -494,15 +496,55 @@ model ProductVariant {
   /// `discountPercent`. Same firm-price-only restriction applies.
   discountAmount Decimal? @db.Decimal(10, 2)
 
-  cartItems      CartItem[]
-  orderItems     OrderItem[]
-  stockMovements StockMovement[]
+  cartItems         CartItem[]
+  orderItems        OrderItem[]
+  stockMovements    StockMovement[]
+  customerDiscounts CustomerDiscount[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([productId])
   @@map("product_variants")
+}
+
+/// A discount an admin has pinned to one customer and one specific variant —
+/// the mechanism behind "VIP pricing". Only ever takes effect while that
+/// customer's `User.vipOverride` is explicitly true: toggling VIP off
+/// suspends every assignment here without deleting them, so re-enabling VIP
+/// later restores the same prices rather than requiring them to be re-entered.
+/// Invisible to every other customer — this never appears in a public or
+/// shared-cache response, only in one built for this specific signed-in user.
+model CustomerDiscount {
+  id String @id @default(uuid())
+
+  customerId String
+  customer   User   @relation("CustomerDiscounts", fields: [customerId], references: [id], onDelete: Cascade)
+
+  variantId String
+  variant   ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+
+  /// Same mutually-exclusive convention as ProductVariant.discountPercent —
+  /// an admin picks one mode per assignment. Takes priority over (replaces,
+  /// not stacks with) that variant's own storewide discount for this customer.
+  discountPercent Int?
+  /// Mutually exclusive with discountPercent. @db.Decimal matches the variant
+  /// price column it's subtracted from.
+  discountAmount Decimal? @db.Decimal(10, 2)
+
+  createdById String
+  createdBy   User   @relation("CustomerDiscountCreatedBy", fields: [createdById], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // One assignment per customer+variant — setting a new discount on an
+  // already-discounted variant for this customer should update it in place,
+  // not create a second competing row.
+  @@unique([customerId, variantId])
+  @@index([customerId])
+  @@index([variantId])
+  @@map("customer_discounts")
 }
 
 enum StockChangeReason {

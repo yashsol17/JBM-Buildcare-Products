@@ -16,7 +16,7 @@ import {
 import { PRODUCT_INCLUDE } from "../products/products.service.js";
 import { listReviewsForUser } from "../reviews/reviews.service.js";
 
-import { CustomerSegment, ListCustomersQuery } from "./crm.validation.js";
+import { CreateCustomerDiscountInput, CustomerSegment, ListCustomersQuery } from "./crm.validation.js";
 
 // Orders in these statuses represent an actual completed/in-flight sale —
 // matches the definition reports.service.ts uses for revenue.
@@ -182,6 +182,7 @@ export const getCustomerProfile = async (userId: string) => {
   const lastOrderAt = countedOrders[0]?.createdAt ?? null;
 
   const reviews = await listReviewsForUser(userId);
+  const discounts = await listCustomerDiscounts(userId);
 
   return {
     id: user.id,
@@ -206,6 +207,7 @@ export const getCustomerProfile = async (userId: string) => {
     vipOverride: user.vipOverride,
     orders,
     reviews,
+    discounts,
   };
 };
 
@@ -226,6 +228,96 @@ export const setVipOverride = async (userId: string, vipOverride: boolean | null
   await prisma.user.update({ where: { id: userId }, data: { vipOverride } });
 
   return getCustomerProfile(userId);
+};
+
+/* ===========================================================
+   VIP PRODUCT DISCOUNTS
+=========================================================== */
+
+const CUSTOMER_DISCOUNT_INCLUDE = {
+  variant: {
+    select: {
+      id: true,
+      unit: true,
+      value: true,
+      grade: true,
+      price: true,
+      product: { select: { id: true, name: true } },
+    },
+  },
+} satisfies Prisma.CustomerDiscountInclude;
+
+export const listCustomerDiscounts = async (customerId: string) => {
+  return prisma.customerDiscount.findMany({
+    where: { customerId },
+    include: CUSTOMER_DISCOUNT_INCLUDE,
+    orderBy: { createdAt: "desc" },
+  });
+};
+
+export const addCustomerDiscount = async (
+  customerId: string,
+  data: CreateCustomerDiscountInput,
+  actorId: string
+) => {
+  const customer = await prisma.user.findUnique({
+    where: { id: customerId },
+    select: { id: true, role: true },
+  });
+  if (!customer || customer.role !== "USER") {
+    throw new AppError("Customer not found", 404, "CUSTOMER_NOT_FOUND");
+  }
+
+  const variant = await prisma.productVariant.findUnique({
+    where: { id: data.variantId },
+    include: { product: { select: { enquiryOnly: true, name: true } } },
+  });
+  if (!variant) {
+    throw new AppError("Product size not found", 404, "VARIANT_NOT_FOUND");
+  }
+  // A VIP discount on a quote-only or ranged item would never actually be
+  // read — neither checkout nor the price-range display consult discount
+  // fields for these — so this is rejected up front rather than silently
+  // doing nothing once saved.
+  if (variant.product.enquiryOnly || variant.priceMax) {
+    throw new AppError(
+      `"${variant.product.name}" is sold on request and has no fixed rate to discount from`,
+      409,
+      "ENQUIRY_ONLY"
+    );
+  }
+  if (data.discountAmount && data.discountAmount > Number(variant.price)) {
+    throw new AppError("Discount amount cannot exceed the price", 400, "DISCOUNT_EXCEEDS_PRICE");
+  }
+
+  await prisma.customerDiscount.upsert({
+    where: { customerId_variantId: { customerId, variantId: data.variantId } },
+    create: {
+      customerId,
+      variantId: data.variantId,
+      discountPercent: data.discountPercent ?? null,
+      discountAmount: data.discountAmount ?? null,
+      createdById: actorId,
+    },
+    update: {
+      discountPercent: data.discountPercent ?? null,
+      discountAmount: data.discountAmount ?? null,
+      createdById: actorId,
+    },
+  });
+
+  return listCustomerDiscounts(customerId);
+};
+
+export const removeCustomerDiscount = async (customerId: string, discountId: string) => {
+  const discount = await prisma.customerDiscount.findUnique({ where: { id: discountId } });
+  if (!discount || discount.customerId !== customerId) {
+    throw new AppError("Discount not found", 404, "DISCOUNT_NOT_FOUND");
+  }
+
+  await prisma.customerDiscount.delete({ where: { id: discountId } });
+
+  return listCustomerDiscounts(customerId);
 };
 
 /* ===========================================================

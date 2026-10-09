@@ -8,6 +8,7 @@ import {
 } from "../../shared/stock/stockMovement.js";
 import { createNotification } from "../notifications/notifications.service.js";
 import { getEffectivePrice } from "../../shared/pricing.js";
+import { getActiveCustomerDiscounts } from "../../shared/customerDiscounts.js";
 import { ORDER_STATUS_LABELS } from "./orders.constants.js";
 
 import {
@@ -163,6 +164,16 @@ export const checkout = async (userId: string, data: CheckoutInput) => {
 
   const orderNumber = await generateOrderNumber();
 
+  // Resolved once, outside the transaction, against the cart's own
+  // (server-trusted) variant ids — never from anything the client sent, same
+  // as the stock/price checks below. Re-fetched here rather than reused from
+  // CartService.getCart because the loop below re-reads each variant fresh
+  // for its own stock-locking reasons anyway.
+  const customerDiscounts = await getActiveCustomerDiscounts(
+    userId,
+    cart.items.map((i) => i.variantId)
+  );
+
   return prisma.$transaction(async (tx) => {
     const orderItemsData: Prisma.OrderItemCreateManyOrderInput[] = [];
     let total = new Prisma.Decimal(0);
@@ -231,12 +242,13 @@ export const checkout = async (userId: string, data: CheckoutInput) => {
       });
 
       // Discounted rate, not the list price — this is what the customer
-      // actually agreed to pay when they saw it on the product page.
-      const unitPrice = getEffectivePrice(
-        variant.price,
-        variant.discountPercent,
-        variant.discountAmount
-      );
+      // actually agreed to pay when they saw it on the product page. A VIP
+      // assignment for this customer+variant replaces the storewide discount
+      // entirely, matching what they were shown in the cart.
+      const customerOverride = customerDiscounts.get(variant.id);
+      const unitPrice = customerOverride
+        ? getEffectivePrice(variant.price, customerOverride.discountPercent, customerOverride.discountAmount)
+        : getEffectivePrice(variant.price, variant.discountPercent, variant.discountAmount);
       const lineTotal = unitPrice.mul(cartItem.quantity);
       total = total.add(lineTotal);
 

@@ -11,6 +11,7 @@ import { formatPrice } from "@/features/products/utils/format";
 import { getCustomerProfile, listCustomers, setVipOverride } from "../api/crm.api";
 import { CustomerProfile, CustomerSegment, CustomerSummary } from "../types/crm.types";
 import { SpinnerBlock } from "@/components/ui/spinner";
+import CustomerProductDiscounts from "./CustomerProductDiscounts";
 
 /**
  * VIP is the one segment staff can override — a big customer worth treating
@@ -320,6 +321,17 @@ export default function CustomerList({ base = "/admin" }: CustomerListProps) {
                               {vipError && (
                                 <p className="mb-3 text-sm text-destructive">{vipError}</p>
                               )}
+                              <CustomerProductDiscounts
+                                customerId={c.id}
+                                vipOverride={profiles[c.id].vipOverride}
+                                discounts={profiles[c.id].discounts}
+                                onChange={(discounts) =>
+                                  setProfiles((prev) => ({
+                                    ...prev,
+                                    [c.id]: { ...prev[c.id], discounts },
+                                  }))
+                                }
+                              />
                               <div className="grid gap-4 sm:grid-cols-2">
                               <div>
                                 <p className="text-xs font-medium uppercase tracking-wide text-ink-400">

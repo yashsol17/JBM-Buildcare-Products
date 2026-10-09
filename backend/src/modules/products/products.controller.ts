@@ -32,12 +32,19 @@ const actorFrom = (req: Request) => ({
   name: req.user!.name,
 });
 
+/// VIP pricing is only ever merged in for a real, signed-in customer account —
+/// never for a guest browsing anonymously, and never for staff previewing the
+/// catalogue (who should see the true storewide price, not another account's
+/// special rate).
+const customerIdFor = (req: Request): string | undefined =>
+  req.user && req.user.role === "USER" ? req.user.id : undefined;
+
 export const listProducts = asyncHandler(
   async (req: Request, res: Response) => {
     const query = listProductsQuerySchema.parse(req.query);
     const isPublic = !isStaffRequest(req);
 
-    const result = await productsService.listProducts(query, isPublic);
+    const result = await productsService.listProducts(query, isPublic, customerIdFor(req));
 
     return res.status(200).json({ success: true, ...result });
   }
@@ -47,7 +54,7 @@ export const getProduct = asyncHandler(
   async (req: Request, res: Response) => {
     const slug = req.params.slug as string;
     const isPublic = !isStaffRequest(req);
-    const product = await productsService.getProductBySlug(slug, isPublic);
+    const product = await productsService.getProductBySlug(slug, isPublic, customerIdFor(req));
 
     return res.status(200).json({ success: true, data: { product } });
   }

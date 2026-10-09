@@ -7,6 +7,7 @@ import { requirePermission } from "../../middlewares/requirePermission.js";
 import { publicLongCache } from "../../middlewares/cacheControl.js";
 
 import {
+  addCustomerDiscount,
   getActivityLog,
   getCrossSellProducts,
   getCustomerProfile,
@@ -14,6 +15,7 @@ import {
   listAbandonedCarts,
   listCustomers,
   listPendingReviewRequests,
+  removeCustomerDiscount,
   sendCartReminder,
   sendReviewRequest,
   setVipOverride,
@@ -40,6 +42,18 @@ router.patch(
   authenticate,
   requirePermission("MANAGE_CRM"),
   setVipOverride
+);
+router.post(
+  "/customers/:id/discounts",
+  authenticate,
+  requirePermission("MANAGE_CRM"),
+  addCustomerDiscount
+);
+router.delete(
+  "/customers/:id/discounts/:discountId",
+  authenticate,
+  requirePermission("MANAGE_CRM"),
+  removeCustomerDiscount
 );
 
 router.get(

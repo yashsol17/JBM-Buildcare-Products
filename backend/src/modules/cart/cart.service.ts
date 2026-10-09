@@ -2,6 +2,7 @@ import { Prisma } from "@prisma/client";
 
 import { prisma } from "../../database/prisma.js";
 import { AppError } from "../../shared/errors/AppError.js";
+import { getActiveCustomerDiscounts, mergeVariantDiscount } from "../../shared/customerDiscounts.js";
 
 import { AddCartItemInput, UpdateCartItemInput } from "./cart.validation.js";
 
@@ -30,10 +31,24 @@ const getOrCreateCart = async (userId: string) => {
 
 export const getCart = async (userId: string) => {
   const cart = await getOrCreateCart(userId);
-  return prisma.cart.findUniqueOrThrow({
+  const full = await prisma.cart.findUniqueOrThrow({
     where: { id: cart.id },
     include: CART_INCLUDE,
   });
+
+  // Same VIP-pricing merge as the product listing/detail endpoints — the
+  // mini-cart and cart page both read price straight off item.variant, so
+  // baking it in here is enough for both to show the right rate.
+  const overrides = await getActiveCustomerDiscounts(
+    userId,
+    full.items.map((i) => i.variantId)
+  );
+  if (overrides.size === 0) return full;
+
+  return {
+    ...full,
+    items: full.items.map((i) => ({ ...i, variant: mergeVariantDiscount(i.variant, overrides) })),
+  };
 };
 
 export const addItem = async (userId: string, data: AddCartItemInput) => {

@@ -5,6 +5,7 @@ import { listCrmActivity } from "../../shared/crm/crmActivity.js";
 
 import {
   activityLogQuerySchema,
+  createCustomerDiscountSchema,
   crossSellQuerySchema,
   listCustomersQuerySchema,
   setVipOverrideSchema,
@@ -32,6 +33,28 @@ export const setVipOverride = asyncHandler(
       data.vipOverride
     );
     return res.status(200).json({ success: true, data: { profile } });
+  }
+);
+
+export const addCustomerDiscount = asyncHandler(
+  async (req: Request, res: Response) => {
+    const data = createCustomerDiscountSchema.parse(req.body);
+    const discounts = await crmService.addCustomerDiscount(
+      req.params.id as string,
+      data,
+      req.user!.id
+    );
+    return res.status(200).json({ success: true, data: { discounts } });
+  }
+);
+
+export const removeCustomerDiscount = asyncHandler(
+  async (req: Request, res: Response) => {
+    const discounts = await crmService.removeCustomerDiscount(
+      req.params.id as string,
+      req.params.discountId as string
+    );
+    return res.status(200).json({ success: true, data: { discounts } });
   }
 );
 

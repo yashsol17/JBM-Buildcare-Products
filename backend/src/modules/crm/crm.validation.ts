@@ -28,8 +28,26 @@ export const setVipOverrideSchema = z.object({
   vipOverride: z.boolean().nullable(),
 });
 
+// Same mutually-exclusive discount convention as a variant's own storewide
+// discountPercent/discountAmount (see products.validation.ts).
+export const createCustomerDiscountSchema = z
+  .object({
+    variantId: z.string().uuid(),
+    discountPercent: z.coerce.number().int().min(1).max(100).nullable().optional(),
+    discountAmount: z.coerce.number().positive().nullable().optional(),
+  })
+  .refine((v) => Boolean(v.discountPercent) || Boolean(v.discountAmount), {
+    message: "Set either a percent or an amount discount",
+    path: ["discountPercent"],
+  })
+  .refine((v) => !(v.discountPercent && v.discountAmount), {
+    message: "Set either a percent or an amount discount, not both",
+    path: ["discountAmount"],
+  });
+
 export type CustomerSegment = z.infer<typeof customerSegmentSchema>;
 export type ListCustomersQuery = z.infer<typeof listCustomersQuerySchema>;
 export type ActivityLogQuery = z.infer<typeof activityLogQuerySchema>;
 export type CrossSellQuery = z.infer<typeof crossSellQuerySchema>;
 export type SetVipOverrideInput = z.infer<typeof setVipOverrideSchema>;
+export type CreateCustomerDiscountInput = z.infer<typeof createCustomerDiscountSchema>;

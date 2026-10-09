@@ -32,6 +32,20 @@ export interface CustomerReview {
   order: { orderNumber: string };
 }
 
+export interface CustomerDiscount {
+  id: string;
+  discountPercent: number | null;
+  discountAmount: string | null;
+  variant: {
+    id: string;
+    unit: string;
+    value: number;
+    grade: string | null;
+    price: string;
+    product: { id: string; name: string };
+  };
+}
+
 export interface CustomerProfile {
   id: string;
   firstName: string;
@@ -48,6 +62,8 @@ export interface CustomerProfile {
   vipOverride: boolean | null;
   orders: CustomerOrderSummary[];
   reviews: CustomerReview[];
+  /** Only actually applied at checkout while vipOverride is true — see VipStatusControl. */
+  discounts: CustomerDiscount[];
 }
 
 export interface AbandonedCartItem {

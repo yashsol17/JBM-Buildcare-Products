@@ -4,6 +4,7 @@ import { prisma } from "../../database/prisma.js";
 import { AppError } from "../../shared/errors/AppError.js";
 import { slugify, generateUniqueSlug } from "../../utils/slug.js";
 import { toCsv, parseCsv } from "../../utils/csv.js";
+import { getActiveCustomerDiscounts, mergeVariantDiscount } from "../../shared/customerDiscounts.js";
 import {
   uploadImage as uploadToCloudinary,
   deleteImage as deleteFromCloudinary,
@@ -38,7 +39,8 @@ export const PRODUCT_INCLUDE = {
 
 export const listProducts = async (
   query: ListProductsQuery,
-  isPublic: boolean
+  isPublic: boolean,
+  customerId?: string
 ) => {
   const needsCategoryFilter = isPublic || Boolean(query.category);
 
@@ -81,8 +83,24 @@ export const listProducts = async (
     prisma.product.count({ where }),
   ]);
 
+  // Bakes this specific customer's VIP pricing (if any) directly onto the
+  // variants before they leave the service — see shared/customerDiscounts.ts.
+  // Response is cached privately per-browser (see products.routes.ts), so
+  // this never leaks into a shared cache another customer could read.
+  const overrides = await getActiveCustomerDiscounts(
+    customerId,
+    items.flatMap((p) => p.variants.map((v) => v.id))
+  );
+  const mergedItems =
+    overrides.size === 0
+      ? items
+      : items.map((p) => ({
+          ...p,
+          variants: p.variants.map((v) => mergeVariantDiscount(v, overrides)),
+        }));
+
   return {
-    items,
+    items: mergedItems,
     pagination: {
       page: query.page,
       limit: query.limit,
@@ -92,7 +110,11 @@ export const listProducts = async (
   };
 };
 
-export const getProductBySlug = async (slug: string, isPublic: boolean) => {
+export const getProductBySlug = async (
+  slug: string,
+  isPublic: boolean,
+  customerId?: string
+) => {
   const product = await prisma.product.findUnique({
     where: { slug },
     include: PRODUCT_INCLUDE,
@@ -109,7 +131,16 @@ export const getProductBySlug = async (slug: string, isPublic: boolean) => {
     throw new AppError("Product not found", 404, "PRODUCT_NOT_FOUND");
   }
 
-  return product;
+  const overrides = await getActiveCustomerDiscounts(
+    customerId,
+    product.variants.map((v) => v.id)
+  );
+  if (overrides.size === 0) return product;
+
+  return {
+    ...product,
+    variants: product.variants.map((v) => mergeVariantDiscount(v, overrides)),
+  };
 };
 
 const getProductOr404 = async (id: string) => {

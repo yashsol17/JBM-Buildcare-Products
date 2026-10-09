@@ -4,6 +4,7 @@ import {
   AbandonedCart,
   CrmActivityEntry,
   CrmOverview,
+  CustomerDiscount,
   CustomerProfile,
   CustomerSegment,
   CustomerSummary,
@@ -45,6 +46,23 @@ export const setVipOverride = (id: string, vipOverride: boolean | null) =>
   api.patch<{ success: boolean; data: { profile: CustomerProfile } }>(
     `/crm/customers/${id}/vip`,
     { vipOverride }
+  );
+
+export interface AddCustomerDiscountInput {
+  variantId: string;
+  discountPercent?: number | null;
+  discountAmount?: number | null;
+}
+
+export const addCustomerDiscount = (id: string, data: AddCustomerDiscountInput) =>
+  api.post<{ success: boolean; data: { discounts: CustomerDiscount[] } }>(
+    `/crm/customers/${id}/discounts`,
+    data
+  );
+
+export const removeCustomerDiscount = (id: string, discountId: string) =>
+  api.del<{ success: boolean; data: { discounts: CustomerDiscount[] } }>(
+    `/crm/customers/${id}/discounts/${discountId}`
   );
 
 export const listAbandonedCarts = () =>
