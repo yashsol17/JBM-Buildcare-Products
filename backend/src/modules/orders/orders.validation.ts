@@ -27,6 +27,9 @@ const inlineAddressSchema = z.object({
   postalCode: postalCodeSchema,
   country: freeTextSchema(100).optional().default("India"),
   saveAddress: z.boolean().optional(),
+  /** Set only by the map picker. */
+  latitude: z.number().min(-90).max(90).optional(),
+  longitude: z.number().min(-180).max(180).optional(),
 });
 
 export const checkoutSchema = z

@@ -12,6 +12,8 @@ export interface AddressInput {
   postalCode: string;
   country?: string;
   isDefault?: boolean;
+  latitude?: number;
+  longitude?: number;
 }
 
 export const listAddresses = () => api.get<AddressListResponse>("/addresses");

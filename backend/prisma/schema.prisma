@@ -833,6 +833,13 @@ model Address {
   country    String  @default("India")
   isDefault  Boolean @default(false)
 
+  /// Set only when the customer drops a pin on the map picker rather than
+  /// typing the address by hand — null for every address entered the old
+  /// way. Purely supplementary: delivery still goes by the text fields
+  /// above, this is just a more precise fallback for the rider.
+  latitude  Float?
+  longitude Float?
+
   orders Order[]
 
   createdAt DateTime @default(now())

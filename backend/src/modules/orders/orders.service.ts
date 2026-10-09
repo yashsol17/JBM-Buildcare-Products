@@ -132,6 +132,8 @@ export const checkout = async (userId: string, data: CheckoutInput) => {
           postalCode: data.newAddress.postalCode,
           country: data.newAddress.country ?? "India",
           isDefault: isFirst,
+          latitude: data.newAddress.latitude,
+          longitude: data.newAddress.longitude,
         },
       });
 

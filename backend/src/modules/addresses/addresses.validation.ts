@@ -18,6 +18,10 @@ export const createAddressSchema = z.object({
   postalCode: postalCodeSchema,
   country: freeTextSchema(100).optional().default("India"),
   isDefault: z.boolean().optional(),
+  /** Set only by the map picker; -90..90 / -180..180 reject anything that
+   *  isn't a real coordinate pair, not just "any number". */
+  latitude: z.number().min(-90).max(90).optional(),
+  longitude: z.number().min(-180).max(180).optional(),
 });
 
 export const updateAddressSchema = createAddressSchema.partial();

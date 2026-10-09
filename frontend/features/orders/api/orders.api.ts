@@ -14,6 +14,8 @@ export interface CheckoutInput {
     postalCode: string;
     country?: string;
     saveAddress?: boolean;
+    latitude?: number;
+    longitude?: number;
   };
   notes?: string;
 }

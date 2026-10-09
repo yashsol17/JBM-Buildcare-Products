@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useT } from "@/features/i18n/context/LanguageContext";
+import LocationPicker, { type PickedLocation } from "@/features/maps/components/LocationPicker";
 import { AddressInput } from "../api/addresses.api";
 import { Address } from "../types/address.types";
 
@@ -40,6 +41,22 @@ export default function AddressForm({
   const [saveAddress, setSaveAddress] = useState(true);
   const [isDefault, setIsDefault] = useState(address?.isDefault ?? false);
   const [submitting, setSubmitting] = useState(false);
+  const [coords, setCoords] = useState<{ latitude?: number; longitude?: number }>(
+    address?.latitude != null && address?.longitude != null
+      ? { latitude: address.latitude, longitude: address.longitude }
+      : {}
+  );
+
+  // A dropped pin fills in whatever the map could resolve, but never
+  // overwrites text the customer already typed by hand — the pin is a
+  // shortcut to fill the form, not an authority that overrides it.
+  const handleLocationPicked = (location: PickedLocation) => {
+    setCoords({ latitude: location.lat, longitude: location.lng });
+    if (location.line1 && !line1) setLine1(location.line1);
+    if (location.city && !city) setCity(location.city);
+    if (location.state && !state) setState(location.state);
+    if (location.postalCode && !postalCode) setPostalCode(location.postalCode);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -54,6 +71,7 @@ export default function AddressForm({
         city,
         state,
         postalCode,
+        ...coords,
         ...(showSaveOption ? { saveAddress } : {}),
         ...(showDefaultOption ? { isDefault } : {}),
       });
@@ -90,6 +108,12 @@ export default function AddressForm({
           />
         </div>
       </div>
+
+      <LocationPicker onLocationPicked={handleLocationPicked} initialPosition={
+        coords.latitude != null && coords.longitude != null
+          ? { lat: coords.latitude, lng: coords.longitude }
+          : undefined
+      } />
 
       <div className="space-y-1">
         <Label htmlFor="line1">{t("profile.addressLine1")}</Label>

@@ -10,6 +10,9 @@ export interface Address {
   postalCode: string;
   country: string;
   isDefault: boolean;
+  /** Set only when this address was placed via the map picker. */
+  latitude: number | null;
+  longitude: number | null;
 }
 
 export interface AddressListResponse {
