@@ -3,7 +3,7 @@
 import "leaflet/dist/leaflet.css";
 import { useEffect, useRef } from "react";
 import L from "leaflet";
-import { MapContainer, Marker, TileLayer, useMapEvents } from "react-leaflet";
+import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from "react-leaflet";
 
 // Leaflet's default marker icon references image paths relative to its own
 // package, which Next's bundler doesn't resolve — the marker renders as a
@@ -56,6 +56,27 @@ function RecenterOnToken({
   return null;
 }
 
+/** Leaflet measures its container's pixel size once, at creation — if that
+ *  happens while the surrounding layout is still settling (a card that's
+ *  mid-transition, a column whose final width depends on a sibling that
+ *  hasn't rendered yet), the map freezes at whatever size it saw first and
+ *  the tiles stop lining up with the container on resize. A ResizeObserver
+ *  on the map's own container catches every later size change — orientation
+ *  flips, a sidebar collapsing, the window resizing — and tells Leaflet to
+ *  re-measure, which plain CSS can't do for a canvas-like widget like this. */
+function InvalidateSizeOnResize() {
+  const map = useMap();
+
+  useEffect(() => {
+    const container = map.getContainer();
+    const observer = new ResizeObserver(() => map.invalidateSize());
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [map]);
+
+  return null;
+}
+
 function ClickToDrop({ onDrop }: { onDrop: (lat: number, lng: number) => void }) {
   useMapEvents({
     click(e) {
@@ -96,6 +117,7 @@ export default function MapView({ position, onDrop, recenterToken }: MapViewProp
       />
       {onDrop && <ClickToDrop onDrop={onDrop} />}
       {onDrop && <RecenterOnToken position={position} recenterToken={recenterToken ?? 0} />}
+      <InvalidateSizeOnResize />
     </MapContainer>
   );
 }

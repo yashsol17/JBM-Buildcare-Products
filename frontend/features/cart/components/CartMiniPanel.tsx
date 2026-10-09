@@ -6,6 +6,7 @@ import { useCart } from "../context/CartContext";
 import {
   formatPrice,
   formatVariantLabel,
+  getEffectivePrice,
 } from "@/features/products/utils/format";
 import { useLanguage } from "@/features/i18n/context/LanguageContext";
 
@@ -17,10 +18,13 @@ export default function CartMiniPanel({ onNavigate }: CartMiniPanelProps) {
   const { t, language } = useLanguage();
   const { cart } = useCart();
   const items = cart?.items ?? [];
-  const total = items.reduce(
-    (sum, item) => sum + parseFloat(item.variant.price) * item.quantity,
-    0
-  );
+  // Discounted rate, not the list price — same figure the full cart page and
+  // checkout already charge; this panel was the one place still showing the
+  // pre-discount number.
+  const lineTotal = (item: (typeof items)[number]) =>
+    getEffectivePrice(item.variant.price, item.variant.discountPercent, item.variant.discountAmount) *
+    item.quantity;
+  const total = items.reduce((sum, item) => sum + lineTotal(item), 0);
 
   return (
     <div className="w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-ink-200 bg-surface shadow-lg">
@@ -56,7 +60,7 @@ export default function CartMiniPanel({ onNavigate }: CartMiniPanelProps) {
                   </p>
                 </div>
                 <p className="shrink-0 text-sm font-medium text-ink-800">
-                  {formatPrice(parseFloat(item.variant.price) * item.quantity)}
+                  {formatPrice(lineTotal(item))}
                 </p>
               </li>
             ))}

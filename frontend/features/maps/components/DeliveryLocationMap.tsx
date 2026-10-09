@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { ExternalLink } from "lucide-react";
 
 // Same reasoning as LocationPicker: Leaflet touches `window` at import
 // time, so this has to be client-only.
@@ -25,5 +26,17 @@ export default function DeliveryLocationMap({
   latitude,
   longitude,
 }: DeliveryLocationMapProps) {
-  return <MapView position={{ lat: latitude, lng: longitude }} />;
+  return (
+    <div className="space-y-1.5">
+      <MapView position={{ lat: latitude, lng: longitude }} />
+      <a
+        href={`https://www.google.com/maps?q=${latitude},${longitude}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="flex items-center gap-1 text-xs font-medium text-brand hover:underline"
+      >
+        <ExternalLink className="h-3 w-3" /> Open in Google Maps
+      </a>
+    </div>
+  );
 }
