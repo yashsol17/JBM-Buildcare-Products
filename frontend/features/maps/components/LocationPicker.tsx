@@ -1,10 +1,15 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { Crosshair, MapPin } from "lucide-react";
+import { Crosshair, MapPin, Search } from "lucide-react";
 
-import { reverseGeocode, type ReverseGeocodeResult } from "../api/geocode";
+import {
+  reverseGeocode,
+  searchLocation,
+  type LocationSearchResult,
+  type ReverseGeocodeResult,
+} from "../api/geocode";
 
 // Leaflet touches `window` at module-load time (not just at render time), so
 // a plain import would crash during Next's server render. Loaded client-only.
@@ -30,11 +35,12 @@ interface LocationPickerProps {
 }
 
 /**
- * Shown open by default, above the text fields — dropping the pin (by drag
- * or by clicking the map) reverse-geocodes it and hands the result back to
- * the caller, which fills in whatever text fields are still empty. The text
- * fields stay fully editable regardless, so the map is a shortcut, not a
- * gate: someone who'd rather just type can ignore it entirely.
+ * Shown open by default, above the text fields — dropping the pin (by drag,
+ * by clicking the map, or by searching for a place by name) reverse-
+ * geocodes it and hands the result back to the caller, which fills in
+ * whatever text fields are still empty. The text fields stay fully editable
+ * regardless, so the map is a shortcut, not a gate: someone who'd rather
+ * just type can ignore it entirely.
  */
 export default function LocationPicker({
   onLocationPicked,
@@ -46,6 +52,37 @@ export default function LocationPicker({
   const [resolving, setResolving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const [query, setQuery] = useState("");
+  const [searchResults, setSearchResults] = useState<LocationSearchResult[]>([]);
+  const [searching, setSearching] = useState(false);
+  const [resultsOpen, setResultsOpen] = useState(false);
+  const searchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Debounced free-text place search — same ~1-req/sec fair-use ceiling as
+  // the reverse-geocode call below, so this waits for a pause in typing
+  // rather than firing on every keystroke.
+  useEffect(() => {
+    const term = query.trim();
+    if (term.length < 3) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setSearchResults([]);
+      return;
+    }
+
+    if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
+    searchDebounceRef.current = setTimeout(() => {
+      setSearching(true);
+      searchLocation(term)
+        .then(setSearchResults)
+        .catch(() => setSearchResults([]))
+        .finally(() => setSearching(false));
+    }, 450);
+
+    return () => {
+      if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
+    };
+  }, [query]);
 
   const settlePin = (lat: number, lng: number) => {
     setPosition({ lat, lng });
@@ -72,6 +109,25 @@ export default function LocationPicker({
         setResolving(false);
       }
     }, 600);
+  };
+
+  const pickSearchResult = (result: LocationSearchResult) => {
+    setQuery("");
+    setSearchResults([]);
+    setResultsOpen(false);
+    setPosition({ lat: result.lat, lng: result.lng });
+    setRecenterToken((t) => t + 1);
+    setError(null);
+    // Already has structured address fields from the search call itself —
+    // no need for a second reverse-geocode round-trip to the same point.
+    onLocationPicked({
+      lat: result.lat,
+      lng: result.lng,
+      line1: result.line1,
+      city: result.city,
+      state: result.state,
+      postalCode: result.postalCode,
+    });
   };
 
   const useMyLocation = () => {
@@ -101,6 +157,46 @@ export default function LocationPicker({
       <p className="flex items-center gap-1.5 text-sm font-medium text-ink-700">
         <MapPin className="h-4 w-4 text-brand" /> Drag the pin to your delivery spot
       </p>
+
+      <div className="relative">
+        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
+        <input
+          type="text"
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setResultsOpen(true);
+          }}
+          onFocus={() => setResultsOpen(true)}
+          onBlur={() => setTimeout(() => setResultsOpen(false), 150)}
+          placeholder="Search for a place, street or landmark…"
+          className="h-10 w-full rounded-lg border border-ink-200 pl-9 pr-3 text-sm outline-none focus:border-brand"
+        />
+
+        {resultsOpen && (searching || searchResults.length > 0) && (
+          <div className="absolute z-[1000] mt-1 w-full overflow-hidden rounded-lg border border-ink-200 bg-surface shadow-lg">
+            {searching && searchResults.length === 0 ? (
+              <p className="px-3 py-2 text-sm text-ink-400">Searching…</p>
+            ) : (
+              searchResults.map((result, i) => (
+                <button
+                  key={`${result.lat},${result.lng},${i}`}
+                  type="button"
+                  // Mousedown, not click — the input's blur fires first and
+                  // would close this dropdown before an ordinary click lands.
+                  onMouseDown={(e) => {
+                    e.preventDefault();
+                    pickSearchResult(result);
+                  }}
+                  className="block w-full px-3 py-2 text-left text-sm text-ink-700 hover:bg-brand-subtle"
+                >
+                  {result.label}
+                </button>
+              ))
+            )}
+          </div>
+        )}
+      </div>
 
       <MapView position={position} onDrop={settlePin} recenterToken={recenterToken} />
 
