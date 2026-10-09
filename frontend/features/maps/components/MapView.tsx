@@ -1,9 +1,28 @@
 "use client";
 
 import "leaflet/dist/leaflet.css";
+import "leaflet-gesture-handling/dist/leaflet-gesture-handling.css";
 import { useEffect, useRef } from "react";
 import L from "leaflet";
+import { GestureHandling } from "leaflet-gesture-handling";
 import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from "react-leaflet";
+
+// Without this, a plain scroll/trackpad-pinch over the map either does
+// nothing (scrollWheelZoom off, which is what made two-finger zoom appear
+// "broken") or hijacks the page's own scroll the moment the cursor passes
+// over the map (scrollWheelZoom on). This plugin's the standard fix: it
+// intercepts the gesture, shows a brief "use two fingers to move the map" /
+// "use ctrl + scroll to zoom" hint, and only engages the map's own zoom/pan
+// once the visitor commits to interacting with it — smooth pinch-zoom and
+// two-finger panning, with no page-scroll stealing. Registered once, module
+// scope — guarded with a flag on the Leaflet module object itself (not just
+// a local variable) since Next's dev-mode HMR can re-evaluate this file
+// without a full page reload, and registering the same handler twice throws.
+const L_WITH_FLAG = L as unknown as { __jbmGestureHandlingRegistered?: boolean };
+if (!L_WITH_FLAG.__jbmGestureHandlingRegistered) {
+  L_WITH_FLAG.__jbmGestureHandlingRegistered = true;
+  L.Map.addInitHook("addHandler", "gestureHandling", GestureHandling);
+}
 
 // Leaflet's default marker icon references image paths relative to its own
 // package, which Next's bundler doesn't resolve — the marker renders as a
@@ -93,7 +112,12 @@ export default function MapView({ position, onDrop, recenterToken }: MapViewProp
     <MapContainer
       center={[position.lat, position.lng]}
       zoom={16}
-      scrollWheelZoom={!readOnly}
+      scrollWheelZoom
+      // Not a typed MapContainer prop (it's this plugin's own L.Map option,
+      // read by the handler registered above) — react-leaflet forwards
+      // unrecognized props straight through to the underlying L.map(...)
+      // constructor, so this still reaches Leaflet correctly.
+      {...({ gestureHandling: true } as Record<string, unknown>)}
       className="h-64 w-full rounded-xl"
     >
       <TileLayer

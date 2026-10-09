@@ -8,7 +8,7 @@ export default function ManagerLayout({
 }) {
   return (
     <RoleGuard role="MANAGER">
-      <div className="min-h-screen bg-[#B4B4B6] dark:bg-ink-50">
+      <div className="min-h-screen bg-ink-100">
         <StaffTopBar dashboardHref="/manager" />
         {children}
       </div>
