@@ -56,6 +56,10 @@ export default function LocationPicker({
   const [query, setQuery] = useState("");
   const [searchResults, setSearchResults] = useState<LocationSearchResult[]>([]);
   const [searching, setSearching] = useState(false);
+  // Distinct from `searching`: tells "haven't searched this yet" apart from
+  // "searched and genuinely found nothing", so a no-match query can show
+  // "No results found" instead of just silently showing an empty dropdown.
+  const [hasSearched, setHasSearched] = useState(false);
   const [resultsOpen, setResultsOpen] = useState(false);
   const searchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -67,16 +71,21 @@ export default function LocationPicker({
     if (term.length < 3) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setSearchResults([]);
+      setHasSearched(false);
       return;
     }
 
     if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
     searchDebounceRef.current = setTimeout(() => {
       setSearching(true);
+      setHasSearched(false);
       searchLocation(term)
         .then(setSearchResults)
         .catch(() => setSearchResults([]))
-        .finally(() => setSearching(false));
+        .finally(() => {
+          setSearching(false);
+          setHasSearched(true);
+        });
     }, 450);
 
     return () => {
@@ -169,18 +178,29 @@ export default function LocationPicker({
           }}
           onFocus={() => setResultsOpen(true)}
           onBlur={() => setTimeout(() => setResultsOpen(false), 150)}
+          onKeyDown={(e) => {
+            // This input sits inside the address form — without this,
+            // Enter submits that form instead of just confirming a search,
+            // which on the checkout/addresses page meant it silently
+            // navigated away instead of searching.
+            if (e.key === "Enter") e.preventDefault();
+          }}
           placeholder="Search for a place, street or landmark…"
           className="h-10 w-full rounded-lg border border-ink-200 pl-9 pr-3 text-sm outline-none focus:border-brand"
         />
 
-        {resultsOpen && (searching || searchResults.length > 0) && (
+        {resultsOpen && (searching || searchResults.length > 0 || hasSearched) && (
           // Leaflet's own zoom controls sit at z-index 1000 by default — a
           // tie there resolves by paint order, and the map (painted after
           // this dropdown in the DOM) would win and show through it. 1001
           // guarantees this always sits above the map regardless.
           <div className="absolute z-[1001] mt-1 w-full overflow-hidden rounded-lg border border-ink-200 bg-surface shadow-lg">
-            {searching && searchResults.length === 0 ? (
+            {searching ? (
               <p className="px-3 py-2 text-sm text-ink-400">Searching…</p>
+            ) : searchResults.length === 0 ? (
+              <p className="px-3 py-2 text-sm text-ink-400">
+                No results found. Try a nearby road, area or landmark name.
+              </p>
             ) : (
               searchResults.map((result, i) => (
                 <button

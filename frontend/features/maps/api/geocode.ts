@@ -54,16 +54,7 @@ export type LocationSearchResult = ReverseGeocodeResult & {
   lng: number;
 };
 
-/**
- * Forward geocoding (typed text -> a short list of places) for the free-text
- * search box above the map. Requests structured address details alongside
- * each result so picking one can fill the text fields directly, without a
- * second Nominatim call to reverse-geocode the same point right after.
- * Biased toward India (`countrycodes=in`) since that's the only region this
- * store delivers to — an unscoped search would otherwise happily return a
- * same-named town on the other side of the world.
- */
-export async function searchLocation(query: string): Promise<LocationSearchResult[]> {
+const runSearch = async (query: string): Promise<LocationSearchResult[]> => {
   const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&q=${encodeURIComponent(query)}&countrycodes=in&addressdetails=1&limit=5`;
 
   const res = await fetch(url, {
@@ -80,4 +71,41 @@ export async function searchLocation(query: string): Promise<LocationSearchResul
     lng: parseFloat(item.lon),
     ...addressFromNominatim(item.address, item.display_name),
   }));
+};
+
+/**
+ * Forward geocoding (typed text -> a short list of places) for the free-text
+ * search box above the map. Requests structured address details alongside
+ * each result so picking one can fill the text fields directly, without a
+ * second Nominatim call to reverse-geocode the same point right after.
+ * Biased toward India (`countrycodes=in`) since that's the only region this
+ * store delivers to — an unscoped search would otherwise happily return a
+ * same-named town on the other side of the world.
+ *
+ * Nominatim indexes streets and areas far more completely than individual
+ * buildings or business names — a named society or office park genuinely
+ * often isn't in its data at all, unlike Google's Places index. Rather than
+ * surface a dead end for "Silicon Elite, Hinjewadi, Pune" just because
+ * "Silicon Elite" isn't there, this retries with the query trimmed down to
+ * its last few words (dropping the specific/unrecognized part first) until
+ * something matches or there's nothing left to drop — so the search still
+ * lands on the right area/road even when the exact building name doesn't
+ * resolve. Sequential, not parallel, with a pause between attempts — the
+ * ~1-req/sec fair-use ceiling is a *minimum* gap, not a request budget, so
+ * firing three attempts back to back (even sequentially) risks exactly the
+ * same throttling a burst of parallel requests would.
+ */
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+export async function searchLocation(query: string): Promise<LocationSearchResult[]> {
+  const words = query.trim().split(/\s+/);
+
+  for (let dropped = 0; dropped <= Math.min(2, words.length - 1); dropped++) {
+    if (dropped > 0) await sleep(1100);
+    const attempt = words.slice(dropped).join(" ");
+    const results = await runSearch(attempt);
+    if (results.length > 0) return results;
+  }
+
+  return [];
 }
