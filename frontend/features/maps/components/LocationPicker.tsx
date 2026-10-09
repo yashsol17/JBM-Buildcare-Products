@@ -4,7 +4,6 @@ import { useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { Crosshair, MapPin } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { reverseGeocode, type ReverseGeocodeResult } from "../api/geocode";
 
 // Leaflet touches `window` at module-load time (not just at render time), so
@@ -105,19 +104,17 @@ export default function LocationPicker({
 
       <MapView position={position} onDrop={settlePin} recenterToken={recenterToken} />
 
-      <div className="flex items-center justify-between gap-2">
-        <Button
+      <div className="flex items-center justify-end gap-3">
+        {resolving && <span className="text-xs text-ink-400">Looking up address…</span>}
+        <button
           type="button"
-          variant="outline"
-          size="sm"
           onClick={useMyLocation}
           disabled={locating}
-          className="rounded-lg"
+          className="flex items-center gap-1.5 rounded-lg border border-brand/20 bg-brand-subtle px-3 py-2 text-sm font-medium text-brand transition-colors hover:border-brand/30 hover:bg-brand-subtle-strong disabled:cursor-not-allowed disabled:opacity-60"
         >
-          <Crosshair className="mr-1.5 h-3.5 w-3.5" />
+          <Crosshair className="h-4 w-4" />
           {locating ? "Locating…" : "Use my current location"}
-        </Button>
-        {resolving && <span className="text-xs text-ink-400">Looking up address…</span>}
+        </button>
       </div>
 
       {error && <p className="text-xs text-destructive">{error}</p>}
