@@ -27,6 +27,7 @@ import {
 } from "../utils/statusBadge";
 import { formatPrice } from "@/features/products/utils/format";
 import { SpinnerBlock } from "@/components/ui/spinner";
+import DeliveryLocationMap from "@/features/maps/components/DeliveryLocationMap";
 
 const ALL_STATUSES: OrderStatus[] = [
   "PENDING_PAYMENT",
@@ -494,6 +495,14 @@ export default function OrderManager() {
                 {activeOrder.shippingPostalCode}
               </p>
               <p className="text-sm text-ink-600">{activeOrder.shippingPhone}</p>
+              {activeOrder.shippingLatitude != null && activeOrder.shippingLongitude != null && (
+                <div className="mt-3">
+                  <DeliveryLocationMap
+                    latitude={activeOrder.shippingLatitude}
+                    longitude={activeOrder.shippingLongitude}
+                  />
+                </div>
+              )}
               {activeOrder.notes && (
                 <p className="mt-2 text-sm text-ink-500">Note: {activeOrder.notes}</p>
               )}

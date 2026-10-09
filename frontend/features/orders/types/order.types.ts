@@ -46,6 +46,10 @@ export interface Order {
   shippingState: string;
   shippingPostalCode: string;
   shippingCountry: string;
+  /** Snapshotted from the address at checkout; null for orders placed
+   *  before the map picker existed or where no pin was dropped. */
+  shippingLatitude: number | null;
+  shippingLongitude: number | null;
   items: OrderItem[];
   paymentMethod: PaymentMethod;
   payments: Payment[];

@@ -22,10 +22,14 @@ const markerIcon = L.icon({
 
 interface MapViewProps {
   position: { lat: number; lng: number };
-  onDrop: (lat: number, lng: number) => void;
+  /** Omit entirely for a read-only display (e.g. staff viewing where a
+   *  customer's pin landed) — the marker stops being draggable and clicking
+   *  the map no longer moves it. */
+  onDrop?: (lat: number, lng: number) => void;
   /** Bumped by the caller to re-center the map on a fresh GPS fix without
-   *  fighting the user's own pan/zoom on every render. */
-  recenterToken: number;
+   *  fighting the user's own pan/zoom on every render. Irrelevant (and
+   *  omittable) in read-only mode, since there's never a new fix to jump to. */
+  recenterToken?: number;
 }
 
 /** Recenters the map imperatively when `recenterToken` changes, and nothing
@@ -62,11 +66,13 @@ function ClickToDrop({ onDrop }: { onDrop: (lat: number, lng: number) => void })
 }
 
 export default function MapView({ position, onDrop, recenterToken }: MapViewProps) {
+  const readOnly = !onDrop;
+
   return (
     <MapContainer
       center={[position.lat, position.lng]}
       zoom={16}
-      scrollWheelZoom
+      scrollWheelZoom={!readOnly}
       className="h-64 w-full rounded-xl"
     >
       <TileLayer
@@ -76,16 +82,20 @@ export default function MapView({ position, onDrop, recenterToken }: MapViewProp
       <Marker
         position={[position.lat, position.lng]}
         icon={markerIcon}
-        draggable
-        eventHandlers={{
-          dragend: (e) => {
-            const { lat, lng } = e.target.getLatLng();
-            onDrop(lat, lng);
-          },
-        }}
+        draggable={!readOnly}
+        eventHandlers={
+          onDrop
+            ? {
+                dragend: (e) => {
+                  const { lat, lng } = e.target.getLatLng();
+                  onDrop(lat, lng);
+                },
+              }
+            : undefined
+        }
       />
-      <ClickToDrop onDrop={onDrop} />
-      <RecenterOnToken position={position} recenterToken={recenterToken} />
+      {onDrop && <ClickToDrop onDrop={onDrop} />}
+      {onDrop && <RecenterOnToken position={position} recenterToken={recenterToken ?? 0} />}
     </MapContainer>
   );
 }

@@ -90,6 +90,8 @@ export const checkout = async (userId: string, data: CheckoutInput) => {
     shippingState: string;
     shippingPostalCode: string;
     shippingCountry: string;
+    shippingLatitude: number | null;
+    shippingLongitude: number | null;
   };
 
   if (data.addressId) {
@@ -111,6 +113,8 @@ export const checkout = async (userId: string, data: CheckoutInput) => {
       shippingState: address.state,
       shippingPostalCode: address.postalCode,
       shippingCountry: address.country,
+      shippingLatitude: address.latitude,
+      shippingLongitude: address.longitude,
     };
   } else if (data.newAddress) {
     let addressId: string | null = null;
@@ -150,6 +154,8 @@ export const checkout = async (userId: string, data: CheckoutInput) => {
       shippingState: data.newAddress.state,
       shippingPostalCode: data.newAddress.postalCode,
       shippingCountry: data.newAddress.country ?? "India",
+      shippingLatitude: data.newAddress.latitude ?? null,
+      shippingLongitude: data.newAddress.longitude ?? null,
     };
   } else {
     throw new AppError("Provide a shipping address", 400, "ADDRESS_REQUIRED");

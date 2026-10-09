@@ -24,6 +24,7 @@ import { payForOrder } from "@/features/payments/utils/payForOrder";
 import { ApiError } from "@/lib/api";
 import { useT } from "@/features/i18n/context/LanguageContext";
 import { SpinnerBlock } from "@/components/ui/spinner";
+import DeliveryLocationMap from "@/features/maps/components/DeliveryLocationMap";
 
 const SELF_CANCELLABLE = ["PENDING_PAYMENT", "CONFIRMED"];
 
@@ -295,6 +296,14 @@ export default function OrderDetailView() {
           {order.shippingState} {order.shippingPostalCode}
         </p>
         <p className="text-sm text-ink-600">{order.shippingPhone}</p>
+        {order.shippingLatitude != null && order.shippingLongitude != null && (
+          <div className="mt-3">
+            <DeliveryLocationMap
+              latitude={order.shippingLatitude}
+              longitude={order.shippingLongitude}
+            />
+          </div>
+        )}
         {order.notes && (
           <p className="mt-2 text-sm text-ink-500">
             {t("orders.note")}: {order.notes}

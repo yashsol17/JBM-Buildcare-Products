@@ -929,6 +929,14 @@ model Order {
   shippingPostalCode String
   shippingCountry    String
 
+  /// Snapshotted from the address at checkout, same as every other shipping
+  /// field above — not a live link to Address.latitude/longitude, so it
+  /// stays correct even if the saved address is later edited or deleted.
+  /// Null for every order placed before the map picker existed, and for one
+  /// where the customer never dropped a pin.
+  shippingLatitude  Float?
+  shippingLongitude Float?
+
   addressId String?
   address   Address? @relation(fields: [addressId], references: [id], onDelete: SetNull)
 
