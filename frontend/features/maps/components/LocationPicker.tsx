@@ -31,17 +31,16 @@ interface LocationPickerProps {
 }
 
 /**
- * Collapsed by default — this sits alongside the existing manual address
- * fields as an optional shortcut, not a replacement for them. Expanding it
- * shows a drag-a-pin map; dropping the pin (by drag or by clicking the map)
- * reverse-geocodes it and hands the result back to the caller, which decides
- * whether/how to fill its own text fields from it.
+ * Shown open by default, above the text fields — dropping the pin (by drag
+ * or by clicking the map) reverse-geocodes it and hands the result back to
+ * the caller, which fills in whatever text fields are still empty. The text
+ * fields stay fully editable regardless, so the map is a shortcut, not a
+ * gate: someone who'd rather just type can ignore it entirely.
  */
 export default function LocationPicker({
   onLocationPicked,
   initialPosition,
 }: LocationPickerProps) {
-  const [open, setOpen] = useState(false);
   const [position, setPosition] = useState(initialPosition ?? DEFAULT_CENTER);
   const [recenterToken, setRecenterToken] = useState(0);
   const [locating, setLocating] = useState(false);
@@ -98,32 +97,11 @@ export default function LocationPicker({
     );
   };
 
-  if (!open) {
-    return (
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="flex items-center gap-1.5 text-sm font-medium text-brand hover:underline"
-      >
-        <MapPin className="h-4 w-4" /> Pick location on map instead
-      </button>
-    );
-  }
-
   return (
     <div className="space-y-2 rounded-xl border border-ink-200 p-3">
-      <div className="flex items-center justify-between">
-        <p className="flex items-center gap-1.5 text-sm font-medium text-ink-700">
-          <MapPin className="h-4 w-4 text-brand" /> Drag the pin to your delivery spot
-        </p>
-        <button
-          type="button"
-          onClick={() => setOpen(false)}
-          className="text-xs text-ink-400 hover:text-ink-600"
-        >
-          Hide map
-        </button>
-      </div>
+      <p className="flex items-center gap-1.5 text-sm font-medium text-ink-700">
+        <MapPin className="h-4 w-4 text-brand" /> Drag the pin to your delivery spot
+      </p>
 
       <MapView position={position} onDrop={settlePin} recenterToken={recenterToken} />
 
