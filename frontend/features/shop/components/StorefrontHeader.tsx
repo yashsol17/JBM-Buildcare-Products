@@ -236,31 +236,40 @@ export default function StorefrontHeader() {
         </div>
 
         <div className="relative z-10 mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
-          {/* Only shrinkable below `sm`: signed in, the bell + cart + menu
-              buttons leave less room than the one-line wordmark needs on a
-              phone, and a non-shrinking logo pushed the icons out past the
-              screen edge (which also made mobile browsers zoom the page out).
-              Letting it wrap to two lines gives the room back. */}
-          <Link href="/" onClick={handleLogoClick} className="min-w-0 shrink sm:shrink-0">
-            {/* Shows the wordmark on mobile too, just smaller — not as an h1,
-                since each page already has its own heading and a second one
-                here would compete with it for SEO/accessibility purposes.
-                Visibility lives on wrapper spans: putting `hidden` directly on
-                BrandLogo collides with its own `inline-flex`, and equal-specificity
-                display utilities resolve by stylesheet order, not class order. */}
-            <span className="hidden sm:block">
-              <BrandLogo size="md" tagline={t("nav.tagline")} priority />
-            </span>
-            <span className="block sm:hidden">
-              <BrandLogo size="sm" priority />
-            </span>
-          </Link>
+          {/* Logo and primary nav grouped into one flex item, so the outer
+              row only has two top-level children (this group, and the
+              account tools). With three separate children, `justify-between`
+              splits the leftover space into two EQUAL gaps regardless of
+              each item's own width — that's what put the "centered" nav in a
+              lopsided spot once the account tools got narrower than the logo
+              (a guest sees no Orders/Dashboard/profile link). Grouping them
+              keeps the nav snug against the logo and puts the only real gap
+              where it belongs: between this group and the icons. */}
+          <div className="flex min-w-0 items-center gap-6">
+            {/* Only shrinkable below `sm`: signed in, the bell + cart + menu
+                buttons leave less room than the one-line wordmark needs on a
+                phone, and a non-shrinking logo pushed the icons out past the
+                screen edge (which also made mobile browsers zoom the page out).
+                Letting it wrap to two lines gives the room back. */}
+            <Link href="/" onClick={handleLogoClick} className="min-w-0 shrink sm:shrink-0">
+              {/* Shows the wordmark on mobile too, just smaller — not as an h1,
+                  since each page already has its own heading and a second one
+                  here would compete with it for SEO/accessibility purposes.
+                  Visibility lives on wrapper spans: putting `hidden` directly on
+                  BrandLogo collides with its own `inline-flex`, and equal-specificity
+                  display utilities resolve by stylesheet order, not class order. */}
+              <span className="hidden sm:block">
+                <BrandLogo size="md" tagline={t("nav.tagline")} priority />
+              </span>
+              <span className="block sm:hidden">
+                <BrandLogo size="sm" priority />
+              </span>
+            </Link>
 
-          {/* Primary navigation — centered between the logo and account
-              tools, the way a floating pill nav conventionally reads. */}
-          <nav className="hidden items-center gap-1 md:flex md:flex-1 md:justify-center">
-            {navLinks}
-          </nav>
+            <nav className="hidden items-center gap-1 md:flex">
+              {navLinks}
+            </nav>
+          </div>
 
           {/* Account tools, ordered least- to most-personal: notifications,
               cart, then the account itself. Shared across breakpoints rather
