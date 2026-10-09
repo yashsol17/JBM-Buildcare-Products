@@ -37,10 +37,15 @@ export default function ProfilePage() {
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="text-2xl font-bold text-brand">{t("profile.title")}</h1>
-      <p className="mt-1 text-sm text-ink-500">
-        {t("profile.subtitle")}
-      </p>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-brand">{t("profile.title")}</h1>
+          <p className="mt-1 text-sm text-ink-500">
+            {t("profile.subtitle")}
+          </p>
+        </div>
+        <LogoutButton />
+      </div>
 
       {!user.phone && (
         <div className="mt-6 flex items-start gap-3 rounded-2xl border border-orange-200 bg-orange-50 p-4">
@@ -57,10 +62,6 @@ export default function ProfilePage() {
       <div className="mt-6 space-y-6">
         <ProfileForm user={user} />
         <LocationSummaryCard />
-
-        <div className="flex justify-end">
-          <LogoutButton />
-        </div>
       </div>
     </main>
   );

@@ -28,9 +28,10 @@ export default function LogoutButton() {
   return (
     <Button
       variant="outline"
+      size="sm"
       onClick={handleLogout}
       disabled={loading}
-      className="rounded-xl"
+      className="shrink-0 rounded-xl"
     >
       <LogOut className="mr-2 h-4 w-4" />
       {loading ? t("staff.signingOut") : t("staff.signOut")}
