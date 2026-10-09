@@ -27,16 +27,18 @@ export default function DeliveryLocationMap({
   longitude,
 }: DeliveryLocationMapProps) {
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-2">
       <MapView position={{ lat: latitude, lng: longitude }} />
-      <a
-        href={`https://www.google.com/maps?q=${latitude},${longitude}`}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="flex items-center gap-1 text-xs font-medium text-brand hover:underline"
-      >
-        <ExternalLink className="h-3 w-3" /> Open in Google Maps
-      </a>
+      <div className="flex justify-end">
+        <a
+          href={`https://www.google.com/maps?q=${latitude},${longitude}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center gap-1.5 rounded-lg border border-brand/20 bg-brand-subtle px-3 py-2 text-sm font-medium text-brand transition-colors hover:border-brand/30 hover:bg-brand-subtle-strong"
+        >
+          <ExternalLink className="h-4 w-4" /> Open in Google Maps
+        </a>
+      </div>
     </div>
   );
 }
