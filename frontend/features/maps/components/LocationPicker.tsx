@@ -174,7 +174,11 @@ export default function LocationPicker({
         />
 
         {resultsOpen && (searching || searchResults.length > 0) && (
-          <div className="absolute z-[1000] mt-1 w-full overflow-hidden rounded-lg border border-ink-200 bg-surface shadow-lg">
+          // Leaflet's own zoom controls sit at z-index 1000 by default — a
+          // tie there resolves by paint order, and the map (painted after
+          // this dropdown in the DOM) would win and show through it. 1001
+          // guarantees this always sits above the map regardless.
+          <div className="absolute z-[1001] mt-1 w-full overflow-hidden rounded-lg border border-ink-200 bg-surface shadow-lg">
             {searching && searchResults.length === 0 ? (
               <p className="px-3 py-2 text-sm text-ink-400">Searching…</p>
             ) : (
