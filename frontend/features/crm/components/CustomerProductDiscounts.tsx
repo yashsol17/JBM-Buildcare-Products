@@ -37,6 +37,7 @@ export default function CustomerProductDiscounts({ customerId, vipOverride, disc
   const [value, setValue] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [justSaved, setJustSaved] = useState(false);
 
   useEffect(() => {
     const term = search.trim();
@@ -72,6 +73,7 @@ export default function CustomerProductDiscounts({ customerId, vipOverride, disc
     }
     setBusy(true);
     setError(null);
+    setJustSaved(false);
     try {
       const res = await addCustomerDiscount(customerId, {
         variantId,
@@ -82,6 +84,8 @@ export default function CustomerProductDiscounts({ customerId, vipOverride, disc
       setPickedProduct(null);
       setVariantId("");
       setValue("");
+      setJustSaved(true);
+      setTimeout(() => setJustSaved(false), 3000);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Could not add discount");
     } finally {
@@ -212,6 +216,12 @@ export default function CustomerProductDiscounts({ customerId, vipOverride, disc
               max={mode === "percent" ? 100 : undefined}
               value={value}
               onChange={(e) => setValue(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  handleAdd();
+                }
+              }}
               placeholder={mode === "percent" ? "e.g. 15" : "e.g. 500"}
               className="h-10 w-24"
             />
@@ -219,16 +229,17 @@ export default function CustomerProductDiscounts({ customerId, vipOverride, disc
               <button
                 type="button"
                 onClick={handleAdd}
-                disabled={busy || !variantId}
+                disabled={busy || !variantId || !value}
                 className="h-10 rounded-lg bg-brand-solid px-4 text-sm font-semibold text-white hover:bg-brand-solid-hover disabled:cursor-not-allowed disabled:opacity-60"
               >
-                Add
+                {busy ? "Saving..." : "Save discount"}
               </button>
             )}
           </>
         )}
       </div>
 
+      {justSaved && <p className="mt-2 text-sm text-green-600">Discount saved.</p>}
       {error && <p className="mt-2 text-sm text-destructive">{error}</p>}
     </div>
   );

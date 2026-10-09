@@ -39,12 +39,26 @@ const actorFrom = (req: Request) => ({
 const customerIdFor = (req: Request): string | undefined =>
   req.user && req.user.role === "USER" ? req.user.id : undefined;
 
+/// products.routes.ts caches this response in the requesting browser for up
+/// to 30s (and may serve it stale for up to 2 minutes via
+/// stale-while-revalidate) — an acceptable trade-off when the response can
+/// only vary by "is this staff", but a signed-in customer's price can now
+/// depend on a VIP discount an admin might change at any moment. Forcing a
+/// revalidation for every signed-in customer keeps that price always
+/// current, while guests and staff keep the original cache for performance.
+const disableCacheIfCustomer = (req: Request, res: Response) => {
+  if (customerIdFor(req)) {
+    res.setHeader("Cache-Control", "private, no-store");
+  }
+};
+
 export const listProducts = asyncHandler(
   async (req: Request, res: Response) => {
     const query = listProductsQuerySchema.parse(req.query);
     const isPublic = !isStaffRequest(req);
 
     const result = await productsService.listProducts(query, isPublic, customerIdFor(req));
+    disableCacheIfCustomer(req, res);
 
     return res.status(200).json({ success: true, ...result });
   }
@@ -55,6 +69,7 @@ export const getProduct = asyncHandler(
     const slug = req.params.slug as string;
     const isPublic = !isStaffRequest(req);
     const product = await productsService.getProductBySlug(slug, isPublic, customerIdFor(req));
+    disableCacheIfCustomer(req, res);
 
     return res.status(200).json({ success: true, data: { product } });
   }
