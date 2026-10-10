@@ -113,15 +113,19 @@ export default function CategoryManager() {
         {categories.map((category) => (
           <Card
             key={category.id}
-            className="flex items-center justify-between rounded-xl border border-ink-200 p-4"
+            // Card's own base is `flex flex-col` (see AttentionCards for the
+            // same gotcha) — flex-row has to be explicit or this just stacks
+            // and centers instead of splitting left/right. Stacks on mobile,
+            // goes to a row at sm+, matching AbandonedCartsPanel's pattern.
+            className="rounded-xl border border-ink-200 p-4 sm:flex-row sm:items-center sm:justify-between"
           >
-            <div>
+            <div className="min-w-0">
               <p className="font-medium text-ink-800">{category.name}</p>
               {category.description && (
                 <p className="text-sm text-ink-500">{category.description}</p>
               )}
             </div>
-            <div className="flex items-center gap-4">
+            <div className="mt-3 flex items-center gap-4 sm:mt-0">
               <label className="flex items-center gap-2 text-sm text-ink-500">
                 <Checkbox
                   checked={category.isActive}
