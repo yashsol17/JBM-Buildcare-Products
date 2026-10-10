@@ -77,6 +77,8 @@ export interface AbandonedCart {
   user: { id: string; firstName: string; lastName: string; email: string };
   updatedAt: string;
   reminderSentAt: string | null;
+  /** How many of the 3 automated reminders (3h / +24h / +48h) have gone out. */
+  reminderCount: number;
   canSendReminder: boolean;
   itemCount: number;
   estimatedValue: string;

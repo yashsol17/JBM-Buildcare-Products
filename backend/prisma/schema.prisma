@@ -899,9 +899,17 @@ model Cart {
 
   items CartItem[]
 
-  /// Set when a Sales Manager sends an abandoned-cart reminder, so we don't
-  /// re-send until the cooldown in crm.constants.ts has passed.
+  /// Set whenever a reminder goes out — automated (see jobs/cartReminders.ts)
+  /// or a Sales Manager's manual "Send Reminder" — so neither path re-sends
+  /// within the cooldown in crm.constants.ts, and so the automated job knows
+  /// when the most recent one went out.
   reminderSentAt DateTime?
+  /// How many of the 3 scheduled reminders (3h / +24h / +48h) have gone out
+  /// for this abandonment. Reset to 0 once the customer touches the cart
+  /// again after a reminder — that's a fresh abandonment, not a continuation
+  /// of the old one. A manual "Send Reminder" also increments this, so it
+  /// stays in sync with the automated schedule instead of racing it.
+  reminderCount Int @default(0)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

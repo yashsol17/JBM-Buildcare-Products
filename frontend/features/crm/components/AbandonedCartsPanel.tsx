@@ -39,7 +39,12 @@ export default function AbandonedCartsPanel() {
       setCarts((prev) =>
         prev.map((c) =>
           c.id === cartId
-            ? { ...c, reminderSentAt: new Date().toISOString(), canSendReminder: false }
+            ? {
+                ...c,
+                reminderSentAt: new Date().toISOString(),
+                reminderCount: c.reminderCount + 1,
+                canSendReminder: false,
+              }
             : c
         )
       );
@@ -59,8 +64,8 @@ export default function AbandonedCartsPanel() {
         <ShoppingCart className="h-5 w-5 text-brand" /> Abandoned Carts
       </h2>
       <p className="mt-1 text-sm text-ink-500">
-        Carts left untouched for 24+ hours. Send a reminder email to bring the customer
-        back.
+        Carts left untouched for 24+ hours. A reminder email goes out automatically
+        (3h after abandonment, then 24h and 48h later — 3 max), or send one yourself below.
       </p>
 
       {error && (
@@ -98,7 +103,8 @@ export default function AbandonedCartsPanel() {
                   </p>
                   {cart.reminderSentAt && (
                     <p className="mt-1 text-xs text-ink-400">
-                      Last reminder sent {new Date(cart.reminderSentAt).toLocaleString()}
+                      Last reminder sent {new Date(cart.reminderSentAt).toLocaleString()} ·{" "}
+                      {cart.reminderCount}/3 sent
                     </p>
                   )}
                 </div>

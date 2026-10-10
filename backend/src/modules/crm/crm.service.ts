@@ -346,6 +346,10 @@ export const listAbandonedCarts = async () => {
     user: cart.user,
     updatedAt: cart.updatedAt,
     reminderSentAt: cart.reminderSentAt,
+    /** How many of the 3 automated reminders (CART_REMINDER_SCHEDULE_HOURS)
+     *  have gone out for this abandonment — purely informational, so staff
+     *  can see what the automation already did before manually sending one. */
+    reminderCount: cart.reminderCount,
     canSendReminder: !cart.reminderSentAt || cart.reminderSentAt < cooldownCutoff,
     itemCount: cart.items.length,
     estimatedValue: cart.items.reduce(
@@ -358,6 +362,59 @@ export const listAbandonedCarts = async () => {
       quantity: i.quantity,
     })),
   }));
+};
+
+type ReminderCart = {
+  id: string;
+  user: { id: string; firstName: string; lastName: string; email: string };
+  items: { quantity: number; variant: { value: number; unit: string; product: { name: string } } }[];
+};
+
+/**
+ * The actual send: builds and emails the reminder, advances reminderCount
+ * (shared by the manual button and the automated schedule — see
+ * jobs/cartReminders.ts — so neither path loses track of how many of the 3
+ * have gone out), and logs it. Callers are responsible for deciding whether
+ * this cart is actually due (cooldown check for the manual path, the
+ * schedule for the automated one).
+ */
+export const dispatchCartReminder = async (cart: ReminderCart, actor: CrmActor) => {
+  const reminder = cartReminderEmail({
+    firstName: cart.user.firstName,
+    items: cart.items.map((i) => ({
+      productName: i.variant.product.name,
+      variantLabel: `${i.variant.value} ${i.variant.unit}`,
+      quantity: i.quantity,
+    })),
+    cartUrl: `${config.frontend.url}/cart`,
+  });
+
+  await sendEmail({
+    to: cart.user.email,
+    subject: "Your saved cart at JBM Buildcare Products",
+    html: reminder.html,
+    text: reminder.text,
+    // Lets the customer answer straight to a real inbox; mail that invites
+    // and gets replies is treated as a conversation, not a campaign.
+    replyTo: config.email.contact,
+  });
+
+  await prisma.cart.update({
+    where: { id: cart.id },
+    data: { reminderSentAt: new Date(), reminderCount: { increment: 1 } },
+  });
+
+  await recordCrmActivity({
+    action: CrmActivityAction.CART_REMINDER_SENT,
+    actor,
+    customer: {
+      id: cart.user.id,
+      name: `${cart.user.firstName} ${cart.user.lastName}`,
+      email: cart.user.email,
+    },
+    targetId: cart.id,
+    note: `${cart.items.length} item(s)`,
+  });
 };
 
 export const sendCartReminder = async (cartId: string, actor: CrmActor) => {
@@ -387,42 +444,7 @@ export const sendCartReminder = async (cartId: string, actor: CrmActor) => {
     );
   }
 
-  const reminder = cartReminderEmail({
-    firstName: cart.user.firstName,
-    items: cart.items.map((i) => ({
-      productName: i.variant.product.name,
-      variantLabel: `${i.variant.value} ${i.variant.unit}`,
-      quantity: i.quantity,
-    })),
-    cartUrl: `${config.frontend.url}/cart`,
-  });
-
-  await sendEmail({
-    to: cart.user.email,
-    subject: "Your saved cart at JBM Buildcare Products",
-    html: reminder.html,
-    text: reminder.text,
-    // Lets the customer answer straight to a real inbox; mail that invites
-    // and gets replies is treated as a conversation, not a campaign.
-    replyTo: config.email.contact,
-  });
-
-  await prisma.cart.update({
-    where: { id: cartId },
-    data: { reminderSentAt: new Date() },
-  });
-
-  await recordCrmActivity({
-    action: CrmActivityAction.CART_REMINDER_SENT,
-    actor,
-    customer: {
-      id: cart.user.id,
-      name: `${cart.user.firstName} ${cart.user.lastName}`,
-      email: cart.user.email,
-    },
-    targetId: cart.id,
-    note: `${cart.items.length} item(s)`,
-  });
+  await dispatchCartReminder(cart, actor);
 };
 
 /* ===========================================================

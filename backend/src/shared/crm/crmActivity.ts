@@ -3,9 +3,16 @@ import { CrmActivityAction } from "@prisma/client";
 import { prisma } from "../../database/prisma.js";
 
 export interface CrmActor {
-  id: string;
+  /** Null for a system-automated action (see jobs/cartReminders.ts) — no
+   *  staff member to attribute it to. userId is a nullable FK, so this
+   *  passes straight through. */
+  id: string | null;
   name: string;
 }
+
+/** Stand-in actor for CRM actions a background job takes on its own,
+ *  rather than one a signed-in staff member triggered. */
+export const AUTOMATED_ACTOR: CrmActor = { id: null, name: "Automated reminder" };
 
 interface RecordCrmActivityInput {
   action: CrmActivityAction;
