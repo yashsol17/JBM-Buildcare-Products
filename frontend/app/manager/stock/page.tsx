@@ -13,16 +13,20 @@ export default function ManagerStockPage() {
       <PermissionGate permission="MANAGE_INVENTORY" dashboardHref="/manager">
         <h1 className="text-2xl font-bold text-brand">Stock</h1>
         <p className="mt-1 text-sm text-ink-500">
-          Raw materials on one side, sellable product stock on the other.
+          Raw materials, then sellable product stock below.
         </p>
 
-        <div className="mt-8 grid gap-8 lg:grid-cols-2">
-          <div className="min-w-0 space-y-8 lg:border-r lg:border-ink-200 lg:pr-8">
+        {/* Stacked full-width rather than side-by-side: every table here
+            (Production Stock especially, at 7 columns) needs more room than
+            a half-width column can give without forcing a horizontal scroll
+            to reach its rightmost columns. */}
+        <div className="mt-8 space-y-10">
+          <div className="space-y-8">
             <RawMaterialsManager />
             <RawMaterialHistory />
           </div>
 
-          <div className="min-w-0 space-y-8">
+          <div className="space-y-8 border-t border-ink-200 pt-10">
             <InventoryManager />
             <StockHistory />
             <BatchQrGenerator />
