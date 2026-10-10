@@ -98,21 +98,23 @@ export default function ContactPage() {
             </div>
 
             <div className="relative space-y-6">
-              <div className="flex items-start gap-4">
-                <span className="mt-0.5 inline-flex shrink-0 rounded-xl bg-brand-solid/[0.1] p-2.5 text-brand">
-                  <Phone className="h-5 w-5" />
-                </span>
-                <div className="min-w-0">
-                  <p className="font-semibold text-ink-800">{t("contact.phone")}</p>
-                  <p className="text-sm text-ink-600">{COMPANY.phoneDisplay}</p>
-                  <p className="mt-0.5 text-xs text-ink-400">{t("contact.phoneHint")}</p>
-                  <a
-                    href={COMPANY.phoneHref}
-                    className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg bg-brand-solid px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-solid-hover"
-                  >
-                    <Phone className="h-4 w-4" /> {t("contact.callNow")}
-                  </a>
+              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+                <div className="flex items-start gap-4">
+                  <span className="mt-0.5 inline-flex shrink-0 rounded-xl bg-brand-solid/[0.1] p-2.5 text-brand">
+                    <Phone className="h-5 w-5" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-semibold text-ink-800">{t("contact.phone")}</p>
+                    <p className="text-sm text-ink-600">{COMPANY.phoneDisplay}</p>
+                    <p className="mt-0.5 text-xs text-ink-400">{t("contact.phoneHint")}</p>
+                  </div>
                 </div>
+                <a
+                  href={COMPANY.phoneHref}
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-brand-solid px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-solid-hover"
+                >
+                  <Phone className="h-4 w-4" /> {t("contact.callNow")}
+                </a>
               </div>
 
               <div className="flex items-start gap-4">
@@ -133,26 +135,28 @@ export default function ContactPage() {
                 </div>
               </div>
 
-              <div className="flex items-start gap-4">
-                <span className="mt-0.5 inline-flex shrink-0 rounded-xl bg-[#7cb342]/[0.12] p-2.5 text-[#5a8a2a]">
-                  <MapPin className="h-5 w-5" />
-                </span>
-                <div className="min-w-0">
-                  <p className="font-semibold text-ink-800">{t("contact.address")}</p>
-                  <p className="text-sm text-ink-600">
-                    <span className="block">{COMPANY.addressLine1}</span>
-                    <span className="block">{COMPANY.addressLine2}</span>
-                  </p>
-                  <a
-                    href={MAP_DIRECTIONS_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`${t("contact.getDirections")}: ${COMPANY.addressLine1}, ${COMPANY.addressLine2}`}
-                    className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg border border-brand/20 bg-brand-subtle px-4 py-2 text-sm font-medium text-brand transition-colors hover:border-brand/30 hover:bg-brand-subtle-strong"
-                  >
-                    <ExternalLink className="h-4 w-4" /> {t("contact.getDirections")}
-                  </a>
+              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+                <div className="flex items-start gap-4">
+                  <span className="mt-0.5 inline-flex shrink-0 rounded-xl bg-[#7cb342]/[0.12] p-2.5 text-[#5a8a2a]">
+                    <MapPin className="h-5 w-5" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-semibold text-ink-800">{t("contact.address")}</p>
+                    <p className="text-sm text-ink-600">
+                      <span className="block">{COMPANY.addressLine1}</span>
+                      <span className="block">{COMPANY.addressLine2}</span>
+                    </p>
+                  </div>
                 </div>
+                <a
+                  href={MAP_DIRECTIONS_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${t("contact.getDirections")}: ${COMPANY.addressLine1}, ${COMPANY.addressLine2}`}
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-brand/20 bg-brand-subtle px-4 py-2 text-sm font-medium text-brand transition-colors hover:border-brand/30 hover:bg-brand-subtle-strong"
+                >
+                  <ExternalLink className="h-4 w-4" /> {t("contact.getDirections")}
+                </a>
               </div>
 
               <div className="flex items-start gap-4">
