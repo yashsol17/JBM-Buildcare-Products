@@ -245,7 +245,7 @@ export default function ProductsPage() {
               placeholder={t("products.searchPlaceholder")}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="h-10 rounded-xl border-ink-200/70 pl-9 pr-10 shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
+              className="h-10 rounded-xl border-ink-200/70 bg-surface pl-9 pr-10 shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
             />
             <div className="absolute right-1.5 top-1/2 -translate-y-1/2">
               <VoiceSearchButton onTranscript={setSearch} />
