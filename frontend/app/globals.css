@@ -352,16 +352,16 @@ html:has([data-storefront-footer]) {
 
 .cta-aura {
   position: absolute;
-  inset: -5px;
+  inset: -4px;
   z-index: -1;
   border-radius: 9999px;
   background: conic-gradient(
     from var(--cta-angle),
-    color-mix(in srgb, var(--brand-solid) 85%, transparent),
-    color-mix(in srgb, var(--brand-accent) 85%, transparent),
-    color-mix(in srgb, var(--brand-solid) 85%, transparent)
+    color-mix(in srgb, var(--brand-solid) 35%, transparent),
+    color-mix(in srgb, var(--brand-accent) 35%, transparent),
+    color-mix(in srgb, var(--brand-solid) 35%, transparent)
   );
-  filter: blur(11px);
+  filter: blur(9px);
   animation: cta-spin 3.5s linear infinite;
 }
 
