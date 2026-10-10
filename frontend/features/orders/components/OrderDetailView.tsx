@@ -180,7 +180,7 @@ export default function OrderDetailView() {
       <BackButton href="/orders" label={t("orders.backToOrders")} className="mb-4" />
 
       {justPlaced && (
-        <Card className="mb-6 flex items-center gap-3 rounded-2xl border border-green-200 bg-green-50 p-4">
+        <Card className="mb-6 flex-row items-center gap-3 rounded-2xl border border-green-200 bg-green-50 p-4">
           <CheckCircle2 className="h-6 w-6 shrink-0 text-green-600" />
           <div>
             <p className="font-medium text-green-800">{t("orders.placedOk")}</p>

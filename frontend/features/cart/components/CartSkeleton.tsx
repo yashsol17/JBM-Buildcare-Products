@@ -9,7 +9,7 @@ export default function CartSkeleton() {
         {Array.from({ length: 3 }).map((_, i) => (
           <Card
             key={i}
-            className="flex items-center gap-4 rounded-2xl border border-ink-200 p-4"
+            className="flex-row items-center gap-4 rounded-2xl border border-ink-200 p-4"
           >
             <Skeleton className="h-16 w-16 shrink-0 rounded-xl" />
             <div className="flex-1 space-y-2">

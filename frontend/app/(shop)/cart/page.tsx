@@ -166,7 +166,10 @@ export default function CartPage() {
               return (
                 <Card
                   key={item.id}
-                  className="flex items-center gap-4 rounded-2xl border border-ink-200 p-4"
+                  // Card's own base is `flex flex-col` — flex-row has to be
+                  // explicit or this stacks and centers instead of sitting
+                  // as a row (thumbnail, details, stepper, price, remove).
+                  className="flex-row items-center gap-4 rounded-2xl border border-ink-200 p-4"
                 >
                   <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-ink-50">
                     {image ? (
