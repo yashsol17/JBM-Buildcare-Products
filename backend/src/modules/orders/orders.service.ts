@@ -9,6 +9,7 @@ import {
 import { createNotification } from "../notifications/notifications.service.js";
 import { getEffectivePrice } from "../../shared/pricing.js";
 import { getActiveCustomerDiscounts } from "../../shared/customerDiscounts.js";
+import { sendPushToUsers } from "../../shared/push/expo.js";
 import { ORDER_STATUS_LABELS } from "./orders.constants.js";
 
 import {
@@ -459,17 +460,31 @@ export const updateOrderStatus = async (
           include: ORDER_INCLUDE,
         });
 
+  const statusTitle = `Order ${ORDER_STATUS_LABELS[data.status]}`;
+  const statusMessage = `Your order ${updated.orderNumber} is now ${ORDER_STATUS_LABELS[data.status].toLowerCase()}.`;
+
   try {
     await createNotification({
       userId: order.userId,
       type: "ORDER_STATUS",
-      title: `Order ${ORDER_STATUS_LABELS[data.status]}`,
-      message: `Your order ${updated.orderNumber} is now ${ORDER_STATUS_LABELS[data.status].toLowerCase()}.`,
+      title: statusTitle,
+      message: statusMessage,
       link: `/orders/${order.id}`,
     });
   } catch (err) {
     console.error("Failed to create order-status notification:", err);
   }
+
+  // The in-app bell above only surfaces while the customer has the site
+  // open — a real push is what actually reaches them on their phone when
+  // staff mark an order processing/shipped/delivered, mirroring how staff
+  // themselves get pushed the moment a new order comes in (see
+  // notifyStaffOfPaidOrder in payments.service.ts).
+  await sendPushToUsers([order.userId], {
+    title: statusTitle,
+    body: statusMessage,
+    link: `/orders/${order.id}`,
+  });
 
   return updated;
 };

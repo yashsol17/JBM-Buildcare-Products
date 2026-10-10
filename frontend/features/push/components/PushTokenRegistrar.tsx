@@ -15,9 +15,11 @@ import { registerPushToken } from "../api/push.api";
  *
  *   app -> page: "jbm-push-token" event, detail { token }
  *
- * Renders nothing — mounted once in the staff shell (StaffTopBar) so it's
- * live on every admin/manager page without being tied to one screen.
- * No-ops entirely on the plain website, since the event never fires there.
+ * Renders nothing — mounted once in the staff shell (StaffTopBar) and once
+ * in the storefront shell ((shop)/layout.tsx), so every signed-in account
+ * registers regardless of role: staff need it for "new order" pushes,
+ * customers need it for order-status pushes. No-ops safely outside the
+ * Android app's WebView, since the event never fires there.
  */
 export default function PushTokenRegistrar() {
   const { user } = useAuth();
