@@ -328,27 +328,41 @@ html:has([data-storefront-footer]) {
 }
 
 /* ---------------------------------------------------------------------
-   Add-to-cart glow — a slow-breathing halo around the button plus a couple
-   of tiny sparkles at its corners that twinkle on a staggered loop, there
-   to catch the eye on a product page without being loud about it. Uses the
-   theme's own brand color via color-mix so the glow matches light/dark mode
-   automatically rather than a hardcoded value. `prefers-reduced-motion`
-   freezes both to their resting state.
+   Add-to-cart aura — a blurred ring of brand color that visibly orbits the
+   pill-shaped button (via an animated conic-gradient angle, not just a
+   breathing opacity) plus a couple of tiny sparkles that twinkle on a
+   staggered loop. @property registers --cta-angle as a real animatable
+   <angle>, which is what makes the gradient rotate smoothly instead of
+   snapping between keyframes. Both brand-solid and brand-accent are pulled
+   from the theme via color-mix, so the aura matches light/dark mode
+   automatically. `prefers-reduced-motion` freezes everything to a static
+   halo instead of removing it outright — still a glow, just not a moving one.
 --------------------------------------------------------------------- */
-@keyframes cta-glow {
-  0%,
-  100% {
-    box-shadow: 0 4px 14px -2px color-mix(in srgb, var(--brand-solid) 35%, transparent);
-  }
-  50% {
-    box-shadow:
-      0 0 16px 3px color-mix(in srgb, var(--brand-solid) 45%, transparent),
-      0 4px 14px -2px color-mix(in srgb, var(--brand-solid) 35%, transparent);
+@property --cta-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes cta-spin {
+  to {
+    --cta-angle: 360deg;
   }
 }
 
-.cta-glow {
-  animation: cta-glow 2.6s ease-in-out infinite;
+.cta-aura {
+  position: absolute;
+  inset: -5px;
+  z-index: -1;
+  border-radius: 9999px;
+  background: conic-gradient(
+    from var(--cta-angle),
+    color-mix(in srgb, var(--brand-solid) 85%, transparent),
+    color-mix(in srgb, var(--brand-accent) 85%, transparent),
+    color-mix(in srgb, var(--brand-solid) 85%, transparent)
+  );
+  filter: blur(11px);
+  animation: cta-spin 3.5s linear infinite;
 }
 
 @keyframes cta-sparkle {
@@ -369,7 +383,7 @@ html:has([data-storefront-footer]) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cta-glow {
+  .cta-aura {
     animation: none;
   }
   .cta-sparkle {

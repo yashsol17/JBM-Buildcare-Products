@@ -304,19 +304,22 @@ export default function ProductDetailPage() {
                 </div>
               )}
 
-              {/* Sparkles are purely decorative (pointer-events-none, outside
-                  the button itself) so they never intercept the click —
-                  only shown while the button is actually clickable, since a
-                  glowing "Out of stock" button would be a mixed signal. */}
-              <div className="relative mt-6">
+              {/* The aura is a blurred, rotating conic-gradient ring sitting
+                  behind the pill (z-index: -1, see .cta-aura), and the
+                  sparkles are pointer-events-none and outside the button
+                  itself — neither ever intercepts the click. Both only show
+                  while the button is actually clickable, since a glowing
+                  "Out of stock" button would be a mixed signal. */}
+              <div className="relative isolate mt-6">
                 {selectedVariant && selectedVariant.stock > 0 && !adding && (
                   <>
+                    <span className="cta-aura" aria-hidden="true" />
                     <Sparkle
-                      className="cta-sparkle absolute -right-1.5 -top-1.5 h-4 w-4 fill-brand-accent text-brand-accent"
+                      className="cta-sparkle absolute -right-1 -top-1.5 z-10 h-4 w-4 fill-white text-white"
                       aria-hidden="true"
                     />
                     <Sparkle
-                      className="cta-sparkle absolute -bottom-1 -left-1 h-3 w-3 fill-brand-accent text-brand-accent"
+                      className="cta-sparkle absolute -bottom-1 -left-1 z-10 h-3 w-3 fill-white text-white"
                       style={{ animationDelay: "1.1s" }}
                       aria-hidden="true"
                     />
@@ -325,9 +328,7 @@ export default function ProductDetailPage() {
                 <Button
                   disabled={!selectedVariant || selectedVariant.stock === 0 || adding}
                   onClick={handleAddToCart}
-                  className={`h-12 w-full rounded-xl bg-brand-solid text-base hover:bg-brand-solid-hover ${
-                    selectedVariant && selectedVariant.stock > 0 && !adding ? "cta-glow" : ""
-                  }`}
+                  className="h-12 w-full rounded-full bg-brand-solid text-base hover:bg-brand-solid-hover"
                 >
                   <ShoppingCart className="mr-1 h-5 w-5" />
                   {!selectedVariant || selectedVariant.stock === 0
