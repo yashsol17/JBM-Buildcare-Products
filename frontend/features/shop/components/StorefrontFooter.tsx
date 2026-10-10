@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { Mail, MapPin, Phone } from "lucide-react";
 
 import BrandLogo from "@/components/ui/brand-logo";
@@ -21,6 +22,40 @@ const FOOTER_FADE =
 // Fades the skyline out toward the top, so the buildings rise out of the
 // bottom of the footer and never sit behind the text at the top of the panel.
 const SKYLINE_MASK = "linear-gradient(to bottom, transparent 0%, black 40%)";
+
+// Window lights scattered over the skyline's building facades (roughly
+// y=130 to y=440 of the artwork's 440-tall viewBox, i.e. the lower ~60% of
+// this box — above that is rooftops, nothing to light up). Fixed, not
+// Math.random(): random values generated at render time would differ
+// between the server-rendered and client-hydrated output and React would
+// flag a hydration mismatch. left/bottom are percentages of the skyline
+// box; duration/delay (seconds) just need to look scattered, not be truly
+// random.
+const CITY_LIGHTS: { left: number; bottom: number; duration: number; delay: number }[] = [
+  { left: 3, bottom: 22, duration: 6.5, delay: 0.2 },
+  { left: 7, bottom: 42, duration: 8.2, delay: 2.1 },
+  { left: 11, bottom: 12, duration: 5.8, delay: 1.4 },
+  { left: 15, bottom: 34, duration: 7.4, delay: 3.6 },
+  { left: 19, bottom: 50, duration: 6.1, delay: 0.8 },
+  { left: 24, bottom: 18, duration: 9, delay: 4.2 },
+  { left: 28, bottom: 38, duration: 7, delay: 1.9 },
+  { left: 33, bottom: 28, duration: 6.8, delay: 2.7 },
+  { left: 37, bottom: 46, duration: 8.6, delay: 0.5 },
+  { left: 41, bottom: 15, duration: 5.5, delay: 3.1 },
+  { left: 46, bottom: 36, duration: 7.9, delay: 1.1 },
+  { left: 50, bottom: 24, duration: 6.3, delay: 4.6 },
+  { left: 54, bottom: 44, duration: 8.4, delay: 2.4 },
+  { left: 58, bottom: 14, duration: 6.9, delay: 0.3 },
+  { left: 63, bottom: 32, duration: 7.6, delay: 3.3 },
+  { left: 67, bottom: 48, duration: 5.9, delay: 1.7 },
+  { left: 71, bottom: 20, duration: 8.8, delay: 2.9 },
+  { left: 76, bottom: 40, duration: 6.4, delay: 0.6 },
+  { left: 80, bottom: 26, duration: 7.2, delay: 3.9 },
+  { left: 85, bottom: 45, duration: 8.1, delay: 1.3 },
+  { left: 89, bottom: 16, duration: 6.6, delay: 4.4 },
+  { left: 93, bottom: 35, duration: 7.5, delay: 2.2 },
+  { left: 96, bottom: 23, duration: 5.7, delay: 0.9 },
+];
 
 /** A contact line: a round frosted badge holding the icon, then the text. */
 function ContactRow({
@@ -76,6 +111,30 @@ export default function StorefrontFooter() {
           WebkitMaskImage: SKYLINE_MASK,
         }}
       />
+
+      {/* Window lights flickering over the skyline, so it reads as a living
+          city rather than a static graphic. Same fade mask as the skyline
+          itself, so lights never appear to float above the rooftops. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[440px]"
+        style={{ maskImage: SKYLINE_MASK, WebkitMaskImage: SKYLINE_MASK }}
+      >
+        {CITY_LIGHTS.map((light, i) => (
+          <span
+            key={i}
+            className="city-light"
+            style={
+              {
+                left: `${light.left}%`,
+                bottom: `${light.bottom}%`,
+                "--duration": `${light.duration}s`,
+                "--delay": `${light.delay}s`,
+              } as CSSProperties
+            }
+          />
+        ))}
+      </div>
 
       <div className="relative z-10 mx-auto max-w-6xl px-4 pb-8">
         <div className="relative overflow-hidden rounded-3xl border border-white/60 bg-white/45 shadow-[0_8px_32px_-12px_rgba(15,23,42,0.35),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-[4px]">

@@ -393,6 +393,65 @@ html:has([data-storefront-footer]) {
 }
 
 /* ---------------------------------------------------------------------
+   Footer skyline lights — small warm dots over the building silhouette
+   that flicker on and off at irregular points in their cycle (several
+   uneven keyframe stops, not a smooth sine pulse), so the skyline reads as
+   windows randomly lighting up rather than one uniform pulse. Each dot gets
+   its own --delay/--duration via inline style so they drift out of sync
+   with each other. Animates opacity only (compositor-only), same as the
+   hero blobs. `prefers-reduced-motion` settles every light at a fixed,
+   half-lit opacity instead of removing them outright.
+--------------------------------------------------------------------- */
+@keyframes city-light-flicker {
+  0%,
+  100% {
+    opacity: 0.12;
+  }
+  8% {
+    opacity: 0.85;
+  }
+  17% {
+    opacity: 0.2;
+  }
+  34% {
+    opacity: 0.9;
+  }
+  43% {
+    opacity: 0.22;
+  }
+  60% {
+    opacity: 0.8;
+  }
+  68% {
+    opacity: 0.15;
+  }
+  83% {
+    opacity: 0.75;
+  }
+  91% {
+    opacity: 0.18;
+  }
+}
+
+.city-light {
+  position: absolute;
+  width: 3px;
+  height: 4px;
+  border-radius: 1px;
+  background: #ffd98a;
+  box-shadow: 0 0 4px 1px rgba(255, 217, 138, 0.55);
+  animation: city-light-flicker var(--duration, 7s) ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .city-light {
+    animation: none;
+    opacity: 0.5;
+  }
+}
+
+/* ---------------------------------------------------------------------
    Workspace nav row — a soft brand-tinted band that sweeps left to right
    while a row is hovered/focused, instead of a flat static highlight.
    Idle position parks the gradient fully off the left edge (transparent at
