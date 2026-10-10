@@ -20,6 +20,7 @@ import TopProductsReport from "@/features/reports/components/TopProductsReport";
 import FrequentBuyersReport from "@/features/reports/components/FrequentBuyersReport";
 import AttentionCards from "@/features/dashboard/components/AttentionCards";
 import WorkspaceNav, { type WorkspaceLink } from "@/features/dashboard/components/WorkspaceNav";
+import BatchQrGenerator from "@/features/batches/components/BatchQrGenerator";
 import { useLanguage } from "@/features/i18n/context/LanguageContext";
 import type { TranslationKey } from "@/features/i18n/translations";
 
@@ -157,9 +158,12 @@ export default function AdminDashboardPage() {
         </div>
       </div>
 
-      {/* What actually needs doing, before the navigation to go do it. */}
+      {/* What actually needs doing, before the navigation to go do it. Was
+          on the Stock page; moved here since it's used often enough to want
+          front and center, and the attention grid has a gap next to New
+          Leads that nothing else was filling. */}
       <div className="mt-8">
-        <AttentionCards base="/admin" />
+        <AttentionCards base="/admin" trailingSlot={<BatchQrGenerator />} />
       </div>
 
       <section aria-labelledby="workspace-heading" className="mt-10">

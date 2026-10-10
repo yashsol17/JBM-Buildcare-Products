@@ -1,6 +1,5 @@
 import InventoryManager from "@/features/products/components/InventoryManager";
 import StockHistory from "@/features/products/components/StockHistory";
-import BatchQrGenerator from "@/features/batches/components/BatchQrGenerator";
 import RawMaterialsManager from "@/features/raw-materials/components/RawMaterialsManager";
 import RawMaterialHistory from "@/features/raw-materials/components/RawMaterialHistory";
 import BackToDashboard from "@/features/staff/components/BackToDashboard";
@@ -23,7 +22,6 @@ export default function AdminStockPage() {
         <div className="min-w-0 space-y-8">
           <InventoryManager />
           <StockHistory />
-          <BatchQrGenerator />
         </div>
       </div>
     </main>

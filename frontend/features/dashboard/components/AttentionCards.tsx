@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { ReactNode, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -48,9 +48,15 @@ const CLEAR_STYLE = "bg-emerald-50 text-emerald-600";
 interface AttentionCardsProps {
   /** "/manager" or "/admin" — metrics link into the matching workspace. */
   base: string;
+  /** An extra, non-metric card rendered in the same grid as the metrics —
+   *  falls into whatever cell the grid has left over (e.g. next to "New
+   *  Leads" when that's the last, unpaired metric). Shown regardless of
+   *  whether the metrics themselves are still loading, since it has its own
+   *  independent data. */
+  trailingSlot?: ReactNode;
 }
 
-export default function AttentionCards({ base }: AttentionCardsProps) {
+export default function AttentionCards({ base, trailingSlot }: AttentionCardsProps) {
   const t = useT();
   const { user } = useAuth();
   const [metrics, setMetrics] = useState<Metric[] | null>(null);
@@ -197,6 +203,7 @@ export default function AttentionCards({ base }: AttentionCardsProps) {
             </div>
           </Card>
         ))}
+        {trailingSlot}
       </div>
     );
   }
@@ -289,6 +296,7 @@ export default function AttentionCards({ base }: AttentionCardsProps) {
             </Link>
           );
         })}
+        {trailingSlot}
       </div>
     </section>
   );
