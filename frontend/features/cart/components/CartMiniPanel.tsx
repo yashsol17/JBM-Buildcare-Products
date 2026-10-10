@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Sparkle } from "lucide-react";
 
 import { useCart } from "../context/CartContext";
 import {
@@ -80,13 +81,23 @@ export default function CartMiniPanel({ onNavigate }: CartMiniPanelProps) {
               >
                 {t("cart.viewCart")}
               </Link>
-              <Link
-                href="/checkout"
-                onClick={onNavigate}
-                className="flex-1 rounded-xl bg-brand-solid px-3 py-2 text-center text-sm font-semibold text-white hover:bg-brand-solid-hover"
-              >
-                Checkout
-              </Link>
+              {/* Same rotating-aura treatment as the product page's Add to
+                  Cart and the full cart page's checkout button (see
+                  globals.css .cta-aura/.cta-sparkle). */}
+              <div className="relative isolate flex-1">
+                <span className="cta-aura" aria-hidden="true" />
+                <Sparkle
+                  className="cta-sparkle absolute -right-1 -top-1.5 z-10 h-3 w-3 fill-white text-white"
+                  aria-hidden="true"
+                />
+                <Link
+                  href="/checkout"
+                  onClick={onNavigate}
+                  className="block rounded-full bg-brand-solid px-3 py-2 text-center text-sm font-semibold text-white hover:bg-brand-solid-hover"
+                >
+                  Checkout
+                </Link>
+              </div>
             </div>
           </div>
         </>
