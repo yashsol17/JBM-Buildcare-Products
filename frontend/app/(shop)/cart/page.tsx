@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { FileText, Package, ShoppingCart, Trash2 } from "lucide-react";
+import { FileText, Package, ShoppingCart, Sparkle, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -257,24 +257,44 @@ export default function CartPage() {
               </p>
             )}
 
-            {isGuestCart ? (
-              <Button
-                disabled={hasOutOfStockItem}
-                onClick={() => setGatedAction(t("auth.actionPlaceOrder"))}
-                className="mt-4 h-12 w-full rounded-xl bg-brand-solid hover:bg-brand-solid-hover"
-              >
-                {t("cart.checkout")}
-              </Button>
-            ) : (
-              <Link href="/checkout">
+            {/* Same rotating-aura treatment as the product page's Add to
+                Cart button (see globals.css .cta-aura/.cta-sparkle) — only
+                while actually clickable, since a glowing disabled button
+                would be a mixed signal. */}
+            <div className="relative isolate mt-4">
+              {!hasOutOfStockItem && (
+                <>
+                  <span className="cta-aura" aria-hidden="true" />
+                  <Sparkle
+                    className="cta-sparkle absolute -right-1 -top-1.5 z-10 h-4 w-4 fill-white text-white"
+                    aria-hidden="true"
+                  />
+                  <Sparkle
+                    className="cta-sparkle absolute -bottom-1 -left-1 z-10 h-3 w-3 fill-white text-white"
+                    style={{ animationDelay: "1.1s" }}
+                    aria-hidden="true"
+                  />
+                </>
+              )}
+              {isGuestCart ? (
                 <Button
                   disabled={hasOutOfStockItem}
-                  className="mt-4 h-12 w-full rounded-xl bg-brand-solid hover:bg-brand-solid-hover"
+                  onClick={() => setGatedAction(t("auth.actionPlaceOrder"))}
+                  className="h-12 w-full rounded-full bg-brand-solid hover:bg-brand-solid-hover"
                 >
                   {t("cart.checkout")}
                 </Button>
-              </Link>
-            )}
+              ) : (
+                <Link href="/checkout">
+                  <Button
+                    disabled={hasOutOfStockItem}
+                    className="h-12 w-full rounded-full bg-brand-solid hover:bg-brand-solid-hover"
+                  >
+                    {t("cart.checkout")}
+                  </Button>
+                </Link>
+              )}
+            </div>
 
             {!showQuoteForm ? (
               <Button
