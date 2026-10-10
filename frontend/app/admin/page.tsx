@@ -20,7 +20,7 @@ import TopProductsReport from "@/features/reports/components/TopProductsReport";
 import FrequentBuyersReport from "@/features/reports/components/FrequentBuyersReport";
 import AttentionCards from "@/features/dashboard/components/AttentionCards";
 import WorkspaceNav, { type WorkspaceLink } from "@/features/dashboard/components/WorkspaceNav";
-import BatchQrGenerator from "@/features/batches/components/BatchQrGenerator";
+import BatchQrGeneratorTile from "@/features/batches/components/BatchQrGeneratorTile";
 import { useLanguage } from "@/features/i18n/context/LanguageContext";
 import type { TranslationKey } from "@/features/i18n/translations";
 
@@ -163,7 +163,7 @@ export default function AdminDashboardPage() {
           front and center, and the attention grid has a gap next to New
           Leads that nothing else was filling. */}
       <div className="mt-8">
-        <AttentionCards base="/admin" trailingSlot={<BatchQrGenerator />} />
+        <AttentionCards base="/admin" trailingSlot={<BatchQrGeneratorTile />} />
       </div>
 
       <section aria-labelledby="workspace-heading" className="mt-10">
