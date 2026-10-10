@@ -1104,6 +1104,11 @@ export const translations = {
     hi: "रास्ता देखें",
     mr: "रस्ता पाहा",
   },
+  "contact.callNow": {
+    en: "Call Now",
+    hi: "अभी कॉल करें",
+    mr: "आता कॉल करा",
+  },
   "contact.formHeading": {
     en: "Review us / Send us a message",
     hi: "हमें रिव्यू दें / संदेश भेजें",
