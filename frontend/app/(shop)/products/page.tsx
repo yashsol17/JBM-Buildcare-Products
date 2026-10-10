@@ -129,30 +129,27 @@ export default function ProductsPage() {
       <HeroBanner />
 
       <main id="our-products" className="mx-auto max-w-6xl scroll-mt-16 px-4 py-10">
-      <div className="relative overflow-hidden rounded-3xl border border-ink-200/70 bg-surface p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+      <div className="relative rounded-3xl border border-ink-200/70 bg-surface p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
         {/* Soft, blurred color wash echoing the Dolphin mark's own palette
             (navy, magenta, green, cyan) — same technique as the admin
             dashboard header. Restrained in light mode; dark mode runs the
             same blobs more saturated so it reads as an ambient glow against
-            the near-black background instead of a wash against white. */}
-        <div
-          className="hero-blob hero-blob-a -left-24 -top-28 h-80 w-80 bg-brand-solid/[0.12] dark:bg-brand-solid/[0.42]"
-          aria-hidden="true"
-        />
-        <div
-          className="hero-blob hero-blob-b -top-16 left-1/4 h-72 w-72 bg-[#2bb3c0]/[0.12] dark:bg-[#2bb3c0]/[0.38]"
-          aria-hidden="true"
-        />
-        <div
-          className="hero-blob hero-blob-a right-10 -top-24 h-72 w-72 bg-brand-accent/[0.10] dark:bg-brand-accent/[0.34]"
-          style={{ animationDelay: "-6s" }}
-          aria-hidden="true"
-        />
-        <div
-          className="hero-blob hero-blob-b -right-20 -bottom-20 h-64 w-64 bg-[#7cb342]/[0.10] dark:bg-[#7cb342]/[0.30]"
-          style={{ animationDelay: "-11s" }}
-          aria-hidden="true"
-        />
+            the near-black background instead of a wash against white.
+            Clipped to its own layer (not the whole card) so the "+More"
+            category dropdown below isn't cut off by the same overflow-hidden
+            that keeps these blobs inside the rounded corners. */}
+        <div className="absolute inset-0 overflow-hidden rounded-3xl" aria-hidden="true">
+          <div className="hero-blob hero-blob-a -left-24 -top-28 h-80 w-80 bg-brand-solid/[0.12] dark:bg-brand-solid/[0.42]" />
+          <div className="hero-blob hero-blob-b -top-16 left-1/4 h-72 w-72 bg-[#2bb3c0]/[0.12] dark:bg-[#2bb3c0]/[0.38]" />
+          <div
+            className="hero-blob hero-blob-a right-10 -top-24 h-72 w-72 bg-brand-accent/[0.10] dark:bg-brand-accent/[0.34]"
+            style={{ animationDelay: "-6s" }}
+          />
+          <div
+            className="hero-blob hero-blob-b -right-20 -bottom-20 h-64 w-64 bg-[#7cb342]/[0.10] dark:bg-[#7cb342]/[0.30]"
+            style={{ animationDelay: "-11s" }}
+          />
+        </div>
 
         <h1 className="relative text-3xl font-bold tracking-tight text-brand">{t("products.title")}</h1>
         <p className="relative mt-2 text-ink-500">{t("products.subtitle")}</p>
