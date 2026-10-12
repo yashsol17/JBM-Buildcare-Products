@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { Mail, MapPin, Phone } from "lucide-react";
+import { Apple, Mail, MapPin, Phone, Smartphone } from "lucide-react";
 
 import BrandLogo from "@/components/ui/brand-logo";
+import Tooltip from "@/components/ui/tooltip";
 import { COMPANY, COMPANY_ADDRESS_FULL, MAP_DIRECTIONS_URL } from "@/lib/company";
 import { useT } from "@/features/i18n/context/LanguageContext";
 
@@ -151,6 +152,43 @@ export default function StorefrontFooter() {
                 <p className="mt-4 max-w-xs text-sm text-[#2b4a7a]">
                   {t("footer.blurb")}
                 </p>
+
+                {/* Android links straight to the APK for now — there's no
+                    Play Store listing yet (that's still an open task; see
+                    project memory). Swap this href for the Play Store URL
+                    once that's live. iOS has no app at all yet, so it's
+                    shown but inert, not a broken/misleading link. */}
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <a
+                    href="/downloads/jbm-buildcare-android.apk"
+                    download
+                    className="flex items-center gap-2 rounded-xl border border-[#214B8F]/20 bg-white/70 px-3 py-2 transition-colors hover:border-[#214B8F]/35 hover:bg-white/90"
+                  >
+                    <Smartphone className="h-6 w-6 shrink-0 text-[#214B8F]" />
+                    <span className="leading-tight">
+                      <span className="block text-[10px] uppercase tracking-wide text-[#2b4a7a]">
+                        Get it on
+                      </span>
+                      <span className="block text-sm font-semibold text-[#14305c]">
+                        Android
+                      </span>
+                    </span>
+                  </a>
+
+                  <Tooltip content="iOS app coming soon">
+                    <span className="flex cursor-not-allowed items-center gap-2 rounded-xl border border-[#214B8F]/10 bg-white/40 px-3 py-2 opacity-60">
+                      <Apple className="h-6 w-6 shrink-0 text-[#214B8F]" />
+                      <span className="leading-tight">
+                        <span className="block text-[10px] uppercase tracking-wide text-[#2b4a7a]">
+                          Coming soon
+                        </span>
+                        <span className="block text-sm font-semibold text-[#14305c]">
+                          iOS
+                        </span>
+                      </span>
+                    </span>
+                  </Tooltip>
+                </div>
               </div>
 
               <div className="flex flex-col gap-3 text-sm">
