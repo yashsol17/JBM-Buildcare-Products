@@ -2,12 +2,33 @@
 
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { Apple, Mail, MapPin, Phone, Smartphone } from "lucide-react";
+import { Mail, MapPin, Phone } from "lucide-react";
 
 import BrandLogo from "@/components/ui/brand-logo";
 import Tooltip from "@/components/ui/tooltip";
 import { COMPANY, COMPANY_ADDRESS_FULL, MAP_DIRECTIONS_URL } from "@/lib/company";
 import { useT } from "@/features/i18n/context/LanguageContext";
+
+// Lucide's "Apple" icon is a literal fruit, not the brand mark — these two
+// are the actual recognizable logos (hand-drawn paths, not a fetched image),
+// monochrome to match every other icon in this footer rather than Apple's
+// or Google's own brand colors, which would clash with the frosted-glass
+// blue palette here.
+function AppleLogo({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zm3.32-3.038c.69-.835 1.065-2.02 1.014-3.183-.98.052-2.155.67-2.855 1.498-.6.75-1.129 2.064-.998 3.13.973.078 1.976-.52 2.84-1.445z" />
+    </svg>
+  );
+}
+
+function GooglePlayLogo({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M22.018 13.298l-3.919 2.218-3.515-3.493 3.543-3.521 3.891 2.202a1.49 1.49 0 010 2.594zM1.337.924a1.486 1.486 0 00-.112.568v21.017c0 .217.045.419.124.6l11.155-11.087L1.337.924zm12.207 10.065l3.258-3.238L3.45.195a1.466 1.466 0 00-.946-.179l11.04 10.973zm0 2.067l-11 10.933c.298.036.612-.016.906-.183l13.324-7.54-3.23-3.21z" />
+    </svg>
+  );
+}
 
 const LINK_CLASS =
   "transition-colors hover:text-[#0d2244] hover:underline underline-offset-4";
@@ -157,16 +178,21 @@ export default function StorefrontFooter() {
                     Play Store listing yet (that's still an open task; see
                     project memory). Swap this href for the Play Store URL
                     once that's live. iOS has no app at all yet, so it's
-                    shown but inert, not a broken/misleading link. */}
-                <div className="mt-4 flex flex-wrap gap-2">
+                    shown but inert, not a broken/misleading link. Icon chip
+                    treatment matches ContactRow just above, so this reads
+                    as part of the same footer rather than a bolted-on
+                    afterthought. */}
+                <div className="mt-5 flex flex-wrap gap-2.5">
                   <a
                     href="/downloads/jbm-buildcare-android.apk"
                     download
-                    className="flex items-center gap-2 rounded-xl border border-[#214B8F]/20 bg-white/70 px-3 py-2 transition-colors hover:border-[#214B8F]/35 hover:bg-white/90"
+                    className="group flex items-center gap-2.5 rounded-xl border border-[#214B8F]/20 bg-white/80 px-3.5 py-2 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-all hover:-translate-y-0.5 hover:border-[#214B8F]/35 hover:bg-white hover:shadow-[0_6px_16px_-8px_rgba(15,23,42,0.25)]"
                   >
-                    <Smartphone className="h-6 w-6 shrink-0 text-[#214B8F]" />
+                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white ring-1 ring-[#214B8F]/20">
+                      <GooglePlayLogo className="h-4 w-4 text-[#214B8F]" />
+                    </span>
                     <span className="leading-tight">
-                      <span className="block text-[10px] uppercase tracking-wide text-[#2b4a7a]">
+                      <span className="block text-[10px] font-medium uppercase tracking-wide text-[#2b4a7a]">
                         Get it on
                       </span>
                       <span className="block text-sm font-semibold text-[#14305c]">
@@ -176,10 +202,12 @@ export default function StorefrontFooter() {
                   </a>
 
                   <Tooltip content="iOS app coming soon">
-                    <span className="flex cursor-not-allowed items-center gap-2 rounded-xl border border-[#214B8F]/10 bg-white/40 px-3 py-2 opacity-60">
-                      <Apple className="h-6 w-6 shrink-0 text-[#214B8F]" />
+                    <span className="flex cursor-not-allowed items-center gap-2.5 rounded-xl border border-[#214B8F]/10 bg-white/40 px-3.5 py-2 opacity-70">
+                      <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/60 ring-1 ring-[#214B8F]/15">
+                        <AppleLogo className="h-4 w-4 text-[#214B8F]" />
+                      </span>
                       <span className="leading-tight">
-                        <span className="block text-[10px] uppercase tracking-wide text-[#2b4a7a]">
+                        <span className="block text-[10px] font-medium uppercase tracking-wide text-[#2b4a7a]">
                           Coming soon
                         </span>
                         <span className="block text-sm font-semibold text-[#14305c]">
