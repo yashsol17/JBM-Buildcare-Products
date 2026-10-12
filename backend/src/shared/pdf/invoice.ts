@@ -27,7 +27,7 @@ const COMPANY = {
   stateName: "Maharashtra, Code : 27",
   /** Lowercased for the intra-state comparison that picks CGST+SGST vs IGST. */
   state: "maharashtra",
-  email: "JBMBUILDCAREPRODUCT@GMAIL.COM",
+  email: "jbmbuildcareproduct@gmail.com",
   bank: {
     holder: "JBM BUILDCARE PRODUCTS (23-24)",
     name: "IDFC FIRST BANK (INDIA) - 70000636363",
@@ -215,16 +215,20 @@ export const buildInvoicePdf = (order: InvoiceOrder): PDFKit.PDFDocument => {
     order.shippingState.trim().toLowerCase() === COMPANY.state;
   const gstRows = buildGstRows(order, intraState);
 
-  /* The footer stack is a fixed height, so the items table's bottom edge is
-     derived from it — the GST summary grows with the number of HSN groups. */
-  const SIGN_B = 796;
-  const BANK_B = 752;
-  const TAXWORDS_B = 664;
-  const GST_B = 640;
+  /* The GST summary's height depends on how many HSN groups there are —
+     computed here since it feeds into the footer-stack height check below,
+     long before the GST summary itself is actually drawn. */
   const GST_H = 16 + gstRows.length * 13 + 15;
-  const WORDS_B = GST_B - GST_H;
-  const TOTAL_B = WORDS_B - 32;
-  const ITEMS_BOTTOM = Math.max(TOTAL_B - 22, 380);
+
+  /* Combined height of everything from the Total row through the trailing
+     "Computer Generated Invoice" line — used once the items loop finishes to
+     decide whether that footer stack still fits below the items table on
+     this page, or needs a fresh one. Keep in sync with the fixed box/line
+     heights those sections actually use further down (22 total row + 32
+     words box + GST_H + 24 tax-words box + 88 declaration/bank box + 44
+     signature box + 24 margin before the trailing text). */
+  const FOOTER_STACK_H = 22 + 32 + GST_H + 24 + 88 + 44 + 24;
+  const PAGE_BOTTOM = 822;
 
   const line = (x1: number, y1: number, x2: number, y2: number) =>
     doc.moveTo(x1, y1).lineTo(x2, y2).strokeColor(BORDER).lineWidth(0.7).stroke();
@@ -493,11 +497,16 @@ export const buildInvoicePdf = (order: InvoiceOrder): PDFKit.PDFDocument => {
   let pageTop = ITEMS_TOP;
   let index = 0;
 
+  // Generous page-filling limit for "does this row still fit" while items
+  // are still being listed — not the items table's actual bottom edge, which
+  // is only known once every row's been laid out (see below).
+  const ITEMS_OVERFLOW_LIMIT = 740;
+
   for (const item of order.items) {
     const rowH = item.batchNumber ? 32 : 22;
 
-    if (rowY + rowH > ITEMS_BOTTOM) {
-      drawItemsGrid(pageTop, ITEMS_BOTTOM);
+    if (rowY + rowH > ITEMS_OVERFLOW_LIMIT) {
+      drawItemsGrid(pageTop, ITEMS_OVERFLOW_LIMIT);
       doc.addPage();
       pageTop = 56;
       drawItemsHeader(pageTop);
@@ -550,7 +559,33 @@ export const buildInvoicePdf = (order: InvoiceOrder): PDFKit.PDFDocument => {
     rowY += rowH;
   }
 
-  drawItemsGrid(pageTop, ITEMS_BOTTOM);
+  // The items box hugs its actual content instead of always reaching down to
+  // a fixed bottom edge — a 1-item order used to leave a few hundred points
+  // of dead empty space above the total, which read as broken rather than
+  // just short. Two blank rows of padding below the last item keep a small
+  // order from looking abruptly cramped either.
+  const contentBottom = rowY + 2 * 22 + 6;
+  let itemsBottom = contentBottom;
+
+  if (itemsBottom + FOOTER_STACK_H > PAGE_BOTTOM) {
+    // Everything below the items table (Total, words, GST summary,
+    // signature...) no longer fits under it on this page — close the items
+    // box off where it naturally ended and start that whole stack fresh on
+    // a new page rather than cramming or overlapping it into what's left.
+    drawItemsGrid(pageTop, itemsBottom);
+    doc.addPage();
+    itemsBottom = 56;
+  } else {
+    drawItemsGrid(pageTop, itemsBottom);
+  }
+
+  const TOTAL_B = itemsBottom + 22;
+  const WORDS_B = TOTAL_B + 32;
+  const GST_B = WORDS_B + GST_H;
+  const TAXWORDS_B = GST_B + 24;
+  const BANK_B = TAXWORDS_B + 88;
+  const SIGN_B = BANK_B + 44;
+  const ITEMS_BOTTOM = itemsBottom;
 
   /* ---------------- Total ---------------- */
 

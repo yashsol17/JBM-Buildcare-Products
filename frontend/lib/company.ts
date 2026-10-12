@@ -12,7 +12,7 @@ export const COMPANY = {
   /** Digits only, for the tel: link. */
   phoneHref: "tel:+918530386363",
 
-  emailDisplay: "JBMBUILDCAREPRODUCT@GMAIL.COM",
+  emailDisplay: "jbmbuildcareproduct@gmail.com",
   emailHref: "mailto:jbmbuildcareproduct@gmail.com",
 
   gstin: "27EHDPM8440L1ZV",
