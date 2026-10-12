@@ -1,366 +1,60 @@
-"use client";
+import type { Metadata } from "next";
 
-import { useEffect, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
-import { AlertTriangle, Check, FileText, Layers, ShoppingCart, Sparkle } from "lucide-react";
-
-import { Button } from "@/components/ui/button";
-import BackButton from "@/components/ui/back-button";
-import QuantityStepper from "@/components/ui/quantity-stepper";
 import { getProduct } from "@/features/products/api/products.api";
-import { Product } from "@/features/products/types/product.types";
-import VariantSelector from "@/features/products/components/VariantSelector";
-import ProductGallery from "@/features/products/components/ProductGallery";
-import FrequentlyBoughtTogether from "@/features/products/components/FrequentlyBoughtTogether";
-import ProductDetailSkeleton from "@/features/products/components/ProductDetailSkeleton";
-import { formatPriceRange } from "@/features/products/utils/format";
-import DiscountedPrice from "@/features/products/components/DiscountedPrice";
-import { ApiError } from "@/lib/api";
-import { Spinner } from "@/components/ui/spinner";
-import { useAuth } from "@/features/auth/context/AuthContext";
-import { useCart } from "@/features/cart/context/CartContext";
-import SignInPrompt from "@/features/auth/components/SignInPrompt";
-import { useLanguage } from "@/features/i18n/context/LanguageContext";
-import {
-  isDescriptionUntranslated,
-  localisedDescription,
-} from "@/features/products/utils/description";
+import { localisedDescription } from "@/features/products/utils/description";
+import ProductDetailClient from "./ProductDetailClient";
+
+const SITE_URL = "https://www.jbmbuildcare.com";
+
+/**
+ * The actual page content is fully client-rendered (ProductDetailClient —
+ * cart state, variant selection, language switching all need to run in the
+ * browser), so this file's only job is the one thing a client component
+ * can't do: give each product its own title/description instead of every
+ * product on the site sharing the root layout's generic one. A crawler
+ * seeing 40+ pages all titled "JBM Buildcare Products" reasonably treats
+ * them as duplicate/low-value and stops bothering to index most of them —
+ * this is what actually fixes that, not a cosmetic tweak.
+ */
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+
+  try {
+    const res = await getProduct(slug);
+    const product = res.data.product;
+
+    const rawDescription =
+      localisedDescription(product, "en") ??
+      `${product.name} from ${product.category.name} — JBM Buildcare Products.`;
+    const description =
+      rawDescription.length > 160 ? `${rawDescription.slice(0, 157)}...` : rawDescription;
+
+    const title = `${product.name} | JBM Buildcare Products`;
+    const url = `${SITE_URL}/products/${product.slug}`;
+    const image = product.images.find((img) => img.isPrimary)?.url ?? product.images[0]?.url;
+
+    return {
+      title,
+      description,
+      alternates: { canonical: url },
+      openGraph: {
+        title,
+        description,
+        url,
+        images: image ? [{ url: image }] : undefined,
+      },
+    };
+  } catch {
+    // A product that 404s or a backend hiccup still needs *some* metadata —
+    // the client component below handles the actual "not found" message.
+    return { title: "Product | JBM Buildcare Products" };
+  }
+}
 
 export default function ProductDetailPage() {
-  const { t, language } = useLanguage();
-  const params = useParams<{ slug: string }>();
-  const router = useRouter();
-  const { user } = useAuth();
-  const { cart, addItem, updateItem, removeItem } = useCart();
-
-  const [product, setProduct] = useState<Product | null>(null);
-  const [selectedVariantId, setSelectedVariantId] = useState<string>("");
-  const [quantity, setQuantity] = useState(1);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [adding, setAdding] = useState(false);
-  const [syncing, setSyncing] = useState(false);
-  const [addedMessage, setAddedMessage] = useState<string | null>(null);
-  // What a guest was trying to do when they hit the account wall — drives
-  // the prompt's wording, and null means the prompt is closed.
-  const [signInPromptFor, setSignInPromptFor] = useState<string | null>(null);
-
-  useEffect(() => {
-    getProduct(params.slug)
-      .then((res) => {
-        setProduct(res.data.product);
-        setSelectedVariantId(res.data.product.variants[0]?.id ?? "");
-      })
-      .catch((err) => {
-        setError(err instanceof ApiError ? err.message : "Product not found");
-      })
-      .finally(() => setLoading(false));
-  }, [params.slug]);
-
-  if (loading) {
-    return (
-      <main className="mx-auto max-w-5xl px-4 py-10">
-        <BackButton href="/products" label={t("products.backToProducts")} className="mb-6" />
-        <ProductDetailSkeleton />
-      </main>
-    );
-  }
-
-  if (error || !product) {
-    return (
-      <main className="mx-auto max-w-5xl px-4 py-16 text-center">
-        <h1 className="text-2xl font-bold text-brand">{t("products.notFound")}</h1>
-        <p className="mt-2 text-ink-500">{error}</p>
-      </main>
-    );
-  }
-
-  const selectedVariant =
-    product.variants.find((v) => v.id === selectedVariantId) ??
-    product.variants[0];
-
-  const activeVariants = product.variants.filter((v) => v.isActive);
-  // A quote-only product carries no stock by design, so the usual
-  // "everything is at zero" test would brand it Out of Stock.
-  const isOutOfStock =
-    !product.enquiryOnly && activeVariants.every((v) => v.stock === 0);
-  const isRanged = Boolean(selectedVariant?.priceMax);
-
-
-  const cartItem = cart?.items.find((i) => i.variantId === selectedVariant?.id);
-
-  const description = product ? localisedDescription(product, language) : null;
-  const showsEnglishFallback = product
-    ? isDescriptionUntranslated(product, language)
-    : false;
-
-  const handleAddToCart = async () => {
-    if (!selectedVariant) return;
-
-    setError(null);
-    setAddedMessage(null);
-    setAdding(true);
-
-    try {
-      await addItem(selectedVariant.id, quantity);
-      setAddedMessage(t("products.addedToCart", { count: quantity }));
-      setQuantity(1);
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not add to cart");
-    } finally {
-      setAdding(false);
-    }
-  };
-
-  const handleBulkQuoteClick = async () => {
-    if (!selectedVariant) return;
-
-    if (!user) {
-      setSignInPromptFor(t("auth.actionBulkQuote"));
-      return;
-    }
-
-    setError(null);
-
-    try {
-      if (!cartItem && selectedVariant.stock > 0) {
-        await addItem(selectedVariant.id, quantity);
-      }
-      router.push("/cart");
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not update cart");
-    }
-  };
-
-  // Once an item is in the cart, the stepper writes straight through to the
-  // cart (Amazon-style) instead of requiring another "Add to Cart" click.
-  const handleCartQuantityChange = async (next: number) => {
-    if (!cartItem) return;
-
-    setError(null);
-    setAddedMessage(null);
-    setSyncing(true);
-
-    try {
-      if (next <= 0) {
-        await removeItem(cartItem.id);
-      } else {
-        await updateItem(cartItem.id, next);
-      }
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not update cart");
-    } finally {
-      setSyncing(false);
-    }
-  };
-
-  return (
-    <main className="mx-auto max-w-5xl px-4 py-10">
-      <BackButton href="/products" label={t("products.backToProducts")} className="mb-6" />
-
-      <div className="grid gap-10 md:grid-cols-2">
-        <ProductGallery
-          name={product.name}
-          images={product.images}
-          videos={product.videos}
-        />
-
-        <div>
-          <p className="text-sm font-medium uppercase tracking-wide text-ink-400">
-            {product.category.name}
-          </p>
-          <h1 className="mt-1 text-[clamp(1.5rem,2vw+1rem,2rem)] font-bold text-brand">
-            {product.name}
-          </h1>
-
-          {isOutOfStock && (
-            <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-medium text-red-700">
-              <AlertTriangle className="h-3 w-3" /> {t("products.outOfStock")}
-            </span>
-          )}
-
-          {description && (
-            <div className="mt-4">
-              <p className="text-ink-600">{description}</p>
-
-              {/* Says plainly that this paragraph is the English original,
-                  so a Hindi or Marathi reader isn't left wondering whether
-                  the switch failed. */}
-              {showsEnglishFallback && (
-                <p className="mt-1.5 text-xs text-ink-400">
-                  {t("products.descriptionInEnglish")}
-                </p>
-              )}
-            </div>
-          )}
-
-          {product.datasheetUrl && (
-            <a
-              href={product.datasheetUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-brand hover:underline"
-            >
-              <FileText className="h-4 w-4" /> {t("products.datasheet")}
-            </a>
-          )}
-
-          {product.variants.length > 0 && (
-            <div className="mt-6 space-y-3">
-              <p className="text-sm font-medium text-ink-700">{t("products.selectPack")}</p>
-              <VariantSelector
-                variants={product.variants}
-                selectedId={selectedVariantId}
-                onSelect={setSelectedVariantId}
-                enquiryOnly={product.enquiryOnly}
-              />
-            </div>
-          )}
-
-          {selectedVariant && (
-            <div className="mt-6">
-              {product.enquiryOnly && !isRanged ? (
-                <p className="text-2xl font-bold text-brand">
-                  {t("products.onRequest")}
-                </p>
-              ) : isRanged ? (
-                <p className="text-3xl font-bold text-ink-800">
-                  {formatPriceRange(selectedVariant.price, selectedVariant.priceMax)}
-                </p>
-              ) : (
-                <DiscountedPrice
-                  price={selectedVariant.price}
-                  discountPercent={selectedVariant.discountPercent}
-                  discountAmount={selectedVariant.discountAmount}
-                  size="detail"
-                />
-              )}
-
-              {product.enquiryOnly && (
-                <p className="mt-2 max-w-prose text-sm text-ink-500">
-                  {t(isRanged ? "products.rangeHint" : "products.enquiryHint")}
-                </p>
-              )}
-            </div>
-          )}
-
-          {error && (
-            <p className="mt-4 rounded-lg bg-destructive/10 px-4 py-2 text-sm text-destructive">
-              {error}
-            </p>
-          )}
-          {addedMessage && (
-            <p className="mt-4 rounded-lg bg-green-50 px-4 py-2 text-sm text-green-700">
-              {addedMessage}
-            </p>
-          )}
-
-          {product.enquiryOnly ? (
-            <Button
-              onClick={handleBulkQuoteClick}
-              className="mt-6 h-12 w-full rounded-xl bg-brand-solid text-base hover:bg-brand-solid-hover"
-            >
-              <FileText className="mr-1.5 h-5 w-5" />
-              {t("products.askForQuote")}
-            </Button>
-          ) : selectedVariant && selectedVariant.stock > 0 && cartItem ? (
-            <div className="mt-6">
-              <p className="mb-2 flex items-center gap-1 text-sm font-medium text-green-700">
-                <Check className="h-4 w-4" /> In your cart
-              </p>
-              <div className="flex items-center gap-3">
-                <QuantityStepper
-                  value={cartItem.quantity}
-                  min={0}
-                  max={selectedVariant.stock}
-                  disabled={syncing}
-                  onChange={handleCartQuantityChange}
-                />
-                <span className="text-sm text-ink-500">
-                  {syncing ? (
-                    <Spinner />
-                  ) : (
-                    t("products.inStock")
-                  )}
-                </span>
-              </div>
-              <p className="mt-2 text-xs text-ink-400">
-                {t("products.cartAutoSave")}
-              </p>
-            </div>
-          ) : (
-            <>
-              {selectedVariant && selectedVariant.stock > 0 && (
-                <div className="mt-6 flex items-center gap-3">
-                  <QuantityStepper
-                    value={quantity}
-                    min={1}
-                    max={selectedVariant.stock}
-                    onChange={setQuantity}
-                  />
-                  <span className="text-sm text-ink-500">
-                    {t("products.inStock")}
-                  </span>
-                </div>
-              )}
-
-              {/* The aura is a blurred, rotating conic-gradient ring sitting
-                  behind the pill (z-index: -1, see .cta-aura), and the
-                  sparkles are pointer-events-none and outside the button
-                  itself — neither ever intercepts the click. Both only show
-                  while the button is actually clickable, since a glowing
-                  "Out of stock" button would be a mixed signal. */}
-              <div className="relative isolate mt-6">
-                {selectedVariant && selectedVariant.stock > 0 && !adding && (
-                  <>
-                    <span className="cta-aura" aria-hidden="true" />
-                    <Sparkle
-                      className="cta-sparkle absolute -right-1 -top-1.5 z-10 h-4 w-4 fill-white text-white"
-                      aria-hidden="true"
-                    />
-                    <Sparkle
-                      className="cta-sparkle absolute -bottom-1 -left-1 z-10 h-3 w-3 fill-white text-white"
-                      style={{ animationDelay: "1.1s" }}
-                      aria-hidden="true"
-                    />
-                  </>
-                )}
-                <Button
-                  disabled={!selectedVariant || selectedVariant.stock === 0 || adding}
-                  onClick={handleAddToCart}
-                  className="h-12 w-full rounded-full bg-brand-solid text-base hover:bg-brand-solid-hover"
-                >
-                  <ShoppingCart className="mr-1 h-5 w-5" />
-                  {!selectedVariant || selectedVariant.stock === 0
-                    ? t("products.outOfStock")
-                    : adding
-                      ? t("products.adding")
-                      : t("products.addToCart")}
-                </Button>
-              </div>
-            </>
-          )}
-
-          {!product.enquiryOnly && selectedVariant && selectedVariant.stock > 0 && (
-            <button
-              type="button"
-              onClick={handleBulkQuoteClick}
-              className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border-2 border-brand bg-brand-subtle py-3 text-sm font-semibold text-brand shadow-sm transition-colors hover:bg-brand-solid hover:text-white"
-            >
-              <Layers className="h-4 w-4" /> {t("products.bulkPricing")}
-            </button>
-          )}
-        </div>
-      </div>
-
-      <FrequentlyBoughtTogether productId={product.id} />
-
-      <SignInPrompt
-        open={signInPromptFor !== null}
-        onClose={() => setSignInPromptFor(null)}
-        action={signInPromptFor ?? ""}
-        next={`/products/${product.slug}`}
-      />
-    </main>
-  );
+  return <ProductDetailClient />;
 }
