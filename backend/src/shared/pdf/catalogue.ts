@@ -46,7 +46,12 @@ const drawWatermark = (doc: PDFKit.PDFDocument) => {
   doc.opacity(0.055);
   doc.font("Helvetica-Bold").fontSize(42).fillColor(NAVY);
 
-  for (let y = -60; y < PAGE_H + 60; y += 150) {
+  // y + the line's own height must stay within the page — PDFKit auto-adds
+  // a page the moment a text() call's computed bottom edge exceeds the
+  // current page, even when the text is only visually pushed off-page by
+  // the rotation around it. This was silently doubling the catalogue's page
+  // count on every run until the bound was tightened to PAGE_H - 70.
+  for (let y = 30; y < PAGE_H - 70; y += 150) {
     doc.save();
     doc.rotate(-35, { origin: [297.5, y] });
     doc.text("JBM BUILDCARE PRODUCTS", -150, y, {
@@ -59,12 +64,25 @@ const drawWatermark = (doc: PDFKit.PDFDocument) => {
 
   doc.restore();
   doc.opacity(1);
+  // Rotated text() calls leave doc.y set to a bogus value computed under
+  // the rotation transform (sometimes far past the page bottom), which
+  // then makes the very next normal text() call think it needs to
+  // auto-paginate. Reset the cursor since watermark text never participates
+  // in the document's real flow.
+  doc.y = TOP_MARGIN;
 };
 
 /** Centered "Page N" at the bottom of every page — the one thing explicitly
  *  called out to get right, so it's its own small function rather than
  *  inline code that's easy to accidentally only call from one place. */
 const drawPageNumber = (doc: PDFKit.PDFDocument, pageNumber: number) => {
+  // The page number sits inside the bottom margin by design (it's a
+  // footer). PDFKit auto-paginates the instant a text() call's computed
+  // bottom edge crosses (page height - bottom margin), regardless of
+  // whether it's still physically on the page — so the margin has to be
+  // relaxed for this one draw, then put back.
+  const originalBottom = doc.page.margins.bottom;
+  doc.page.margins.bottom = 0;
   doc
     .font("Helvetica")
     .fontSize(9)
@@ -73,6 +91,7 @@ const drawPageNumber = (doc: PDFKit.PDFDocument, pageNumber: number) => {
       width: WIDTH,
       align: "center",
     });
+  doc.page.margins.bottom = originalBottom;
 };
 
 const drawRunningLogo = (doc: PDFKit.PDFDocument) => {

@@ -83,6 +83,10 @@ const sortGrades = (grades: string[]): string[] =>
     return Number.isNaN(numA) || Number.isNaN(numB) ? a.localeCompare(b) : numA - numB;
   });
 
+/** Still a placeholder listing in the DB ("final specs pending client
+ *  data") — not something to put in front of customers yet. */
+const EXCLUDED_PRODUCTS = new Set(["Vivalite Gypsobond"]);
+
 const main = async () => {
   const products = await prisma.product.findMany({
     where: { deletedAt: null, status: "ACTIVE", category: { isActive: true } },
@@ -93,7 +97,7 @@ const main = async () => {
   const missingPhoto: string[] = [];
 
   const brochureProducts: BrochureProduct[] = products
-    .filter((p) => p.variants.length > 0)
+    .filter((p) => p.variants.length > 0 && !EXCLUDED_PRODUCTS.has(p.name))
     .map((p) => {
       const packSizeSet = new Map<string, number>();
       const gradeSet = new Set<string>();

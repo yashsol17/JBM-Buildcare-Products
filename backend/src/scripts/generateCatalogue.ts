@@ -42,6 +42,10 @@ const sortGrades = (grades: string[]): string[] =>
     return numA - numB;
   });
 
+/** Still a placeholder listing in the DB ("final specs pending client
+ *  data") — not something to put in front of customers yet. */
+const EXCLUDED_PRODUCTS = new Set(["Vivalite Gypsobond"]);
+
 const main = async () => {
   const products = await prisma.product.findMany({
     where: {
@@ -59,7 +63,7 @@ const main = async () => {
   const byCategory = new Map<string, CatalogueProduct[]>();
 
   for (const product of products) {
-    if (product.variants.length === 0) continue;
+    if (product.variants.length === 0 || EXCLUDED_PRODUCTS.has(product.name)) continue;
 
     const packSizeSet = new Map<string, number>();
     const gradeSet = new Set<string>();

@@ -34,11 +34,43 @@ export interface BrochureProduct {
 const drawLogo = (doc: PDFKit.PDFDocument, dark: boolean) => {
   if (!existsSync(LOGO_PATH)) return;
   try {
-    doc.image(LOGO_PATH, MARGIN, 28, { width: 90 });
+    doc.image(LOGO_PATH, MARGIN, 24, { width: 170 });
   } catch {
     // Missing logo must never break brochure generation.
   }
   void dark;
+};
+
+/** Repeating diagonal "dolphin" watermark, low-opacity white so it reads on
+ *  every panel colour in the palette without needing a per-colour tint. */
+const drawWatermark = (doc: PDFKit.PDFDocument) => {
+  doc.save();
+  doc.opacity(0.08);
+  doc.font("Helvetica-Bold").fillColor("#ffffff");
+
+  // y + the line's own height must stay within the page — PDFKit auto-adds
+  // a page the moment a text() call's computed bottom edge exceeds the
+  // current page, even when the text is only visually pushed off-page by
+  // the rotation around it. 60px headroom covers this fontSize's line height.
+  for (let y = 20; y < PAGE_H - 60; y += 130) {
+    doc.save();
+    doc.rotate(-25, { origin: [PAGE_W / 2, y] });
+    doc.fontSize(46).text("dolphin  dolphin  dolphin  dolphin", -300, y, {
+      width: PAGE_W + 600,
+      align: "center",
+      lineBreak: false,
+    });
+    doc.restore();
+  }
+
+  doc.restore();
+  doc.opacity(1);
+  // Rotated text() calls leave doc.y set to a bogus value computed under
+  // the rotation transform (sometimes far past the page bottom), which
+  // then makes the very next normal text() call think it needs to
+  // auto-paginate. Reset the cursor since watermark text never participates
+  // in the document's real flow.
+  doc.y = 0;
 };
 
 const drawPageNumber = (doc: PDFKit.PDFDocument, n: number) => {
@@ -63,11 +95,12 @@ export const buildBrochurePdf = (
     // Full-bleed colour panel.
     doc.rect(0, 0, PAGE_W, PAGE_H).fill(color);
 
+    drawWatermark(doc);
     drawLogo(doc, true);
 
     const textLeft = MARGIN;
     const textWidth = product.photoPath ? 560 : PAGE_W - MARGIN * 2;
-    let y = 150;
+    let y = 170;
 
     doc
       .font("Helvetica")
