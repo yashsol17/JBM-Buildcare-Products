@@ -60,13 +60,14 @@ const PHOTO_BY_NAME: Record<string, string> = {
   "Silica Sand": photo("silica_sand.jpg"),
   "Water Primer": photo("water_primer.jpg"),
   "Block Jointing Mortar": photo("fallback_block_jointing_mortar.jpg"),
-  "Tile Adhesive (TYPE-1)": photo("fallback_tile_adhesive.jpg"),
-  "Tile Adhesive (TYPE-2)": photo("fallback_tile_adhesive.jpg"),
-  "Tile Adhesive (TYPE-3)": photo("fallback_tile_adhesive.jpg"),
-  "Tile Adhesive (TYPE-4)": photo("fallback_tile_adhesive.jpg"),
-  "Ready Mix Plaster (M-Sand)": photo("fallback_ready_mix_plaster.jpg"),
-  "Ready Mix Plaster (Silica-Sand)": photo("fallback_ready_mix_plaster.jpg"),
-  "Wall Texture Paint": photo("fallback_wall_texture.jpg"),
+  "Tile Adhesive (TYPE-1)": photo("tile_adhesive_1.jpg"),
+  "Tile Adhesive (TYPE-2)": photo("tile_adhesive_2.jpg"),
+  "Tile Adhesive (TYPE-3)": photo("tile_adhesive_3.jpg"),
+  "Tile Adhesive (TYPE-4)": photo("tile_adhesive_4.jpg"),
+  "Ready Mix Plaster (M-Sand)": photo("ready_mix_plaster.jpg"),
+  "Ready Mix Plaster (Silica-Sand)": photo("ready_mix_plaster.jpg"),
+  "Wall Texture Paint": photo("wall_texture.jpg"),
+  "HackAid Plast": photo("hackaid_plast.jpg"),
 };
 
 const UNIT_LABELS: Record<string, string> = {
