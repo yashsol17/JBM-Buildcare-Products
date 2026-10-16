@@ -100,7 +100,11 @@ export const buildBrochurePdf = (
 
     const textLeft = MARGIN;
     const textWidth = product.photoPath ? 560 : PAGE_W - MARGIN * 2;
-    let y = 170;
+    // The logo PNG is a near-square image (1280x1279) — at 170px wide it's
+    // also ~170px tall, extending down to roughly y=194 (drawn at y=24).
+    // The category/title block has to start below that, not at a fixed
+    // offset chosen for a landscape logo.
+    let y = 220;
 
     doc
       .font("Helvetica")
